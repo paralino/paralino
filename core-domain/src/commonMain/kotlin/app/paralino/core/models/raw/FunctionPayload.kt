@@ -618,3 +618,10 @@ data class LocationPatchError(
     val fallbackToTable: Boolean,
     val error: FunctionErrorBody? = null
 )
+
+@Serializable
+data class UserProfileUpdatePayload constructor(
+    val userName: String,
+    val userImage: String,
+    val profileUserKeyVersion: Long
+)

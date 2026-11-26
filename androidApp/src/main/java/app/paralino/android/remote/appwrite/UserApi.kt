@@ -41,10 +41,6 @@ class UserApi constructor(
         }
     }
 
-    override suspend fun updateUserData(data: Map<String, Any>): UserMeRaw {
-        return remoteModule.execute { account.updatePrefs(data).parseUser() }
-    }
-
     override suspend fun changePassword(newPassword: String, oldPassword: String?): UserMeRaw {
         return remoteModule.execute {
             account.updatePassword(newPassword, oldPassword).parseUser()
@@ -102,7 +98,7 @@ class UserApi constructor(
             registration = this.registration,
             emailVerification = this.emailVerification,
             passwordUpdate = this.passwordUpdate,
-            data = UserMeDataRaw.parseData(this.prefs.data)
+            data = UserMeDataRaw.parsePrefs(this.prefs.data)
         )
     }
 

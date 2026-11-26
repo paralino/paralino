@@ -103,15 +103,7 @@ class UserApi: IUserApiIOS {
             try await module.account.updateEmail(email: email, password: password).parseUser()
         }
     }
-    
-    func updateUserData(data: [String : Any]) async throws -> Payload<UserMeRaw> {
-        // Prefs come from Kotlin and are not mutated after this call.
-        nonisolated(unsafe) let prefs = data
-        return await remoteModule.executeUserApi { module in
-            try await module.account.updatePrefs(prefs: prefs).parseUser()
-        }
-    }
-    
+
     func logoutCurrentSession() async throws -> Payload<KotlinUnit> {
         await remoteModule.executeUserApi { module in
             let _ = try await module.account.deleteSession(sessionId: "current")
@@ -130,7 +122,7 @@ class UserApi: IUserApiIOS {
 extension AppwriteModels.User {
     func parseUser() -> UserMeRaw {
         let prefsData = try? self.prefs.data.toJson()
-        let prefs = prefsData != nil ? UserMeDataRaw.companion.parseData(prefs: SerializationExtKt.fromJsonObjectToMapOfPrimitives(prefsData!)) : nil
+        let prefs = prefsData != nil ? UserMeDataRaw.companion.parsePrefs(prefs: SerializationExtKt.fromJsonObjectToMapOfPrimitives(prefsData!)) : nil
         return UserMeRaw(id: self.id, email: self.email, registration: self.registration, emailVerification: self.emailVerification, passwordUpdate: self.passwordUpdate, data: prefs)
     }
 }

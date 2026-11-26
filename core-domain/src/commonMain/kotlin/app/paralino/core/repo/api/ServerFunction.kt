@@ -79,6 +79,7 @@ enum class ServerFunction constructor(
 
     USER_DEVICE_UPDATE(method = "PUT", path = "/v2/user/devices"),
     USER_DEVICE_DELETE(method = "DELETE", path = "/user/devices"),
+    USER_PROFILE_UPDATE(method = "PUT", path = "/user/profile"),
 
     ACCOUNT_DELETE(method = "DELETE", path = "/user"),
     ACCOUNT_RESET(method = "POST", path = "/user/reset"),

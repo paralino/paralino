@@ -27,16 +27,16 @@ data class UserMeDataRaw constructor(
     var userName: String?,
     var userKeyVersion: Long?
 ) {
-    fun toPostJson(): Map<String, Any> {
-        return mutableMapOf<String, Any>().apply {
-            userImage?.let { put("userImage", it) }
-            userName?.let { put("userName", it) }
-            userKeyVersion?.let { put("userKeyVersion", it) }
-        }
-    }
-
     companion object {
-        fun parseData(prefs: Map<String, Any>): UserMeDataRaw {
+        fun parseProfile(prefs: Map<String, Any>): UserMeDataRaw {
+            return UserMeDataRaw(
+                userImage = prefs["userImage"] as? String,
+                userName = prefs["userName"] as? String,
+                userKeyVersion = (prefs["profileUserKeyVersion"] as? Number?)?.toLong(),
+            )
+        }
+
+        fun parsePrefs(prefs: Map<String, Any>): UserMeDataRaw {
             return UserMeDataRaw(
                 userImage = prefs["userImage"] as? String,
                 userName = prefs["userName"] as? String,
