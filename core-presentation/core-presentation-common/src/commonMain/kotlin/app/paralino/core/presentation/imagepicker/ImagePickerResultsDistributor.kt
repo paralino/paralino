@@ -20,12 +20,12 @@ class ImagePickerResultsDistributor {
         return Uuid.random().toString()
     }
 
-    fun hasPendingRequest(requestKey: String): Boolean {
-        return requestKey in pendingRequestKeys.value
+    fun hasPendingRequest(request: ImagePickerRequest): Boolean {
+        return request.requestKey in pendingRequestKeys.value
     }
 
-    fun send(requestKey: String, image: ImageModel) {
-        results.tryEmit(requestKey to image)
+    fun send(request: ImagePickerRequest, image: ImageModel) {
+        results.tryEmit(request.requestKey to image)
     }
 
     fun results(requestKey: String): Flow<ImageModel> {

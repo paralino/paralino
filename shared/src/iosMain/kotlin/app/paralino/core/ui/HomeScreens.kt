@@ -94,7 +94,7 @@ object HomeScreens {
 
     fun GroupCreateScreenVC(
         vm: CreateGroupViewModel,
-        onPickImage: (emojis: List<String>) -> Unit,
+        onPickImage: () -> Unit,
         groupUpdated: (String) -> Unit
     ) = ComposeUIViewController(
         configure = {
@@ -457,7 +457,7 @@ object HomeScreens {
     fun PlaceCreateScreenVC(
         vm: CreatePlaceViewModel,
         onNavigateBack: () -> Unit,
-        onPickImage: (emojis: List<String>) -> Unit,
+        onPickImage: () -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {
@@ -536,7 +536,7 @@ object HomeScreens {
     fun PrivacyZoneCreateScreenVC(
         vm: CreatePrivacyZoneViewModel,
         onNavigateBack: () -> Unit,
-        onPickImage: (emojis: List<String>) -> Unit,
+        onPickImage: () -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {

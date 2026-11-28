@@ -19,8 +19,8 @@ struct EditProfileScreen: View {
             ComposeRepresentable {
                 ScreensIOS.shared.settings.EditProfileScreenVC(
                     vm: appState.vm,
-                    onPickImage: { emojis in
-                        path.append(.imagePicker(requestKey: appState.vm.imagePickerKey, emojis: emojis))
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     onExit: { path.removeLast() }
                 )

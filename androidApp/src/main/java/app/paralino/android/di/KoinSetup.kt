@@ -71,6 +71,7 @@ import app.paralino.core.presentation.billing.BillingScreenSourceType
 import app.paralino.core.presentation.groups.add_member.MemberInviteViewModel
 import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
@@ -285,7 +286,7 @@ object KoinSetup {
         viewModel { ChangePasswordViewModel(get(), get(), get(), get()) }
         viewModel { ConvertAccountViewModel(get(), get(), get()) }
         viewModel { EditProfileViewModel(get(), get(), get()) }
-        viewModel { (requestKey: String) -> ImagePickerViewModel(requestKey, get()) }
+        viewModel { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
         viewModel { RecoverKeysViewModel(get(), get(), get(), get()) }
         viewModel { PasswordConfirmationViewModel(get(), get(), get()) }
         viewModel { (userId: String, secret: String) -> ResetPasswordViewModel(userId = userId, secret = secret, get()) }

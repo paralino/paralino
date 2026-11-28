@@ -32,7 +32,7 @@ fun EditProfileScreen(
         app.paralino.core.ui.settings.profile.EditProfileScreen(
             appState = appState,
             vm = vm,
-            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerKey, it)) },
+            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerRequest())) },
             onExit = { appState.navController.popBackStack() }
         )
     }

@@ -7,6 +7,8 @@ import app.paralino.core.models.data
 import app.paralino.core.models.settings.FormValidation
 import app.paralino.core.models.user.UserMeData
 import app.paralino.core.presentation.CoreViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.repo.user.UserRepository
 import app.paralino.core.utils.extensions.errorString
@@ -36,12 +38,18 @@ class EditProfileViewModel constructor(
     private val _eventChannel = Channel<EditProfileScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
 
-    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+    private val userId = userRepository.cachedUser?.id
+
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
 
     init {
         coroutineScope.launch {
-            imagePickerResultsDistributor.results(imagePickerKey).collect { onImageChange(it) }
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { onImageChange(it) }
         }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.USER, userId, _uiState.value.image)
     }
 
     fun proceed() {

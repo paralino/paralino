@@ -341,7 +341,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(appState: MainAppState) {
 
 fun EntryProviderScope<NavKey>.commonEntries(appState: MainAppState) {
     entry<AppScreen.Common.ImagePicker> {
-        ImagePickerScreen(appState = appState, requestKey = it.requestKey, emojis = it.emojis)
+        ImagePickerScreen(appState = appState, request = it.request)
     }
     entry<AppScreen.Common.RawDataScreen> {
         RawDataScreen(appState = appState, type = it.type)
@@ -377,7 +377,7 @@ fun EntryProviderScope<NavKey>.loggedOutEntries(appState: MainAppState) {
         ProfileSetupScreen(appState)
     }
     entry<AppScreen.Common.ImagePicker> {
-        ImagePickerScreen(appState = appState, requestKey = it.requestKey, emojis = it.emojis)
+        ImagePickerScreen(appState = appState, request = it.request)
     }
     entry<AppScreen.LoggedOut.AccountRecovery> {
         RecoverKeysScreen(appState)

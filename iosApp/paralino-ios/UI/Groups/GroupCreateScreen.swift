@@ -19,8 +19,8 @@ struct GroupCreateScreen: View {
             ComposeRepresentable {
                 ScreensIOS.shared.home.GroupCreateScreenVC(
                     vm: appState.vm,
-                    onPickImage: { emojis in
-                        path.append(.imagePicker(requestKey: appState.vm.imagePickerKey, emojis: emojis))
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     groupUpdated: { newGroupId in
                         if appState.vm.isGroupCreate() {

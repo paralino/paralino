@@ -53,6 +53,7 @@ import app.paralino.core.presentation.common.NetworkQualityMonitor
 import app.paralino.core.presentation.groups.add_member.MemberInviteViewModel
 import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
@@ -287,7 +288,7 @@ object KoinIOS {
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
             factory { ConvertAccountViewModel(get(), get(), get()) }
             factory { EditProfileViewModel(get(), get(), get()) }
-            factory { (requestKey: String) -> ImagePickerViewModel(requestKey, get()) }
+            factory { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
             factory { RecoverKeysViewModel(get(), get(), get(), get()) }
             factory { PasswordConfirmationViewModel(get(), get(), get()) }
             factory { VerifyEmailViewModel(get(), get(), get(), get(), get()) }
@@ -440,7 +441,7 @@ object KoinIOS {
 
         val welcomeVM get() = get<LoggedOutViewModel>()
         val editProfileVM get() = get<EditProfileViewModel>()
-        fun imagePickerVM(requestKey: String) = get<ImagePickerViewModel> { parametersOf(requestKey) }
+        fun imagePickerVM(request: ImagePickerRequest) = get<ImagePickerViewModel> { parametersOf(request) }
         val accountOnboardingVM get() = get<AccountOnboardingViewModel>()
         val recoverKeysVM get() = get<RecoverKeysViewModel>()
         val passwordConfirmationVM get() = get<PasswordConfirmationViewModel>()

@@ -54,7 +54,7 @@ fun CreatePrivacyZoneScreen(
             appState = appState,
             vm = vm,
             onNavigateBack = { appState.navController.popBackStack() },
-            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerKey, it)) },
+            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerRequest())) },
             mapContent = { state ->
                 PrivacyZoneCreateMapComposable(
                     modifier = Modifier.fillMaxSize(),

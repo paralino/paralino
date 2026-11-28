@@ -20,15 +20,15 @@ struct ProfileSetupScreen: View {
                 ComposeRepresentable {
                     ScreensIOS.shared.login.CompleteProfileVC(
                         vm: appState.vm
-                    ) { emojis in
-                        path.append(.imagePicker(requestKey: appState.vm.imagePickerKey, emojis: emojis))
+                    ) {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     }
                 }
                 .toolbarTitleDisplayMode(.inline)
             }
             .navigationDestination(for: NavigationGraph.self) { route in
-                if case let .imagePicker(requestKey, emojis) = route {
-                    ImagePickerScreen(path: $path, appState: ImagePickerScreen.createState(requestKey: requestKey), emojis: emojis)
+                if case let .imagePicker(request) = route {
+                    ImagePickerScreen(path: $path, appState: ImagePickerScreen.createState(request: request))
                 }
             }
         }

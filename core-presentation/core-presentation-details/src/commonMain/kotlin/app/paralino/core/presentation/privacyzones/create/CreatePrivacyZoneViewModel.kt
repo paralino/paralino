@@ -1,6 +1,8 @@
 package app.paralino.core.presentation.privacyzones.create
 
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
@@ -73,7 +75,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class CreatePrivacyZoneViewModel(
     val groupId: String,
-    zoneId: String?,
+    private val zoneId: String?,
     editStep: CreatePrivacyZoneScreenStep?,
     lat: Double? = null,
     lng: Double? = null,
@@ -97,12 +99,16 @@ class CreatePrivacyZoneViewModel(
     private val _eventChannel = Channel<CreatePrivacyZoneScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
 
-    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
 
     init {
         coroutineScope.launch {
-            imagePickerResultsDistributor.results(imagePickerKey).collect { onEvent(CreatePrivacyZoneScreenUiEvent.OnImageChanged(it)) }
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { onEvent(CreatePrivacyZoneScreenUiEvent.OnImageChanged(it)) }
         }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PRIVACY_ZONE, zoneId, _uiState.value.data?.image)
     }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)

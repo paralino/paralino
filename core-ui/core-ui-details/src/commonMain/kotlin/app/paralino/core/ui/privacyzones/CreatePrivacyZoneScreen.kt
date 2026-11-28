@@ -59,7 +59,6 @@ import app.paralino.core.ui.components.dialogs.LoadingDialog
 import app.paralino.core.ui.components.dialogs.Show
 import app.paralino.core.ui.groups.components.InitialGroupContentCreationComponent
 import app.paralino.core.ui.theme.LocalScreenDimensionType
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -70,7 +69,7 @@ fun CreatePrivacyZoneScreenCore(
     appState: CoreUiState,
     vm: CreatePrivacyZoneViewModel,
     onNavigateBack: () -> Unit,
-    onPickImage: (emojis: List<String>) -> Unit,
+    onPickImage: () -> Unit,
     mapContent: @Composable (CreatePrivacyZoneScreenState) -> Unit,
 ) {
     MessageDispatcherEffect(vm, appState)
@@ -190,7 +189,7 @@ fun CreatePrivacyZoneScreenCore(
                     focusRequester = focusRequester,
                     state = finalState.data,
                     onImageClick = {
-                        onPickImage(Emojis.groupEmojis)
+                        onPickImage()
                     },
                     onEvent = vm::onEvent,
                     mapContent = mapContent

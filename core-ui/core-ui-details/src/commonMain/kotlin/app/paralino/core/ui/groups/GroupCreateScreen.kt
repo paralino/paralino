@@ -32,7 +32,6 @@ import app.paralino.core.ui.components.DefaultEmptyState
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.dialogs.Show
 import app.paralino.core.ui.groups.components.InitialGroupContentCreationComponent
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -41,7 +40,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun GroupCreateScreenCore(
     appState: CoreUiState,
     vm: CreateGroupViewModel,
-    onPickImage: (emojis: List<String>) -> Unit,
+    onPickImage: () -> Unit,
     groupUpdated: (String) -> Unit
 ) {
 
@@ -87,7 +86,7 @@ fun GroupCreateScreenCore(
             GroupCreateScreen(
                 state = finalState.data,
                 onImageClick = {
-                    onPickImage(Emojis.groupEmojis)
+                    onPickImage()
                 },
                 onEvent = {
                     vm.onEvent(it)

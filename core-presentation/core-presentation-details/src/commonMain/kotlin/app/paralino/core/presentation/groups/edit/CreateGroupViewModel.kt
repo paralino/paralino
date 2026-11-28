@@ -1,5 +1,7 @@
 package app.paralino.core.presentation.groups.edit
 
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.GroupCreateUseCase
@@ -51,12 +53,16 @@ class CreateGroupViewModel(
     private val _eventChannel = Channel<CreateGroupScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
 
-    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
 
     init {
         coroutineScope.launch {
-            imagePickerResultsDistributor.results(imagePickerKey).collect { updateImage(it) }
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { updateImage(it) }
         }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.GROUP, groupId, _uiState.value.data?.image)
     }
 
     init {

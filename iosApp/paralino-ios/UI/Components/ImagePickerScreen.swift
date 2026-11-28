@@ -13,21 +13,20 @@ struct ImagePickerScreen: View {
 
     @Binding var path: [NavigationGraph]
     @StateObject var appState: ViewModelFactoryIOS<ImagePickerViewModel>
-    let emojis: [String]
 
     var body: some View {
         ZStack {
             Color.themebackground.ignoresSafeArea(.all, edges: .vertical)
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .center), count: 6), spacing: 8) {
-                    ForEach(emojis.indices, id: \.self) { index in
+                    ForEach(Array(appState.vm.images.enumerated()), id: \.offset) { _, image in
                         Button(
                             action: {
-                                appState.vm.onImagePicked(image: ImageModel.companion.emoji(emoji: Emojis.shared.getResourceFromIcon(icon: emojis[index]).assetImageName))
+                                appState.vm.onImagePicked(image: image)
                                 path.removeLast()
                             }
                         ) {
-                            Image(uiImage: Emojis.shared.getResourceFromIcon(icon: emojis[index]).toUIImage()!)
+                            Image(uiImage: Emojis.shared.getResourceFromIcon(icon: image.getImageValue() ?? "").toUIImage()!)
                                 .resizable()
                                 .imageScale(.medium)
                                 .padding(8)
@@ -45,7 +44,7 @@ struct ImagePickerScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    static func createState(requestKey: String) -> ViewModelFactoryIOS<ImagePickerViewModel> {
-        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.imagePickerVM(requestKey: requestKey))
+    static func createState(request: ImagePickerRequest) -> ViewModelFactoryIOS<ImagePickerViewModel> {
+        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.imagePickerVM(request: request))
     }
 }

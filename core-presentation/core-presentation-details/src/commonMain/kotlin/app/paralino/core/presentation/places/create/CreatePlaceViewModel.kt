@@ -1,6 +1,8 @@
 package app.paralino.core.presentation.places.create
 
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
@@ -51,7 +53,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class CreatePlaceViewModel(
     val groupId: String,
-    placeId: String?,
+    private val placeId: String?,
     editStep: CreatePlaceScreenStep?,
     lat: Double? = null,
     lng: Double? = null,
@@ -72,12 +74,16 @@ class CreatePlaceViewModel(
     private val _eventChannel = Channel<CreatePlaceScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
 
-    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
 
     init {
         coroutineScope.launch {
-            imagePickerResultsDistributor.results(imagePickerKey).collect { onEvent(CreatePlaceScreenUiEvent.OnImageChanged(it)) }
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { onEvent(CreatePlaceScreenUiEvent.OnImageChanged(it)) }
         }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PLACE, placeId, _uiState.value.data?.image)
     }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)

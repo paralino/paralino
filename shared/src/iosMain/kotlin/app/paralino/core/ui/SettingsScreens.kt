@@ -148,7 +148,7 @@ object SettingsScreens {
 
     fun EditProfileScreenVC(
         vm: EditProfileViewModel,
-        onPickImage: (emojis: List<String>) -> Unit,
+        onPickImage: () -> Unit,
         onExit: () -> Unit
     ) = ComposeUIViewController(
         configure = {

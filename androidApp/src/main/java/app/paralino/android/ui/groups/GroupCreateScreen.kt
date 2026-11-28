@@ -34,7 +34,7 @@ fun GroupCreateScreen(
         GroupCreateScreenCore(
             appState = appState,
             vm = vm,
-            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerKey, it)) },
+            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerRequest())) },
             groupUpdated = { newGroupId ->
                 if (vm.isGroupCreate()) {
                     appState.navController.navigate(

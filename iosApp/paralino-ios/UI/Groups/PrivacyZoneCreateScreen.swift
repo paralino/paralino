@@ -23,8 +23,8 @@ struct PrivacyZoneCreateScreen: View {
                     onNavigateBack: {
                         path.removeLast()
                     },
-                    onPickImage: { emojis in
-                        path.append(.imagePicker(requestKey: appState.vm.imagePickerKey, emojis: emojis))
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     mapUIView: {
                         let controller = MapComponentVC()

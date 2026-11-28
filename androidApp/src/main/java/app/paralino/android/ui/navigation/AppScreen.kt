@@ -3,6 +3,7 @@ package app.paralino.android.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import app.paralino.core.models.settings.RawPresentationDataType
 import app.paralino.core.presentation.billing.BillingScreenSourceType
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.login.LoginScreenUiType
 import app.paralino.core.presentation.places.create.CreatePlaceScreenStep
 import app.paralino.core.presentation.privacyzones.create.CreatePrivacyZoneScreenStep
@@ -228,7 +229,7 @@ sealed interface AppScreen : NavKey {
     object Common {
 
         @Serializable
-        data class ImagePicker(val requestKey: String, val emojis: List<String>) : AppScreen
+        data class ImagePicker(val request: ImagePickerRequest) : AppScreen
 
         @Serializable
         data class RawDataScreen(val type: RawPresentationDataType) : AppScreen

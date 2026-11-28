@@ -13,7 +13,6 @@ import app.paralino.core.ui.CoreUiState
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.settings.profile.EditProfileScreen
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
@@ -21,7 +20,7 @@ fun ProfileSetupScreenCore(
     modifier: Modifier = Modifier,
     appState: CoreUiState,
     vm: EditProfileViewModel,
-    onPickImage: (emojis: List<String>) -> Unit,
+    onPickImage: () -> Unit,
 ) {
 
     MessageDispatcherEffect(vm, appState)
@@ -39,7 +38,7 @@ fun ProfileSetupScreenCore(
         EditProfileScreen(
             state = uiState,
             canShakeImage = true,
-            onImageClick = { onPickImage(Emojis.userEmojis) },
+            onImageClick = { onPickImage() },
             onNameChange = { vm.onNameChange(it) },
             onConfirm = { vm.proceed() }
         )

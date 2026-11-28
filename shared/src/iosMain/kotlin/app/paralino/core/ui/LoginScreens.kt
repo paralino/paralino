@@ -50,7 +50,7 @@ object LoginScreens {
 
     fun CompleteProfileVC(
         vm: EditProfileViewModel,
-        onPickImage: (emojis: List<String>) -> Unit,
+        onPickImage: () -> Unit,
     ) = ComposeUIViewController(
         configure = {
             onFocusBehavior = OnFocusBehavior.DoNothing

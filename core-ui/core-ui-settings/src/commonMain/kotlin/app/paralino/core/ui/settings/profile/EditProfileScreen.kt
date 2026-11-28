@@ -22,7 +22,6 @@ import app.paralino.core.ui.components.ActionScaffold
 import app.paralino.core.ui.components.AppButtonState
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.groups.components.InitialGroupContentCreationComponent
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.flow.collectLatest
 
@@ -30,7 +29,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditProfileScreen(
     appState: CoreUiState,
     vm: EditProfileViewModel,
-    onPickImage: (emojis: List<String>) -> Unit,
+    onPickImage: () -> Unit,
     onExit: () -> Unit
 ) {
 
@@ -54,7 +53,7 @@ fun EditProfileScreen(
         state = uiState,
         canShakeImage = false,
         onImageClick = {
-            onPickImage(Emojis.userEmojis)
+            onPickImage()
         },
         onNameChange = { vm.onNameChange(it) },
         onConfirm = { vm.proceed() }
