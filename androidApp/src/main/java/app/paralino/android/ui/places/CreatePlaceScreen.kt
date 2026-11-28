@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.paralino.android.ui.main.MainAppState
+import app.paralino.android.ui.navigation.AppScreen
 import app.paralino.android.ui.map.SimpleGenericMapComposable
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.location.LatLng
@@ -21,12 +22,9 @@ import app.paralino.core.presentation.places.create.CreatePlaceScreenUiEvent
 import app.paralino.core.presentation.places.create.CreatePlaceViewModel
 import app.paralino.core.presentation.places.create.makeMapPin
 import app.paralino.core.ui.components.DefaultToolbar
-import app.paralino.core.ui.components.EmojiBottomSheetPicker
 import app.paralino.core.ui.components.ToolbarButtons
-import app.paralino.core.ui.components.rememberEmojiBottomSheetPickerState
 import app.paralino.core.ui.places.CreatePlaceScreenCore
 import dev.icerock.moko.resources.compose.stringResource
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -41,8 +39,6 @@ fun CreatePlaceScreen(
     lng: Double? = null,
     vm: CreatePlaceViewModel = koinViewModel { parametersOf(groupId, placeId, editStep, lat, lng) },
 ) {
-    val pickerState = rememberEmojiBottomSheetPickerState()
-
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colors.background).safeDrawingPadding(),
         topBar = {
@@ -59,11 +55,7 @@ fun CreatePlaceScreen(
             appState = appState,
             vm = vm,
             onNavigateBack = { appState.navController.popBackStack() },
-            onBottomSheetAction = { screen ->
-                appState.uiScope.launch {
-                    pickerState.show(screen.emojis)
-                }
-            },
+            onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerKey, it)) },
             mapContent = { state ->
                 PlaceCreateMapComposable(
                     modifier = Modifier.fillMaxSize(),
@@ -94,14 +86,6 @@ fun CreatePlaceScreen(
             }
         )
     }
-
-    EmojiBottomSheetPicker(
-        state = pickerState,
-        onClick = {
-            vm.onEvent(CreatePlaceScreenUiEvent.OnImageChanged(it))
-            appState.uiScope.launch { pickerState.hide() }
-        }
-    )
 }
 
 @Composable

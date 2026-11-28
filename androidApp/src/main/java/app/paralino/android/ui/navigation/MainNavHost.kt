@@ -60,6 +60,7 @@ import app.paralino.android.ui.settings.profile.ChangePasswordScreen
 import app.paralino.android.ui.settings.profile.ConvertAccountScreen
 import app.paralino.android.ui.settings.profile.EditProfileScreen
 import app.paralino.android.ui.settings.profile.UserDevicesScreen
+import app.paralino.android.ui.shared.ImagePickerScreen
 import app.paralino.android.ui.share.SharingStartScreen
 import app.paralino.core.presentation.login.LoginScreenState
 import app.paralino.core.presentation.login.LoginScreenUiType
@@ -339,6 +340,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(appState: MainAppState) {
 }
 
 fun EntryProviderScope<NavKey>.commonEntries(appState: MainAppState) {
+    entry<AppScreen.Common.ImagePicker> {
+        ImagePickerScreen(appState = appState, requestKey = it.requestKey, emojis = it.emojis)
+    }
     entry<AppScreen.Common.RawDataScreen> {
         RawDataScreen(appState = appState, type = it.type)
     }
@@ -371,6 +375,9 @@ fun EntryProviderScope<NavKey>.loggedOutEntries(appState: MainAppState) {
     }
     entry<AppScreen.LoggedOut.ProfileSetup> {
         ProfileSetupScreen(appState)
+    }
+    entry<AppScreen.Common.ImagePicker> {
+        ImagePickerScreen(appState = appState, requestKey = it.requestKey, emojis = it.emojis)
     }
     entry<AppScreen.LoggedOut.AccountRecovery> {
         RecoverKeysScreen(appState)

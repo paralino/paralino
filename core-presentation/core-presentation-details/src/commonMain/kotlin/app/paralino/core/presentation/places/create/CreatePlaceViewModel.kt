@@ -1,6 +1,7 @@
 package app.paralino.core.presentation.places.create
 
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
 import app.paralino.core.domain.location.LocationCacheRepository
@@ -60,7 +61,8 @@ class CreatePlaceViewModel(
     private val refreshEverythingUseCase: RefreshEverythingUseCase,
     private val valueFormatter: IValueFormatter,
     private val placeAddressSearch: PlaceAddressSearchUseCase,
-    private val cachedLocation: LocationCacheRepository
+    private val cachedLocation: LocationCacheRepository,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val placeFlow = MutableStateFlow<Payload<GroupPlace>>(Payload.Loading)
@@ -69,6 +71,14 @@ class CreatePlaceViewModel(
 
     private val _eventChannel = Channel<CreatePlaceScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerKey).collect { onEvent(CreatePlaceScreenUiEvent.OnImageChanged(it)) }
+        }
+    }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)
     private var addressSearchJob: Job? = null

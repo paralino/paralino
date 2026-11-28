@@ -1,6 +1,7 @@
 package app.paralino.core.presentation.privacyzones.create
 
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
 import app.paralino.core.domain.location.GetMemberWithLocationsUseCase
@@ -85,7 +86,8 @@ class CreatePrivacyZoneViewModel(
     private val placeAddressSearch: PlaceAddressSearchUseCase,
     private val cachedLocation: LocationCacheRepository,
     private val getMemberWithLocations: GetMemberWithLocationsUseCase,
-    private val userRepo: UserRepository
+    private val userRepo: UserRepository,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val zoneFlow = MutableStateFlow<Payload<GroupPrivacyZone>>(Payload.Loading)
@@ -94,6 +96,14 @@ class CreatePrivacyZoneViewModel(
 
     private val _eventChannel = Channel<CreatePrivacyZoneScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerKey).collect { onEvent(CreatePrivacyZoneScreenUiEvent.OnImageChanged(it)) }
+        }
+    }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)
     private var addressSearchJob: Job? = null

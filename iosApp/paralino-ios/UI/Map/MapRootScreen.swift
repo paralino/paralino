@@ -20,6 +20,8 @@ struct MapRootScreen: View {
                 .navigationDestination(for: NavigationGraph.self) { route in
                     ZStack {
                         switch route {
+                        case let .imagePicker(requestKey, emojis):
+                            ImagePickerScreen(path: $mainAppState.userReadyGraph, appState: ImagePickerScreen.createState(requestKey: requestKey), emojis: emojis)
                         case let .settings(settingsGraph):
                             switch settingsGraph {
                             case .account: AccountScreen(path: $mainAppState.userReadyGraph)

@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import app.paralino.core.resources.moko.*
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.presentation.settings.editprofile.EditProfileScreenEvent
 import app.paralino.core.presentation.settings.editprofile.EditProfileScreenState
 import app.paralino.core.presentation.settings.editprofile.EditProfileViewModel
@@ -31,7 +30,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditProfileScreen(
     appState: CoreUiState,
     vm: EditProfileViewModel,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: (emojis: List<String>) -> Unit,
     onExit: () -> Unit
 ) {
 
@@ -55,7 +54,7 @@ fun EditProfileScreen(
         state = uiState,
         canShakeImage = false,
         onImageClick = {
-            onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.userEmojis))
+            onPickImage(Emojis.userEmojis)
         },
         onNameChange = { vm.onNameChange(it) },
         onConfirm = { vm.proceed() }

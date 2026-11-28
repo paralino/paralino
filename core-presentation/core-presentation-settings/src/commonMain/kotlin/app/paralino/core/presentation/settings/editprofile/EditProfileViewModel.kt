@@ -7,6 +7,7 @@ import app.paralino.core.models.data
 import app.paralino.core.models.settings.FormValidation
 import app.paralino.core.models.user.UserMeData
 import app.paralino.core.presentation.CoreViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.repo.user.UserRepository
 import app.paralino.core.utils.extensions.errorString
 import app.paralino.core.utils.extensions.getFormValidationErrorText
@@ -19,10 +20,12 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class EditProfileViewModel constructor(
     private val userRepository: UserRepository,
     private val updateUserData: UpdateUserDataUseCase,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val _uiState = MutableStateFlow<EditProfileScreenState>(
@@ -32,6 +35,14 @@ class EditProfileViewModel constructor(
 
     private val _eventChannel = Channel<EditProfileScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerKey).collect { onImageChange(it) }
+        }
+    }
 
     fun proceed() {
         val image = _uiState.value.image

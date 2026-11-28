@@ -228,6 +228,9 @@ sealed interface AppScreen : NavKey {
     object Common {
 
         @Serializable
+        data class ImagePicker(val requestKey: String, val emojis: List<String>) : AppScreen
+
+        @Serializable
         data class RawDataScreen(val type: RawPresentationDataType) : AppScreen
 
         @Serializable

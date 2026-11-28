@@ -41,7 +41,6 @@ import app.paralino.core.resources.moko.*
 import app.paralino.core.models.Payload
 import app.paralino.core.models.data
 import app.paralino.core.presentation.common.AlertDialogAction
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.presentation.places.create.PlaceAddressSearchUiMode
 import app.paralino.core.presentation.privacyzones.create.CreatePrivacyZoneScreenEvent
 import app.paralino.core.presentation.privacyzones.create.CreatePrivacyZoneScreenState
@@ -71,7 +70,7 @@ fun CreatePrivacyZoneScreenCore(
     appState: CoreUiState,
     vm: CreatePrivacyZoneViewModel,
     onNavigateBack: () -> Unit,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: (emojis: List<String>) -> Unit,
     mapContent: @Composable (CreatePrivacyZoneScreenState) -> Unit,
 ) {
     MessageDispatcherEffect(vm, appState)
@@ -191,7 +190,7 @@ fun CreatePrivacyZoneScreenCore(
                     focusRequester = focusRequester,
                     state = finalState.data,
                     onImageClick = {
-                        onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.groupEmojis))
+                        onPickImage(Emojis.groupEmojis)
                     },
                     onEvent = vm::onEvent,
                     mapContent = mapContent

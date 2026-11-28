@@ -1,5 +1,6 @@
 package app.paralino.core
 
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.domain.location.engine.LocationFilterProcessor
 import app.paralino.core.app_rating.AppRatingManager
 import app.paralino.core.crypto.AlphabetType
@@ -396,6 +397,7 @@ val coreModule = module {
     single { UserConfigRepository(get(), get(), get(), get(), get()) }
     single { AppConfigRepository(get(), get()) }
     single { PremiumStatusManager(get(), get(), get(), get(), get(), get(), get()) }
+    single { ImagePickerResultsDistributor() }
     factory { GetMapSDKProviderUseCase(get(), get(), get()) }
     factory { ServerConnectionTestUseCase(get(), get(), get(), get()) }
     single { StartDirectCheckoutUseCase(get()) }

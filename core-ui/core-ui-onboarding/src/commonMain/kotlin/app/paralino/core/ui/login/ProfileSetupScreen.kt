@@ -10,7 +10,6 @@ import app.paralino.core.resources.moko.*
 import app.paralino.core.presentation.settings.editprofile.EditProfileScreenState
 import app.paralino.core.presentation.settings.editprofile.EditProfileViewModel
 import app.paralino.core.ui.CoreUiState
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.settings.profile.EditProfileScreen
@@ -22,7 +21,7 @@ fun ProfileSetupScreenCore(
     modifier: Modifier = Modifier,
     appState: CoreUiState,
     vm: EditProfileViewModel,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: (emojis: List<String>) -> Unit,
 ) {
 
     MessageDispatcherEffect(vm, appState)
@@ -40,7 +39,7 @@ fun ProfileSetupScreenCore(
         EditProfileScreen(
             state = uiState,
             canShakeImage = true,
-            onImageClick = { onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.userEmojis)) },
+            onImageClick = { onPickImage(Emojis.userEmojis) },
             onNameChange = { vm.onNameChange(it) },
             onConfirm = { vm.proceed() }
         )

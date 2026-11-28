@@ -53,6 +53,7 @@ import app.paralino.core.presentation.common.NetworkQualityMonitor
 import app.paralino.core.presentation.groups.add_member.MemberInviteViewModel
 import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
@@ -257,7 +258,7 @@ object KoinIOS {
             factory { (startScreenType: LoginScreenUiType) ->
                 LoginViewModel(get(), get(), get(), get(), startScreenType, get(), get())
             }
-            factory { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get()) }
+            factory { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get(), get()) }
             factory { (groupID: String?, presentationType: SharingStartPresentationType) ->
                 SharingStartViewModel(groupID?.asGroupOrSpaceId(), presentationType, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
             }
@@ -285,7 +286,8 @@ object KoinIOS {
             factory { ChangeEmailViewModel(get(), get(), get()) }
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
             factory { ConvertAccountViewModel(get(), get(), get()) }
-            factory { EditProfileViewModel(get(), get()) }
+            factory { EditProfileViewModel(get(), get(), get()) }
+            factory { (requestKey: String) -> ImagePickerViewModel(requestKey, get()) }
             factory { RecoverKeysViewModel(get(), get(), get(), get()) }
             factory { PasswordConfirmationViewModel(get(), get(), get()) }
             factory { VerifyEmailViewModel(get(), get(), get(), get(), get()) }
@@ -346,7 +348,8 @@ object KoinIOS {
                     refreshEverythingUseCase = get(),
                     valueFormatter = get(),
                     placeAddressSearch = get(),
-                    cachedLocation = get()
+                    cachedLocation = get(),
+                    imagePickerResultsDistributor = get()
                 )
             }
             factory { (groupID: String, zoneId: String?, editStep: CreatePrivacyZoneScreenStep?, lat: Double?, lng: Double?) ->
@@ -365,7 +368,8 @@ object KoinIOS {
                     placeAddressSearch = get(),
                     cachedLocation = get(),
                     getMemberWithLocations = get(),
-                    userRepo = get()
+                    userRepo = get(),
+                    imagePickerResultsDistributor = get()
                 )
             }
             factory { (rawDataType: RawPresentationDataType) ->
@@ -436,6 +440,7 @@ object KoinIOS {
 
         val welcomeVM get() = get<LoggedOutViewModel>()
         val editProfileVM get() = get<EditProfileViewModel>()
+        fun imagePickerVM(requestKey: String) = get<ImagePickerViewModel> { parametersOf(requestKey) }
         val accountOnboardingVM get() = get<AccountOnboardingViewModel>()
         val recoverKeysVM get() = get<RecoverKeysViewModel>()
         val passwordConfirmationVM get() = get<PasswordConfirmationViewModel>()

@@ -1,5 +1,6 @@
 package app.paralino.core.presentation.groups.edit
 
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.GroupCreateUseCase
 import app.paralino.core.domain.user.RefreshEverythingUseCase
@@ -39,7 +40,8 @@ class CreateGroupViewModel(
     private val userRepo: UserRepository,
     private val remoteConfig: RemoteConfigRepository,
     private val createGroup: GroupCreateUseCase,
-    private val refreshEverythingUseCase: RefreshEverythingUseCase
+    private val refreshEverythingUseCase: RefreshEverythingUseCase,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val groupFlow = MutableStateFlow<Payload<UserGroup>>(Payload.Loading)
@@ -48,6 +50,14 @@ class CreateGroupViewModel(
 
     private val _eventChannel = Channel<CreateGroupScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    val imagePickerKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerKey).collect { updateImage(it) }
+        }
+    }
 
     init {
         coroutineScope.launch {

@@ -11,6 +11,7 @@ import shared
 enum NavigationGraph: Hashable {
     case settings(SettingsGraph)
     case home(HomeGraph)
+    case imagePicker(requestKey: String, emojis: [String])
 }
 
 enum EmailVerificationGraph: Hashable {

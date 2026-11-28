@@ -21,7 +21,6 @@ import app.paralino.core.resources.moko.*
 import app.paralino.core.models.Payload
 import app.paralino.core.models.data
 import app.paralino.core.presentation.common.AlertDialogAction
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.presentation.groups.edit.CreateGroupScreenEvent
 import app.paralino.core.presentation.groups.edit.CreateGroupScreenUiEvent
 import app.paralino.core.presentation.groups.edit.CreateGroupState
@@ -42,7 +41,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun GroupCreateScreenCore(
     appState: CoreUiState,
     vm: CreateGroupViewModel,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: (emojis: List<String>) -> Unit,
     groupUpdated: (String) -> Unit
 ) {
 
@@ -88,7 +87,7 @@ fun GroupCreateScreenCore(
             GroupCreateScreen(
                 state = finalState.data,
                 onImageClick = {
-                    onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.groupEmojis))
+                    onPickImage(Emojis.groupEmojis)
                 },
                 onEvent = {
                     vm.onEvent(it)

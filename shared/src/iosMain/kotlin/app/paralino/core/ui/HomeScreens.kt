@@ -94,7 +94,7 @@ object HomeScreens {
 
     fun GroupCreateScreenVC(
         vm: CreateGroupViewModel,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: (emojis: List<String>) -> Unit,
         groupUpdated: (String) -> Unit
     ) = ComposeUIViewController(
         configure = {
@@ -106,7 +106,7 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 groupUpdated = groupUpdated,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
             )
         }
     }
@@ -457,7 +457,7 @@ object HomeScreens {
     fun PlaceCreateScreenVC(
         vm: CreatePlaceViewModel,
         onNavigateBack: () -> Unit,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: (emojis: List<String>) -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {
@@ -469,7 +469,7 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 onNavigateBack = onNavigateBack,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
                 mapContent = {
                     Box(
                         modifier = Modifier.fillMaxSize()
@@ -536,7 +536,7 @@ object HomeScreens {
     fun PrivacyZoneCreateScreenVC(
         vm: CreatePrivacyZoneViewModel,
         onNavigateBack: () -> Unit,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: (emojis: List<String>) -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {
@@ -548,7 +548,7 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 onNavigateBack = onNavigateBack,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
                 mapContent = {
                     Box(
                         modifier = Modifier.fillMaxSize()
