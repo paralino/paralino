@@ -36,7 +36,8 @@ class ImagePickerViewModel(
                 ImagePickerRequestType.GROUP,
                 ImagePickerRequestType.PLACE,
                 ImagePickerRequestType.PRIVACY_ZONE -> Emojis.groupEmojis
-            }.map { ImageModel.emoji(it) }
+            }.map { ImageModel.emoji(it) },
+            canPickPhoto = request.type != ImagePickerRequestType.PRIVACY_ZONE
         )
     )
     val uiState: Flow<ImagePickerScreenState> = _uiState

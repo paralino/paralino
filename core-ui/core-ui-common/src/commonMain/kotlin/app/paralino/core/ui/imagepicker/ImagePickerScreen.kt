@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -136,47 +137,18 @@ private fun ImagePickerScreen(
         ),
         horizontalArrangement = Arrangement.Center
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                SettingsSectionHeader(name = stringResource(MR.strings.image_picker_own_photo_header))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (onCameraClick != null) {
-                        SourceTile(
-                            modifier = Modifier.weight(1f),
-                            icon = CoreAppIcons.Camera,
-                            text = stringResource(MR.strings.image_picker_camera_button),
-                            isLoading = state.isCameraLoading,
-                            enabled = !state.isPickerLoading,
-                            onClick = onCameraClick
-                        )
-                    }
-                    SourceTile(
-                        modifier = Modifier.weight(1f),
-                        icon = CoreAppIcons.Photo,
-                        text = stringResource(MR.strings.image_picker_photos_button),
-                        isLoading = state.isPhotosLoading,
-                        enabled = !state.isPickerLoading,
-                        onClick = onPhotosClick
-                    )
-                    SourceTile(
-                        modifier = Modifier.weight(1f),
-                        icon = CoreAppIcons.FolderOpen,
-                        text = stringResource(MR.strings.image_picker_files_button),
-                        isLoading = state.isFilesLoading,
-                        enabled = !state.isPickerLoading,
-                        onClick = onFilesClick
-                    )
-                }
-
-                Divider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp)
-                        .padding(top = 20.dp),
-                    color = Color.Gray.copy(alpha = 0.15f),
-                    thickness = 0.5.dp
+        if (state.canPickPhoto) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                OwnPhotoSection(
+                    state = state,
+                    onPhotosClick = onPhotosClick,
+                    onFilesClick = onFilesClick,
+                    onCameraClick = onCameraClick
                 )
-                SettingsSectionHeader(name = stringResource(MR.strings.image_picker_icons_header))
+            }
+        } else {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Spacer(modifier = Modifier.size(20.dp))
             }
         }
 
@@ -192,6 +164,56 @@ private fun ImagePickerScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun OwnPhotoSection(
+    state: ImagePickerScreenState,
+    onPhotosClick: () -> Unit,
+    onFilesClick: () -> Unit,
+    onCameraClick: (() -> Unit)?,
+) {
+    Column {
+        SettingsSectionHeader(name = stringResource(MR.strings.image_picker_own_photo_header))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (onCameraClick != null) {
+                SourceTile(
+                    modifier = Modifier.weight(1f),
+                    icon = CoreAppIcons.Camera,
+                    text = stringResource(MR.strings.image_picker_camera_button),
+                    isLoading = state.isCameraLoading,
+                    enabled = !state.isPickerLoading,
+                    onClick = onCameraClick
+                )
+            }
+            SourceTile(
+                modifier = Modifier.weight(1f),
+                icon = CoreAppIcons.Photo,
+                text = stringResource(MR.strings.image_picker_photos_button),
+                isLoading = state.isPhotosLoading,
+                enabled = !state.isPickerLoading,
+                onClick = onPhotosClick
+            )
+            SourceTile(
+                modifier = Modifier.weight(1f),
+                icon = CoreAppIcons.FolderOpen,
+                text = stringResource(MR.strings.image_picker_files_button),
+                isLoading = state.isFilesLoading,
+                enabled = !state.isPickerLoading,
+                onClick = onFilesClick
+            )
+        }
+
+        Divider(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp)
+                .padding(top = 20.dp),
+            color = Color.Gray.copy(alpha = 0.15f),
+            thickness = 0.5.dp
+        )
+        SettingsSectionHeader(name = stringResource(MR.strings.image_picker_icons_header))
     }
 }
 

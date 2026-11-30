@@ -6,6 +6,7 @@ import app.paralino.core.models.base.ImageModel
 
 data class ImagePickerScreenState(
     val icons: List<ImageModel> = emptyList(),
+    val canPickPhoto: Boolean = false,
     val isPhotosLoading: Boolean = false,
     val isFilesLoading: Boolean = false,
     val isCameraLoading: Boolean = false,
