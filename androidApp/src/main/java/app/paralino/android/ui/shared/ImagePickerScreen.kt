@@ -1,13 +1,18 @@
 package app.paralino.android.ui.shared
 
 import android.annotation.SuppressLint
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.paralino.android.ui.main.MainAppState
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerScreenState
+import app.paralino.core.presentation.imagepicker.ImagePickerScreenUiEvent
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.components.ToolbarButtons
@@ -22,6 +27,8 @@ fun ImagePickerScreen(
     request: ImagePickerRequest,
     vm: ImagePickerViewModel = koinViewModel { parametersOf(request) },
 ) {
+    val uiState by vm.uiState.collectAsState(initial = ImagePickerScreenState())
+
     LaunchedEffect(Unit) {
         // after process death nobody is waiting for this result anymore
         if (!vm.hasPendingRequest) {
@@ -29,12 +36,24 @@ fun ImagePickerScreen(
         }
     }
 
+    BackHandler(enabled = uiState.isCropping) {
+        vm.onEvent(ImagePickerScreenUiEvent.OnCropCancel)
+    }
+
     Scaffold(
         modifier = Modifier.safeDrawingPadding(),
         topBar = {
             DefaultToolbar(
                 title = null,
-                navigationIcon = { ToolbarButtons.Back { appState.navController.popBackStack() } }
+                navigationIcon = {
+                    ToolbarButtons.Back {
+                        if (uiState.isCropping) {
+                            vm.onEvent(ImagePickerScreenUiEvent.OnCropCancel)
+                        } else {
+                            appState.navController.popBackStack()
+                        }
+                    }
+                }
             )
         }
     ) {

@@ -73,15 +73,25 @@ fun ImagePickerScreenCore(
         }
     }
 
-    ImagePickerScreen(
-        state = uiState,
-        contentPadding = contentPadding,
-        onIconClick = { vm.onEvent(ImagePickerScreenUiEvent.OnIconClick(it)) },
-        onPhotosClick = {
-            vm.onEvent(ImagePickerScreenUiEvent.OnPhotosClick)
-            launchPhotoPicker()
-        }
-    )
+    val cropImage = uiState.cropImage
+    if (cropImage != null) {
+        ImagePickerCropStep(
+            image = cropImage,
+            isLoading = uiState.isCropLoading,
+            contentPadding = contentPadding,
+            onConfirm = { vm.onEvent(ImagePickerScreenUiEvent.OnCropConfirm(it)) }
+        )
+    } else {
+        ImagePickerScreen(
+            state = uiState,
+            contentPadding = contentPadding,
+            onIconClick = { vm.onEvent(ImagePickerScreenUiEvent.OnIconClick(it)) },
+            onPhotosClick = {
+                vm.onEvent(ImagePickerScreenUiEvent.OnPhotosClick)
+                launchPhotoPicker()
+            }
+        )
+    }
 }
 
 @Composable
