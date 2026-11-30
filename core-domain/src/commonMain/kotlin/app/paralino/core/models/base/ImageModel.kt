@@ -7,6 +7,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.Json
 
 @Serializable(with = ImageModelStringSerializer::class)
 data class ImageModel(val image: String = "") {
@@ -27,6 +28,16 @@ data class ImageModel(val image: String = "") {
         return this.takeIf { it.getImageType() != null }
     }
 
+    fun getFileData(): ImageFileData? {
+        val value = getImageValue(ImageType.fileWithKey) ?: return null
+        return try {
+            imageFileFormatter.decodeFromString<ImageFileData>(value)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+
     companion object {
         fun emoji(emoji: String): ImageModel {
             return ImageModel(ImageType.emoji.createModel(emoji))
@@ -35,6 +46,10 @@ data class ImageModel(val image: String = "") {
         fun placeholder(): ImageModel {
             return ImageModel(ImageType.placeholder.createModel("value"))
         }
+
+        fun file(data: ImageFileData): ImageModel {
+            return ImageModel(ImageType.fileWithKey.createModel(imageFileFormatter.encodeToString(data)))
+        }
     }
 }
 
@@ -42,8 +57,22 @@ fun String.asImageModel(): ImageModel? {
     return ImageModel(this).takeIfValid()
 }
 
+@Serializable
+data class ImageFileData(
+    val v: Int,
+    val key: String,
+) {
+    companion object {
+        const val VERSION = 1
+    }
+}
+
+private val imageFileFormatter = Json {
+    ignoreUnknownKeys = true
+}
+
 enum class ImageType {
-    emoji, placeholder;
+    emoji, placeholder, fileWithKey;
 
     fun createModel(value: String): String {
         return "$name:$value"

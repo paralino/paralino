@@ -51,9 +51,9 @@ fun ImageSelectionImage(
                     modifier = Modifier
                         .border(
                             width = 4.dp,
-                    color = MaterialTheme.colors.surface,
-                    shape = clipShape
-                )
+                            color = MaterialTheme.colors.surface,
+                            shape = clipShape
+                        )
                         .padding(1.dp)
                         .clip(clipShape)
                         .then(modifier),
@@ -103,7 +103,8 @@ fun ImageModelImage(
                 )
             }
         }
-        ImageType.placeholder -> {
+        // TODO show downloaded file images, until then they show the placeholder
+        ImageType.placeholder, ImageType.fileWithKey -> {
             BoxWithConstraints(
                 modifier = Modifier
                     .clip(clipShape)
