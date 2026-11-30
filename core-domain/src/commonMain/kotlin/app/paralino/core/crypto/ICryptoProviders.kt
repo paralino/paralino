@@ -20,6 +20,8 @@ interface ICryptoServiceProvider : ICryptoHashProvider {
     fun encryptDataWithSymmetricKey(data: String, key: String): String
     fun decryptDataWithSymmetricKey(data: String, key: String): String
 
+    fun encryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray
+
     fun encryptDataWithKeyPair(data: String, myPrivateKey: String, publicKey: String): String
     fun decryptDataWithKeyPair(data: String, myPrivateKey: String, publicKey: String): String
 

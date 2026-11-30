@@ -68,6 +68,13 @@ class CryptoCore(
         )
     }
 
+    suspend fun encryptBytesWithKey(data: ByteArray, key: String): ByteArray {
+        return serviceProvider.encryptBytesWithSymmetricKey(
+            data = data,
+            key = key
+        )
+    }
+
     suspend fun decryptDataWithKey(data: String, key: String): String {
         return serviceProvider.decryptDataWithSymmetricKey(
             data = data,

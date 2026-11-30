@@ -179,6 +179,24 @@ class CryptoFrameworkProvider: ICryptoServiceProviderIOS {
         }
     }
     
+    func encryptBytesWithSymmetricKey(bytes: Data, key: String) -> Payload<NSData> {
+        return execute {
+            let decodedKey = try key.decodeCipher(self)
+            guard decodedKey.algorithm == .default_ else {
+                throw EncryptionError.WrongFormat
+            }
+            // nonce followed by the cipher text, same as on Android
+            let value: Bytes? = sodium.aead.xchacha20poly1305ietf.encrypt(
+                message: Bytes(bytes),
+                secretKey: try decodedKey.decodeData(self)
+            )
+            guard let value else {
+                throw EncryptionError.CryptoError
+            }
+            return NSData(data: Data(value))
+        }
+    }
+    
     func decryptDataWithSymmetricKey(data: String, key: String) -> Payload<NSString> {
         return execute {
             let cipher = try data.decodeCipher(self)

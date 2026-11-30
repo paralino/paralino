@@ -123,12 +123,32 @@ class CryptoFrameworkLibsodium : ICryptoServiceProvider {
         }
     }
 
+    override fun encryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        val decodedKey = key.decodeAsCipherPayload()
+        if (decodedKey.algorithm != CipherAlgType.DEFAULT) {
+            throw UnsupportedEncryptionSchemeException("algorithm: ${decodedKey.algorithm}")
+        }
+        return encryptBytesWithSymmetricKey(
+            messageBytes = data,
+            key = decodedKey.decodeData()
+        )
+    }
+
     private fun encryptDataWithSymmetricKey(
         data: String,
         key: ByteArray
     ): ByteArray {
+        return encryptBytesWithSymmetricKey(
+            messageBytes = paraSodium.bytes(data),
+            key = key
+        )
+    }
+
+    private fun encryptBytesWithSymmetricKey(
+        messageBytes: ByteArray,
+        key: ByteArray
+    ): ByteArray {
         val nonce = paraSodium.nonce(AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES)
-        val messageBytes: ByteArray = paraSodium.bytes(data)
         val cipherBytes = ByteArray(AEAD.XCHACHA20POLY1305_IETF_ABYTES + messageBytes.size)
 
         val result = paraSodium.cryptoAeadXChaCha20Poly1305IetfEncrypt(
