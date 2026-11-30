@@ -6,8 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import app.paralino.core.logg
-import app.paralino.core.presentation.imagepicker.MAX_PICKED_IMAGE_BYTES
-import app.paralino.core.presentation.imagepicker.PickedImageResult
+import app.paralino.core.domain.image.PickedImageResult
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
@@ -160,7 +159,7 @@ private class CameraDelegate(
             val data = UIImageJPEGRepresentation(image, 0.9)
             val result = when {
                 data == null -> PickedImageResult.Failed
-                data.length.toLong() > MAX_PICKED_IMAGE_BYTES -> PickedImageResult.TooLarge
+                data.length.toLong() > PickedImageResult.MAX_PICKED_IMAGE_BYTES -> PickedImageResult.TooLarge
                 else -> PickedImageResult.Picked(data.toByteArray())
             }
             dispatch_async(dispatch_get_main_queue()) { onResult(result) }
@@ -177,11 +176,18 @@ private class FilePickerDelegate(
     private val onResult: (PickedImageResult) -> Unit
 ) : NSObject(), UIDocumentPickerDelegateProtocol {
 
+    @OptIn(ExperimentalForeignApi::class)
     override fun documentPicker(
         controller: UIDocumentPickerViewController,
         didPickDocumentsAtURLs: List<*>
     ) {
-        onResult(readImageFile(didPickDocumentsAtURLs.firstOrNull() as? NSURL))
+        val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
+        val result = readImageFile(url)
+        // asCopy put a copy in the app's temp folder, which is ours to delete
+        if (url != null) {
+            NSFileManager.defaultManager.removeItemAtURL(url, error = null)
+        }
+        onResult(result)
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
@@ -204,7 +210,7 @@ private class PhotoPickerDelegate(
         // The file is deleted once this callback returns, so it has to be read here.
         pickerResult.itemProvider.loadFileRepresentationForTypeIdentifier("public.image") { url, error ->
             if (url == null) {
-                logg.e("Failed to load picked photo: ${error?.localizedDescription}")
+                logg.e("Failed to load picked photo: ${error?.domain} ${error?.code}")
             }
             val result = readImageFile(url)
             dispatch_async(dispatch_get_main_queue()) { onResult(result) }
@@ -218,14 +224,14 @@ private fun readImageFile(url: NSURL?): PickedImageResult {
     val size = (NSFileManager.defaultManager.attributesOfItemAtPath(path, null)
         ?.get(NSFileSize) as? NSNumber)
         ?.longLongValue
-    if (size != null && size > MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
+    if (size != null && size > PickedImageResult.MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
 
     val data = NSData.dataWithContentsOfURL(url)
     if (data == null) {
         logg.e("Failed to read picked image file")
         return PickedImageResult.Failed
     }
-    if (data.length.toLong() > MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
+    if (data.length.toLong() > PickedImageResult.MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
     return PickedImageResult.Picked(data.toByteArray())
 }
 

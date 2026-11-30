@@ -1,7 +1,7 @@
 package app.paralino.core.ui.imagepicker
 
 import androidx.compose.runtime.Composable
-import app.paralino.core.presentation.imagepicker.PickedImageResult
+import app.paralino.core.domain.image.PickedImageResult
 
 @Composable
 expect fun rememberPhotoPickerLauncher(onResult: (PickedImageResult) -> Unit): () -> Unit

@@ -1,6 +1,7 @@
 package app.paralino.core.presentation.imagepicker
 
 import androidx.compose.ui.graphics.ImageBitmap
+import app.paralino.core.domain.image.PickedImageResult
 import app.paralino.core.models.base.ImageModel
 
 data class ImagePickerScreenState(

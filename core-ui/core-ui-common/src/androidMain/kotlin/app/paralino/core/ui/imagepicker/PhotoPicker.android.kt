@@ -16,8 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import app.paralino.core.logg
-import app.paralino.core.presentation.imagepicker.MAX_PICKED_IMAGE_BYTES
-import app.paralino.core.presentation.imagepicker.PickedImageResult
+import app.paralino.core.domain.image.PickedImageResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,7 +67,7 @@ actual fun rememberCameraLauncher(onResult: (PickedImageResult) -> Unit): (() ->
                     try {
                         file.inputStream().use { it.readImageBytesUntilSizeLimit() }
                     } catch (e: Exception) {
-                        logg.e("Failed to read camera photo", e)
+                        logg.e("Failed to read camera photo: ${e::class.simpleName}")
                         PickedImageResult.Failed
                     } finally {
                         file.delete()
@@ -88,7 +87,7 @@ actual fun rememberCameraLauncher(onResult: (PickedImageResult) -> Unit): (() ->
                 launcher.launch(uri)
             } catch (e: Exception) {
                 // no camera app or file provider issue
-                logg.e("Failed to open camera", e)
+                logg.e("Failed to open camera: ${e::class.simpleName}")
                 currentOnResult(PickedImageResult.Failed)
             }
         }
@@ -96,8 +95,9 @@ actual fun rememberCameraLauncher(onResult: (PickedImageResult) -> Unit): (() ->
     return if (hasCamera) launch else null
 }
 
+// cleaned up on app start by ImageCleanupUseCase if it's left behind
 private fun cameraPhotoFile(context: Context): File =
-    File(context.cacheDir, "imagepicker/camera_photo.jpg")
+    File(context.cacheDir, "${PickedImageResult.IMAGE_PICKER_CACHE_DIR}/camera_photo.jpg")
 
 @Composable
 actual fun rememberOpenAppSettings(): () -> Unit {
@@ -132,7 +132,7 @@ private fun rememberUriBytesReader(onResult: (PickedImageResult) -> Unit): (Uri?
                                 ?.use { it.readImageBytesUntilSizeLimit() }
                                 ?: PickedImageResult.Failed
                         } catch (e: Exception) {
-                            logg.e("Failed to read picked image", e)
+                            logg.e("Failed to read picked image: ${e::class.simpleName}")
                             PickedImageResult.Failed
                         }
                     }
@@ -151,7 +151,7 @@ private fun InputStream.readImageBytesUntilSizeLimit(): PickedImageResult {
         val read = read(buffer)
         if (read == -1) break
         total += read
-        if (total > MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
+        if (total > PickedImageResult.MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
         output.write(buffer, 0, read)
     }
     return PickedImageResult.Picked(output.toByteArray())

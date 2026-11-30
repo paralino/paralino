@@ -29,7 +29,7 @@ internal actual fun platformDecodeImage(bytes: ByteArray, maxSize: Int): ImageBi
             }
         }.asImageBitmap()
     } catch (e: Exception) {
-        logg.e("Failed to decode image", e)
+        logg.e("Failed to decode image: ${e::class.simpleName}")
         null
     }
 }

@@ -1,6 +1,7 @@
 package app.paralino.core.presentation.imagepicker
 
 import androidx.compose.ui.graphics.ImageBitmap
+import app.paralino.core.domain.image.PickedImageResult
 import app.paralino.core.logg
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.presentation.CoreViewModel
@@ -77,7 +78,7 @@ class ImagePickerViewModel(
                     PickedImageResult.TooLarge -> {
                         _uiState.update { it.withPickerLoadingStopped() }
                         messageDispatcher.showSnackbar(
-                            MR.strings.image_picker_too_large.localizedString(MAX_PICKED_IMAGE_MB)
+                            MR.strings.image_picker_too_large.localizedString(PickedImageResult.MAX_PICKED_IMAGE_MB)
                         )
                     }
 
@@ -108,7 +109,7 @@ class ImagePickerViewModel(
                                 try {
                                     ImageProcessor.decode(result.bytes, maxSize = 2048)
                                 } catch (e: Exception) {
-                                    logg.e("Failed to decode photo", e)
+                                    logg.e("Failed to decode photo: ${e::class.simpleName}")
                                     null
                                 }
                             }
@@ -159,7 +160,7 @@ class ImagePickerViewModel(
             val cropped = ImageProcessor.crop(image = image, crop = config, outputSize = 512)
             ImageProcessor.encodeJpeg(cropped, quality = 85)
         } catch (e: Exception) {
-            logg.e("Failed to crop photo", e)
+            logg.e("Failed to crop photo: ${e::class.simpleName}")
             null
         }
     }
