@@ -41,6 +41,7 @@ import app.paralino.core.domain.privacyzone.DeletePrivacyZoneUseCase
 import app.paralino.core.domain.privacyzone.GetPrivacyZonesUseCase
 import app.paralino.core.domain.privacyzone.UpdatePrivacyZoneUseCase
 import app.paralino.core.domain.group.PlaceAlertsSettingsUpdateUseCase
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
 import app.paralino.core.domain.location.ActiveSharingEngine
 import app.paralino.core.domain.location.ClearUserLocationUseCase
 import app.paralino.core.domain.location.GeofenceRegistrationMonitor
@@ -327,6 +328,7 @@ val dataSourceModule = module {
 val coreModule = module {
     single { CoreAppManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ImageCleanupUseCase() }
+    factory { EncryptImageModelFileUseCase(get()) }
     single { GeofenceRegistrationMonitor(get(), get(), get(), get(), get()) }
     single { ActiveSharingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { RealtimeSubscriptionManager(get(), get()) }
