@@ -1,8 +1,8 @@
 package app.paralino.core.presentation.settings.editprofile
 
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.models.user.UserMeData
 import app.paralino.core.utils.Emojis
 

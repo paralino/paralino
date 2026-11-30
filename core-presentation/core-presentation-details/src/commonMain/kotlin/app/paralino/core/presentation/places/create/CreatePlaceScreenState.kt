@@ -2,12 +2,12 @@ package app.paralino.core.presentation.places.create
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.DeviceType
 import app.paralino.core.models.base.GroupOrSpaceId
 import app.paralino.core.models.base.ImageModel
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.models.location.LatLng
 import app.paralino.core.models.settings.MapsSDKProvider
 import app.paralino.core.presentation.SuggestionSectionChipData

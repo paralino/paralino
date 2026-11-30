@@ -1,5 +1,6 @@
 package app.paralino.core.presentation.settings.editprofile
 
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.domain.user.UpdateUserDataUseCase
 import app.paralino.core.models.Payload
 import app.paralino.core.models.base.ImageModel
@@ -10,7 +11,6 @@ import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
-import app.paralino.core.presentation.imagepicker.ImageSelection
 import app.paralino.core.repo.user.UserRepository
 import app.paralino.core.utils.Emojis
 import app.paralino.core.utils.extensions.errorString
@@ -55,9 +55,7 @@ class EditProfileViewModel constructor(
     }
 
     fun proceed() {
-        val image = _uiState.value.image.modelForSaving(
-            fallback = userRepository.cachedUser?.data?.data?.userImage ?: ImageModel.emoji(Emojis.robot)
-        )
+        val image = _uiState.value.image
         val name = _uiState.value.name.trim().replace("\n", " ")
 
         val nameValidation = FormValidation.TextNotEmpty.validate(name)

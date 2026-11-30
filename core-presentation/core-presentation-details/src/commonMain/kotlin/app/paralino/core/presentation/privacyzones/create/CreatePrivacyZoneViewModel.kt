@@ -4,10 +4,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.domain.location.GetMemberWithLocationsUseCase
 import app.paralino.core.domain.location.LocationCacheRepository
 import app.paralino.core.domain.privacyzone.CreatePrivacyZoneUseCase
@@ -355,7 +355,8 @@ class CreatePrivacyZoneViewModel(
         val existingExpiresAt = zone?.data?.data?.expiresAt
         val zoneData = PrivacyZoneData(
             name = filteredName,
-            image = data.image.modelForSaving(fallback = zone?.data?.data?.image ?: ImageModel.placeholder()),
+            // privacy zones only have icons
+            image = data.image.existingModel ?: zone?.data?.data?.image ?: ImageModel.placeholder(),
             lat = data.lat,
             lng = data.lng,
             radiusMeters = data.radiusValue.meters,

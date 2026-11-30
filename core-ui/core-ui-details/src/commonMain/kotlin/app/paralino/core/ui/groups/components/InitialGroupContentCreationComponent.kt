@@ -35,8 +35,8 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.presentation.SuggestionSectionChipData
-import app.paralino.core.presentation.imagepicker.ImageSelection
 import app.paralino.core.ui.components.EditImageIcon
 import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField

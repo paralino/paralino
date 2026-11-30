@@ -4,10 +4,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.domain.location.LocationCacheRepository
 import app.paralino.core.domain.user.PremiumStatusLimitState
 import app.paralino.core.domain.user.PremiumStatusManager
@@ -301,7 +301,8 @@ class CreatePlaceViewModel(
         val place = placeFlow.value.data
         val placeData = GroupPlaceData(
             name = data.name,
-            image = data.image.modelForSaving(fallback = place?.data?.data?.image ?: ImageModel.placeholder()),
+            // the image is passed separately and encrypted on save
+            image = place?.data?.data?.image ?: ImageModel.placeholder(),
             lat = data.lat,
             lng = data.lng,
             radiusMeters = data.radiusMeters,

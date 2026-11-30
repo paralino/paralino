@@ -1,8 +1,8 @@
 package app.paralino.core.presentation.groups.edit
 
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.presentation.SuggestionSectionChipData
 import app.paralino.core.presentation.common.AlertDialogAction
 import app.paralino.core.presentation.common.MainAlertDialog

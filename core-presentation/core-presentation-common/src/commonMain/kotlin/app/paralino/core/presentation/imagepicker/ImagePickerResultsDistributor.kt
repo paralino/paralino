@@ -1,5 +1,6 @@
 package app.paralino.core.presentation.imagepicker
 
+import app.paralino.core.domain.image.ImageSelection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

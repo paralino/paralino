@@ -1,7 +1,9 @@
 package app.paralino.core.presentation.imagepicker
 
 import androidx.compose.ui.graphics.ImageBitmap
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.domain.image.PickedImageResult
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.logg
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.presentation.CoreViewModel
@@ -157,10 +159,7 @@ class ImagePickerViewModel(
     private fun cropPhoto(image: ImageBitmap, config: ImageCropConfig): ImageSelection.NewPhoto? {
         return try {
             val cropped = ImageProcessor.crop(image = image, crop = config, outputSize = 512)
-            ImageSelection.NewPhoto(
-                jpegBytes = ImageProcessor.encodeJpeg(cropped, quality = 85),
-                bitmap = cropped
-            )
+            ImageSelection.NewPhoto(jpegBytes = ImageProcessor.encodeJpeg(cropped, quality = 85))
         } catch (e: Exception) {
             logg.e("Failed to crop photo: ${e::class.simpleName}")
             null

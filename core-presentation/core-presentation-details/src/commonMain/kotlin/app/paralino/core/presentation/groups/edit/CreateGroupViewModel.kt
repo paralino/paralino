@@ -3,10 +3,10 @@ package app.paralino.core.presentation.groups.edit
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
-import app.paralino.core.presentation.imagepicker.ImageSelection
-import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.GroupCreateUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.domain.user.RefreshEverythingUseCase
 import app.paralino.core.models.CryptoResource
 import app.paralino.core.models.Payload
@@ -177,17 +177,17 @@ class CreateGroupViewModel(
         }
 
         val group = groupFlow.value.data
-        val image = uiState.data.image.modelForSaving(fallback = group?.image ?: ImageModel.placeholder())
+        val image = uiState.data.image
 
         if (group != null) {
             val newData = when (group.data) {
                 is CryptoResource.Ready, is CryptoResource.WrongKeyOrData, is CryptoResource.NotInitialized -> {
                     CryptoResource.Ready(
                         group.data.data
-                            ?.copy(name = filteredName, image = image)
+                            ?.copy(name = filteredName)
                             ?: UserGroupData(
                                 name = filteredName,
-                                image = image,
+                                image = ImageModel.placeholder(),
                                 type = UserGroup.groupPrivateGroupId
                             )
                     )

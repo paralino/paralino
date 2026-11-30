@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,9 +18,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.base.ImageType
-import app.paralino.core.presentation.imagepicker.ImageSelection
+import app.paralino.core.presentation.imagepicker.ImageProcessor
 import app.paralino.core.resources.icons.Res
 import app.paralino.core.resources.icons.ic_person
 import app.paralino.core.resources.mokoPainterResource
@@ -42,21 +44,33 @@ fun ImageSelectionImage(
             colorFilter = colorFilter
         )
 
-        is ImageSelection.NewPhoto -> Image(
-            modifier = Modifier
-                .border(
-                    width = 4.dp,
+        is ImageSelection.NewPhoto -> {
+            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = 512) }
+            if (bitmap != null) {
+                Image(
+                    modifier = Modifier
+                        .border(
+                            width = 4.dp,
                     color = MaterialTheme.colors.surface,
                     shape = clipShape
                 )
-                .padding(1.dp)
-                .clip(clipShape)
-                .then(modifier),
-            bitmap = image.bitmap,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = colorFilter
-        )
+                        .padding(1.dp)
+                        .clip(clipShape)
+                        .then(modifier),
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    colorFilter = colorFilter
+                )
+            } else {
+                ImageModelImage(
+                    imageModel = ImageModel.placeholder(),
+                    modifier = modifier,
+                    clipShape = clipShape,
+                    colorFilter = colorFilter
+                )
+            }
+        }
     }
 }
 
