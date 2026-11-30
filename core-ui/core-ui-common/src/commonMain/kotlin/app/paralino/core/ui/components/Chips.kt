@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.presentation.imagepicker.ImageSelection
+import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.ui.theme.AppColors
@@ -122,12 +124,41 @@ fun DataInfoChip(
     DataInfoChip(
         modifier = modifier,
         innerPaddingValues = innerPaddingValues,
+        imageSelection = image?.asSelection(),
+        text = text,
+        backgroundColor = backgroundColor,
+        contentColor = contentColor,
+        shape = shape,
+        imageShape = imageShape,
+        hasEndArrow = hasEndArrow,
+        isLoading = isLoading,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun DataInfoChip(
+    modifier: Modifier = Modifier,
+    innerPaddingValues: PaddingValues? = null,
+    imageSelection: ImageSelection?,
+    text: String,
+    backgroundColor: Color = MaterialTheme.colors.surface,
+    contentColor: Color = contentColorFor(backgroundColor),
+    shape: CornerBasedShape = RoundedCornerShape(10.dp),
+    imageShape: CornerBasedShape = RoundedCornerShape(6.dp),
+    hasEndArrow: Boolean = false,
+    isLoading: Boolean = false,
+    onClick: (() -> Unit)? = null
+) {
+    DataInfoChip(
+        modifier = modifier,
+        innerPaddingValues = innerPaddingValues,
         backgroundColor = backgroundColor,
         shape = shape,
-        imageOrIcon = if (image != null) {
+        imageOrIcon = if (imageSelection != null) {
             {
-                ImageModelImage(
-                    imageModel = image,
+                ImageSelectionImage(
+                    image = imageSelection,
                     modifier = Modifier
                         .size(26.dp)
                         .border(

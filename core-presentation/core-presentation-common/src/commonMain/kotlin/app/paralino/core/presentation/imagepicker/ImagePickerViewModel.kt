@@ -51,7 +51,7 @@ class ImagePickerViewModel(
     fun onEvent(event: ImagePickerScreenUiEvent) {
         when (event) {
             is ImagePickerScreenUiEvent.OnIconClick -> {
-                imagePickerResultsDistributor.send(request, event.image)
+                imagePickerResultsDistributor.send(request, event.image.asSelection())
                 coroutineScope.launch {
                     _eventChannel.send(ImagePickerScreenEvent.ImagePicked)
                 }
@@ -129,15 +129,13 @@ class ImagePickerViewModel(
 
                 _uiState.update { it.copy(isCropLoading = true) }
                 coroutineScope.launch {
-                    val result = withContext(Dispatchers.Default) { cropPhoto(image, event.config) }
+                    val photo = withContext(Dispatchers.Default) { cropPhoto(image, event.config) }
                     _uiState.update { it.copy(isCropLoading = false) }
-                    if (result == null) {
+                    if (photo == null) {
                         messageDispatcher.showSnackbar(MR.strings.error_generic_snacbar.localizedString())
                         return@launch
                     }
-                    logg.d("image_picker", "Photo cropped, ${result.size} bytes")
-                    // TODO encrypt the photo and send it back
-                    imagePickerResultsDistributor.send(request, state.icons.random())
+                    imagePickerResultsDistributor.send(request, photo)
                     _eventChannel.send(ImagePickerScreenEvent.ImagePicked)
                 }
             }
@@ -155,10 +153,13 @@ class ImagePickerViewModel(
         isCameraLoading = false
     )
 
-    private fun cropPhoto(image: ImageBitmap, config: ImageCropConfig): ByteArray? {
+    private fun cropPhoto(image: ImageBitmap, config: ImageCropConfig): ImageSelection.NewPhoto? {
         return try {
             val cropped = ImageProcessor.crop(image = image, crop = config, outputSize = 512)
-            ImageProcessor.encodeJpeg(cropped, quality = 85)
+            ImageSelection.NewPhoto(
+                jpegBytes = ImageProcessor.encodeJpeg(cropped, quality = 85),
+                bitmap = cropped
+            )
         } catch (e: Exception) {
             logg.e("Failed to crop photo: ${e::class.simpleName}")
             null

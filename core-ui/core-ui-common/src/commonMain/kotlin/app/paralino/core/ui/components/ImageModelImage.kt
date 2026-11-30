@@ -2,6 +2,7 @@ package app.paralino.core.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
@@ -13,17 +14,52 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.base.ImageType
+import app.paralino.core.presentation.imagepicker.ImageSelection
 import app.paralino.core.resources.icons.Res
 import app.paralino.core.resources.icons.ic_person
 import app.paralino.core.resources.mokoPainterResource
 import app.paralino.core.utils.Emojis
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 
-@OptIn(ExperimentalResourceApi::class)
+@Composable
+fun ImageSelectionImage(
+    image: ImageSelection,
+    modifier: Modifier = Modifier,
+    clipShape: Shape = RoundedCornerShape(16.dp),
+    useBackgroundForEmoji: Boolean = true,
+    colorFilter: ColorFilter? = null
+) {
+    when (image) {
+        is ImageSelection.Existing -> ImageModelImage(
+            imageModel = image.model,
+            modifier = modifier,
+            clipShape = clipShape,
+            useBackgroundForEmoji = useBackgroundForEmoji,
+            colorFilter = colorFilter
+        )
+
+        is ImageSelection.NewPhoto -> Image(
+            modifier = Modifier
+                .border(
+                    width = 4.dp,
+                    color = MaterialTheme.colors.surface,
+                    shape = clipShape
+                )
+                .padding(1.dp)
+                .clip(clipShape)
+                .then(modifier),
+            bitmap = image.bitmap,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = colorFilter
+        )
+    }
+}
+
 @Composable
 fun ImageModelImage(
     imageModel: ImageModel,

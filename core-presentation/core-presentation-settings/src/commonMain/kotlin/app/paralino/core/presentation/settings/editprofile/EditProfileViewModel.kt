@@ -10,7 +10,9 @@ import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.presentation.imagepicker.ImageSelection
 import app.paralino.core.repo.user.UserRepository
+import app.paralino.core.utils.Emojis
 import app.paralino.core.utils.extensions.errorString
 import app.paralino.core.utils.extensions.getFormValidationErrorText
 import app.paralino.core.utils.extensions.mapToPayload
@@ -49,11 +51,13 @@ class EditProfileViewModel constructor(
     }
 
     fun imagePickerRequest(): ImagePickerRequest {
-        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.USER, userId, _uiState.value.image)
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.USER, userId, _uiState.value.image.existingModel)
     }
 
     fun proceed() {
-        val image = _uiState.value.image
+        val image = _uiState.value.image.modelForSaving(
+            fallback = userRepository.cachedUser?.data?.data?.userImage ?: ImageModel.emoji(Emojis.robot)
+        )
         val name = _uiState.value.name.trim().replace("\n", " ")
 
         val nameValidation = FormValidation.TextNotEmpty.validate(name)
@@ -91,7 +95,7 @@ class EditProfileViewModel constructor(
         }
     }
 
-    fun onImageChange(image: ImageModel) {
+    fun onImageChange(image: ImageSelection) {
         if (_uiState.value.actionLoading == true) return
         _uiState.update { it.copy(image = image) }
     }

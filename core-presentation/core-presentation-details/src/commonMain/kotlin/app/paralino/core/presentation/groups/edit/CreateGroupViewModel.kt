@@ -3,6 +3,8 @@ package app.paralino.core.presentation.groups.edit
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.presentation.imagepicker.ImageSelection
+import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.GroupCreateUseCase
 import app.paralino.core.domain.user.RefreshEverythingUseCase
@@ -62,7 +64,7 @@ class CreateGroupViewModel(
     }
 
     fun imagePickerRequest(): ImagePickerRequest {
-        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.GROUP, groupId, _uiState.value.data?.image)
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.GROUP, groupId, _uiState.value.data?.image?.existingModel)
     }
 
     init {
@@ -119,7 +121,7 @@ class CreateGroupViewModel(
                         CreateGroupState(
                             isNewGroup = false,
                             name = group.name,
-                            image = group.image,
+                            image = group.image.asSelection(),
                             hasNameError = false,
                             isLoading = false,
                             alertDialog = it.data?.alertDialog,
@@ -152,7 +154,7 @@ class CreateGroupViewModel(
 
             is CreateGroupScreenUiEvent.OnGroupNameChange -> updateName(event.name)
             is CreateGroupScreenUiEvent.OnGroupSuggestionClicked -> {
-                updateImage(event.suggestionChipData.image)
+                updateImage(event.suggestionChipData.image.asSelection())
                 updateName(event.suggestionChipData.name)
             }
         }
@@ -175,7 +177,7 @@ class CreateGroupViewModel(
         }
 
         val group = groupFlow.value.data
-        val image = uiState.data.image
+        val image = uiState.data.image.modelForSaving(fallback = group?.image ?: ImageModel.placeholder())
 
         if (group != null) {
             val newData = when (group.data) {
@@ -244,7 +246,7 @@ class CreateGroupViewModel(
             .launchIn(coroutineScope)
     }
 
-    fun updateImage(image: ImageModel) {
+    fun updateImage(image: ImageSelection) {
         _uiState.update {
             it.mapSuccess { it.copy(image = image) }
         }

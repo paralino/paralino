@@ -341,7 +341,7 @@ private fun PrivacyZoneSettingsStep(
     ) {
         DataInfoChip(
             modifier = Modifier,
-            image = state.image,
+            imageSelection = state.image,
             text = state.name
         )
         Spacer(modifier = Modifier.size(8.dp))

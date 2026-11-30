@@ -4,6 +4,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.presentation.imagepicker.ImageSelection
+import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
 import app.paralino.core.domain.location.LocationCacheRepository
@@ -83,7 +85,7 @@ class CreatePlaceViewModel(
     }
 
     fun imagePickerRequest(): ImagePickerRequest {
-        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PLACE, placeId, _uiState.value.data?.image)
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PLACE, placeId, _uiState.value.data?.image?.existingModel)
     }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)
@@ -138,7 +140,7 @@ class CreatePlaceViewModel(
                             screenStep = editStep ?: CreatePlaceScreenStep.NAME_AND_IMAGE,
                             editOnlyCurrentStep = editStep != null,
                             name = place.data.data?.name ?: "---",
-                            image = place.data.data?.image ?: ImageModel.emoji(Emojis.lock),
+                            image = (place.data.data?.image ?: ImageModel.emoji(Emojis.lock)).asSelection(),
                             nameSuggestions = emptyList(),
                             address = TextFieldValue(text = ""),
                             addressUiMode = PlaceAddressSearchUiMode.HIDDEN,
@@ -202,7 +204,7 @@ class CreatePlaceViewModel(
             is CreatePlaceScreenUiEvent.OnNameSuggestionSelected -> {
                 updateNameAndImage(
                     name = event.suggestion.name,
-                    image = event.suggestion.image
+                    image = event.suggestion.image.asSelection()
                 )
             }
 
@@ -299,7 +301,7 @@ class CreatePlaceViewModel(
         val place = placeFlow.value.data
         val placeData = GroupPlaceData(
             name = data.name,
-            image = data.image,
+            image = data.image.modelForSaving(fallback = place?.data?.data?.image ?: ImageModel.placeholder()),
             lat = data.lat,
             lng = data.lng,
             radiusMeters = data.radiusMeters,
@@ -440,7 +442,7 @@ class CreatePlaceViewModel(
         _eventChannel.trySend(CreatePlaceScreenEvent.RequestKeyboardFocusOnAddressInput)
     }
 
-    private fun updateImage(image: ImageModel) {
+    private fun updateImage(image: ImageSelection) {
         _uiState.update {
             it.mapSuccess { it.copy(image = image) }
         }
@@ -453,7 +455,7 @@ class CreatePlaceViewModel(
 
     private fun updateNameAndImage(
         name: String? = uiState.value.data?.name,
-        image: ImageModel? = uiState.value.data?.image
+        image: ImageSelection? = uiState.value.data?.image
     ) {
         val name = if ((name?.trim()?.length ?: 0) > CreatePlaceScreenState.placeNameLengthLimit) {
             uiState.value.data?.name ?: ""
@@ -461,7 +463,7 @@ class CreatePlaceViewModel(
             name ?: ""
         }
 
-        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random())
+        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random()).asSelection()
 
         _uiState.update {
             it.mapSuccess {

@@ -4,6 +4,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.presentation.imagepicker.ImageSelection
+import app.paralino.core.presentation.imagepicker.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
 import app.paralino.core.domain.location.GetMemberWithLocationsUseCase
@@ -108,7 +110,7 @@ class CreatePrivacyZoneViewModel(
     }
 
     fun imagePickerRequest(): ImagePickerRequest {
-        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PRIVACY_ZONE, zoneId, _uiState.value.data?.image)
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PRIVACY_ZONE, zoneId, _uiState.value.data?.image?.existingModel)
     }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)
@@ -179,7 +181,7 @@ class CreatePrivacyZoneViewModel(
                                 CreatePrivacyZoneScreenStep.NAME_SUGGESTION -> zone.nameOrNull ?: ""
                                 else -> zone.nameOrDefault
                             },
-                            image = zoneData?.image ?: ImageModel.emoji(Emojis.lock),
+                            image = (zoneData?.image ?: ImageModel.emoji(Emojis.lock)).asSelection(),
                             nameSuggestions = emptyList(),
                             address = TextFieldValue(text = ""),
                             addressUiMode = PlaceAddressSearchUiMode.HIDDEN,
@@ -256,7 +258,7 @@ class CreatePrivacyZoneViewModel(
             is CreatePrivacyZoneScreenUiEvent.OnNameSuggestionSelected -> {
                 updateNameAndImage(
                     name = event.suggestion.name,
-                    image = event.suggestion.image
+                    image = event.suggestion.image.asSelection()
                 )
             }
 
@@ -353,7 +355,7 @@ class CreatePrivacyZoneViewModel(
         val existingExpiresAt = zone?.data?.data?.expiresAt
         val zoneData = PrivacyZoneData(
             name = filteredName,
-            image = data.image,
+            image = data.image.modelForSaving(fallback = zone?.data?.data?.image ?: ImageModel.placeholder()),
             lat = data.lat,
             lng = data.lng,
             radiusMeters = data.radiusValue.meters,
@@ -657,7 +659,7 @@ class CreatePrivacyZoneViewModel(
 
     private fun updateNameAndImage(
         name: String? = uiState.value.data?.name,
-        image: ImageModel? = uiState.value.data?.image
+        image: ImageSelection? = uiState.value.data?.image
     ) {
         val name = if ((name?.trim()?.length ?: 0) > CreatePrivacyZoneScreenState.maxNameLength) {
             uiState.value.data?.name ?: ""
@@ -665,7 +667,7 @@ class CreatePrivacyZoneViewModel(
             name ?: ""
         }
 
-        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random())
+        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random()).asSelection()
 
         _uiState.update {
             it.mapSuccess {
