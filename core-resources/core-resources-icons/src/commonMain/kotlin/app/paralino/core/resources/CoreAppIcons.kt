@@ -81,6 +81,7 @@ import app.paralino.core.resources.icons.ic_person_add
 import app.paralino.core.resources.icons.ic_person_remove
 import app.paralino.core.resources.icons.ic_phone_android
 import app.paralino.core.resources.icons.ic_phonelink_setup
+import app.paralino.core.resources.icons.ic_photo
 import app.paralino.core.resources.icons.ic_polyline
 import app.paralino.core.resources.icons.ic_privacy_tip
 import app.paralino.core.resources.icons.ic_privacy_zone
@@ -142,6 +143,7 @@ object CoreAppIcons {
     val WifiOff get() = Res.drawable.ic_wifi_off
     val Incognito get() = Res.drawable.ic_incognito
     val Person get() = Res.drawable.ic_person
+    val Photo get() = Res.drawable.ic_photo
     val VisibilityOff get() = Res.drawable.ic_visibility_off
     val Visibility get() = Res.drawable.ic_visibility
     val RadioButtonUnchecked get() = Res.drawable.ic_radio_button_unchecked

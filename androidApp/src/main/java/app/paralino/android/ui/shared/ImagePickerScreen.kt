@@ -11,6 +11,7 @@ import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.components.ToolbarButtons
+import app.paralino.core.ui.imagepicker.ImagePickerScreenCore
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -37,12 +38,10 @@ fun ImagePickerScreen(
             )
         }
     ) {
-        app.paralino.core.ui.components.ImagePickerScreen(
-            images = vm.images,
-            onClick = {
-                vm.onImagePicked(it)
-                appState.navController.popBackStack()
-            }
+        ImagePickerScreenCore(
+            appState = appState,
+            vm = vm,
+            onExit = { appState.navController.popBackStack() }
         )
     }
 }

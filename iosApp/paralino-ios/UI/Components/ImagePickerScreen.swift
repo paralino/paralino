@@ -28,7 +28,7 @@ struct ImagePickerScreen: View {
                         end: safeAreaInsets.end,
                         bottom: safeAreaInsets.bottom
                     ),
-                    onImagePicked: {
+                    onExit: {
                         path.removeLast()
                     }
                 )

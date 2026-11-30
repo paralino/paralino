@@ -47,8 +47,8 @@ import app.paralino.core.ui.groups.BatteryNotificationsScreenCore
 import app.paralino.core.ui.groups.GroupCreateScreenCore
 import app.paralino.core.ui.groups.GroupDetailScreenCore
 import app.paralino.core.ui.groups.GroupSettingsScreenCore
-import app.paralino.core.ui.components.ImagePickerScreen
 import app.paralino.core.ui.history.LocationHistoryDeleteScreenCore
+import app.paralino.core.ui.imagepicker.ImagePickerScreenCore
 import app.paralino.core.ui.invite.MemberInviteScreenCore
 import app.paralino.core.ui.onboarding.FreePlanInfoScreenCore
 import app.paralino.core.ui.onboarding.GroupJoinWelcomeScreenCore
@@ -116,16 +116,14 @@ object HomeScreens {
     fun ImagePickerScreenVC(
         vm: ImagePickerViewModel,
         paddingValues: AppleScreenPaddingValues,
-        onImagePicked: () -> Unit,
+        onExit: () -> Unit,
     ) = ComposeUIViewController {
         RootScreenIOS {
-            ImagePickerScreen(
+            ImagePickerScreenCore(
+                appState = it,
+                vm = vm,
                 contentPadding = paddingValues.toComposePaddingValues(),
-                images = vm.images,
-                onClick = {
-                    vm.onImagePicked(it)
-                    onImagePicked()
-                }
+                onExit = onExit
             )
         }
     }
