@@ -34,7 +34,8 @@ class GroupPlaceMapperLocal(
                 BaseRemoteModule.formatter.decodeFromString(model.eventKeys)
             } catch (e: Exception) {
                 emptyList()
-            }
+            },
+            imageId = model.imageId,
         )
     }
 
@@ -48,7 +49,8 @@ class GroupPlaceMapperLocal(
             privatePlace = model.private,
             isInPersonalSpace = model.isInPersonalSpace ?: false,
             data = model.data,
-            eventKeys = BaseRemoteModule.formatter.encodeToString(model.eventKeys)
+            eventKeys = BaseRemoteModule.formatter.encodeToString(model.eventKeys),
+            imageId = model.imageId,
         )
     }
 

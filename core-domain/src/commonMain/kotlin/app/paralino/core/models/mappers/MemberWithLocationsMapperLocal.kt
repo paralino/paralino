@@ -56,7 +56,8 @@ class MemberWithLocationsMapperLocal(
                     batteryAlertSettings = model.settingsBatteryAlertSettings
                 )
             },
-            locationIds = memberLocations.map { it.id }
+            locationIds = memberLocations.map { it.id },
+            imageId = model.imageId,
         )
 
         val locations = memberLocations.map { location ->
@@ -116,6 +117,7 @@ class MemberWithLocationsMapperLocal(
             settingsBatteryAlertSettings = model.settingsRaw?.batteryAlertSettings,
             data = model.data,
             paralinoId = model.paralinoId,
+            imageId = model.imageId,
         )
     }
 }

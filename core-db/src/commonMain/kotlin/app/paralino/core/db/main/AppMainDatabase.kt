@@ -115,7 +115,7 @@ import kotlinx.coroutines.IO
         FalsePlaceAlertLocationEntity::class,
         WifiAnchorEntity::class,
     ],
-    version = 32,
+    version = 33,
     exportSchema = true
 )
 @ConstructedBy(AppMainDatabaseConstructor::class)

@@ -73,7 +73,8 @@ class PlaceMapperCore constructor(
             private = model.private,
             isInPersonalSpace = model.isInPersonalSpace ?: false,
             data = placeData,
-            eventKeys = model.eventKeys
+            eventKeys = model.eventKeys,
+            imageId = model.imageId,
         )
     }
 }

@@ -21,7 +21,8 @@ data class MemberDocumentRaw constructor(
     val data: String,
     val paralinoId: String?,
     val settingsRaw: GroupSettingsRaw?,
-    val locationIds: List<String>
+    val locationIds: List<String>,
+    val imageId: String?,
 ) {
 
     companion object {
@@ -39,6 +40,7 @@ data class MemberDocumentRaw constructor(
                 verification = map["verification"] as String,
                 settingsRaw = null,
                 locationIds = map["locationIds"] as List<String>,
+                imageId = map["imageId"] as? String,
             )
         }
     }

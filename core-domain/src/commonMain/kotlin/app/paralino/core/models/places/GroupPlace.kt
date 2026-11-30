@@ -20,7 +20,8 @@ data class GroupPlace constructor(
     val isInPersonalSpace: Boolean,
     @Contextual
     val data: CryptoResource<GroupPlaceData>,
-    val eventKeys: List<String>
+    val eventKeys: List<String>,
+    val imageId: String?,
 ) {
     val nameOrNull: String? get() = data.data?.name
     val groupOrSpaceId: GroupOrSpaceId get() = if (isInPersonalSpace) {

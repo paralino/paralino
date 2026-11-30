@@ -77,6 +77,7 @@ class UserMapperCore(
                     null
                 }
             }?.asImageModel(),
+            imageId = model.imageId,
             userName = model.userName?.let {
                 try {
                     cryptoCore.decryptDataWithKey(it, userKey.key)
@@ -95,6 +96,7 @@ class UserMapperCore(
             userImage = model.userImage?.image?.let {
                 cryptoCore.encryptDataWithKey(it, userKey.key)
             },
+            imageId = model.imageId,
             userName = model.userName.takeIf { it.isNotBlank() }?.let {
                 cryptoCore.encryptDataWithKey(it, userKey.key)
             },

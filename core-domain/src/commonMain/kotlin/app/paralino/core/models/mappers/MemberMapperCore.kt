@@ -351,7 +351,8 @@ class MemberMapperCore constructor(
             paralinoId = paralinoIdData,
             verificationResult = verification,
             enforceMemberAuthentication = group.enforceMemberAuthentication,
-            createdAt = model.member.createdAt
+            createdAt = model.member.createdAt,
+            imageId = model.member.imageId,
         )
 
         return MemberModelWithLocations(

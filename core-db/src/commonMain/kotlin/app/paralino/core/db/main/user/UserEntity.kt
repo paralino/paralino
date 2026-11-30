@@ -12,5 +12,6 @@ data class UserEntity(
     @ColumnInfo(name = "passwordUpdate") val passwordUpdate: String?,
     @ColumnInfo(name = "user_data_userImage") val userImage: String?,
     @ColumnInfo(name = "user_data_userName") val userName: String?,
-    @ColumnInfo(name = "user_data_userKeyVersion") val userKeyVersion: Long?
+    @ColumnInfo(name = "user_data_userKeyVersion") val userKeyVersion: Long?,
+    @ColumnInfo(name = "user_data_imageId", defaultValue = "NULL") val imageId: String?,
 )

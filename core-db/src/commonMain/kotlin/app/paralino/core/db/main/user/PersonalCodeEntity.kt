@@ -11,5 +11,6 @@ data class PersonalCodeEntity(
     @ColumnInfo(name = "ownerUserId") val ownerUserId: String,
     @ColumnInfo(name = "encryptedCode") val encryptedCode: String,
     @ColumnInfo(name = "encryptedCodeUserData") val encryptedCodeUserData: String?,
-    @ColumnInfo(name = "userKeyVersion") val userKeyVersion: Long?
+    @ColumnInfo(name = "userKeyVersion") val userKeyVersion: Long?,
+    @ColumnInfo(name = "imageId", defaultValue = "NULL") val imageId: String?,
 )

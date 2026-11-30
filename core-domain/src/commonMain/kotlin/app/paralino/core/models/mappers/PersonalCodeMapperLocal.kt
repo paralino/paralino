@@ -19,7 +19,8 @@ class PersonalCodeMapperLocal(
             ownerUserId = model.ownerUserId,
             encryptedCode = model.encryptedCode,
             encryptedCodeUserData = model.encryptedCodeUserData,
-            userKeyVersion = model.userKeyVersion
+            userKeyVersion = model.userKeyVersion,
+            imageId = model.imageId,
         )
     }
 
@@ -30,7 +31,8 @@ class PersonalCodeMapperLocal(
             ownerUserId = model.ownerUserId,
             encryptedCode = model.encryptedCode,
             encryptedCodeUserData = model.encryptedCodeUserData,
-            userKeyVersion = model.userKeyVersion
+            userKeyVersion = model.userKeyVersion,
+            imageId = model.imageId,
         )
     }
 }

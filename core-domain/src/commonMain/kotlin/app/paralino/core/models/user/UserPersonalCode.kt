@@ -14,6 +14,7 @@ data class UserPersonalCode constructor(
 
     @Contextual
     val codeData: CryptoResource<PersonalCodeUserData>,
+    val imageId: String?,
 ) {
 
     fun isStillValid(): Boolean {
