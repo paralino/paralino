@@ -3,16 +3,13 @@ package app.paralino.core.presentation.settings.editprofile
 import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.domain.user.UpdateUserDataUseCase
 import app.paralino.core.models.Payload
-import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.data
 import app.paralino.core.models.settings.FormValidation
-import app.paralino.core.models.user.UserMeData
 import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.repo.user.UserRepository
-import app.paralino.core.utils.Emojis
 import app.paralino.core.utils.extensions.errorString
 import app.paralino.core.utils.extensions.getFormValidationErrorText
 import app.paralino.core.utils.extensions.mapToPayload
@@ -70,8 +67,7 @@ class EditProfileViewModel constructor(
             )
             messageDispatcher.showSnackbar(errorText)
         } else if (!updateUserData.isProcessingAny()){
-            val userData = UserMeData(userImage = image, userName = name)
-            updateUserData.updateUserData(userData)
+            updateUserData.updateUserData(userName = name, image = image)
                 .mapToPayload { it }
                 .onEach { result ->
                     when (result) {

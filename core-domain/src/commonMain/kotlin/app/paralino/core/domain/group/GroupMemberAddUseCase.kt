@@ -6,6 +6,8 @@ import app.paralino.core.crypto.HashType
 import app.paralino.core.crypto.UserGroupPersonalKeyPair
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.LimitedExecutionRepository
 import app.paralino.core.models.group.GroupIntegrity
@@ -35,7 +37,8 @@ class GroupMemberAddUseCase constructor(
     private val cryptoCore: CryptoCore,
     private val userKeyRepo: CryptoUserKeysLocalSource,
     private val cryptoKEKRepo: CryptoKEKLocalRepository,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) : LimitedExecutionRepository() {
 
     fun addMemberByAccessCode(
@@ -131,6 +134,11 @@ class GroupMemberAddUseCase constructor(
             )
         }
 
+        // TODO read the code with V3 and pass its decrypted image as a new photo
+        val memberImage = codeData.userData.ownerImage?.let {
+            encryptImage.encryptIfNeededWithNewKey(image = it.asSelection(), currentImage = null, currentImageId = null)
+        }
+
         val payload = CreateGroupMemberPayload(
             groupId = groupId,
             codeKeyId = codeData.codeKeyId,
@@ -148,7 +156,7 @@ class GroupMemberAddUseCase constructor(
             ),
             memberData = cryptoCore.encryptDataWithKey(
                 data = BaseRemoteModule.formatter.encodeToString(
-                    MemberModelData(codeData.userData.ownerName, codeData.userData.ownerImage)
+                    MemberModelData(codeData.userData.ownerName, memberImage?.imageModel)
                 ),
                 key = groupKey.key
             ),
@@ -159,7 +167,8 @@ class GroupMemberAddUseCase constructor(
                     MemberModelParalinoIdData(codeData.keyData.code)
                 ),
                 key = groupKey.key
-            )
+            ),
+            memberImageData = memberImage?.encryptedImageData
         )
 
         val response = functionsApi.runAndWait(

@@ -56,6 +56,10 @@ class FakeCryptoServiceProvider(
         return data.removePrefix(prefix)
     }
 
+    override fun encryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        return "enc(${key})::".encodeToByteArray() + data
+    }
+
     override fun encryptDataWithKeyPair(data: String, myPrivateKey: String, publicKey: String): String {
         return "box(${myPrivateKey}|${publicKey})::${data}"
     }

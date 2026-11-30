@@ -45,7 +45,8 @@ data class CreateGroupMemberPayload constructor(
     val memberSignedPublicKey: String,
     val memberIdentityKey: String,
     val memberData: String,
-    val paralinoId: String?
+    val paralinoId: String?,
+    val memberImageData: String?,
 )
 
 @Serializable
@@ -147,6 +148,9 @@ data class UpdateMemberData constructor(
     val memberId: String,
     val groupKeyVersion: Long,
     val memberData: String,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imageId: String?,
+    val imageData: String?,
 )
 
 @Serializable
@@ -637,5 +641,8 @@ data class LocationPatchError(
 data class UserProfileUpdatePayload constructor(
     val userName: String,
     val userImage: String,
-    val profileUserKeyVersion: Long
+    val profileUserKeyVersion: Long,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imageId: String?,
+    val imageData: String?,
 )

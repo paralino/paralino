@@ -3,6 +3,8 @@ package app.paralino.core.domain.user
 import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.crypto.GroupMasterKey
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.LimitedExecutionRepository
 import app.paralino.core.logg
@@ -50,15 +52,30 @@ class UpdateUserDataUseCase constructor(
     private val appConfigRepo: AppConfigRepository,
     private val notificationSocketServiceManager: NotificationSocketServiceManager,
     private val personalSpaceRepo: UserPersonalSpaceLocalDataSource,
-    private val userDeviceLocal: PersonalDevicesLocalDataSource
+    private val userDeviceLocal: PersonalDevicesLocalDataSource,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) : LimitedExecutionRepository() {
 
-    fun updateUserData(data: UserMeData): Flow<Unit> {
+    fun updateUserData(userName: String, image: ImageSelection): Flow<Unit> {
         return getDataOnce(
             remote = {
-                val newData = userRemoteSource.updateUserData(data)
-                updateMemberDataInGroups(data)
-                personalCodes.updateUserCode(data)
+                val user = userRepo.cachedUser
+                val profileImage = encryptImage.encryptIfNeededWithNewKey(
+                    image = image,
+                    currentImage = user?.data?.data?.userImage,
+                    currentImageId = user?.data?.data?.imageId
+                )
+                val newData = userRemoteSource.updateUserData(
+                    data = UserMeData(
+                        userName = userName,
+                        userImage = profileImage.imageModel,
+                        imageId = profileImage.imageId
+                    ),
+                    imageId = profileImage.imageId,
+                    imageData = profileImage.encryptedImageData
+                )
+                updateMemberDataInGroups(userName, image)
+                personalCodes.updateUserCode(userName, image)
                 newData
             },
             localUpdate = {
@@ -69,7 +86,7 @@ class UpdateUserDataUseCase constructor(
             .map { Unit }
     }
 
-    private suspend fun updateMemberDataInGroups(data: UserMeData) {
+    private suspend fun updateMemberDataInGroups(userName: String, image: ImageSelection) {
         val userMembers = groupLocal.getMemberModelsForUser(appPrefs.userId)
 
         val nodes = userMembers.map { member ->
@@ -82,9 +99,16 @@ class UpdateUserDataUseCase constructor(
             if (groupKey !is GroupMasterKey.Valid)
                 throw MissingGroupKeyException(member.groupId, member.groupKeyVersion)
 
+            // every member row has its own image file
+            val memberImage = encryptImage.encryptIfNeededWithNewKey(
+                image = image,
+                currentImage = member.memberData.data?.image,
+                currentImageId = member.imageId
+            )
+
             val memberData = cryptoCore.encryptDataWithKey(
                 data = BaseRemoteModule.formatter.encodeToString(
-                    MemberModelData(data.userName, data.userImage)
+                    MemberModelData(userName, memberImage.imageModel)
                 ),
                 key = groupKey.key
             )
@@ -93,6 +117,8 @@ class UpdateUserDataUseCase constructor(
                 memberId = member.id,
                 groupKeyVersion = member.groupKeyVersion,
                 memberData = memberData,
+                imageId = memberImage.imageId,
+                imageData = memberImage.encryptedImageData,
             )
         }
 
