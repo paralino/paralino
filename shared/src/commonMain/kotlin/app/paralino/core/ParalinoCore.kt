@@ -308,7 +308,7 @@ val dataSourceModule = module {
     single { UserRemoteSource(get(), get(), get(), get(), get()) }
     single { UserDevicesRemoteSource(get(), get(), get(), get(), get(), get()) }
     single { LocationRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
-    single { GroupsRemoteSource(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { GroupsRemoteSource(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PlacesRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
     single { PlacesGetRemoteSource(get(), get(), get()) }
     single { PrivacyZonesGetRemoteSource(get(), get()) }
@@ -367,7 +367,7 @@ val coreModule = module {
     single { GroupRefreshUseCase(get(), get(), get(), get(), get(), get(), get()) }
     single { GroupPreRefreshUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GroupRemoveUseCase(get(), get(), get(), get(), get(), get(), get()) }
-    single { GroupCreateUseCase(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { GroupCreateUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PendingGroupJoinWelcomeUseCase(get()) }
     single { RefreshEverythingUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GetMemberWithLocationsUseCase(get(), get(), get(), get()) }

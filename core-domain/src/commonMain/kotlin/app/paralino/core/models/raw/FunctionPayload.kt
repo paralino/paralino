@@ -16,13 +16,19 @@ data class CreateGroupPayload constructor(
     val memberVerification: String,
     val groupData: String,
     val memberData: String,
-    val paralinoId: String?
+    val paralinoId: String?,
+    // base64 of the new encrypted image, null = no image
+    val groupImageData: String?,
+    val memberImageData: String?,
 )
 
 @Serializable
 data class UpdateGroupPayload constructor(
     val groupId: String,
-    val groupData: String
+    val groupData: String,
+    // current imageId to keep it, null = no image; ignored when imageData is set
+    val imageId: String?,
+    val groupImageData: String?,
 )
 
 @Serializable

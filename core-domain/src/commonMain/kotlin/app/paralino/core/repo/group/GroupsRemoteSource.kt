@@ -2,6 +2,10 @@ package app.paralino.core.repo.group
 
 import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
+import app.paralino.core.models.CryptoResource
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.models.base.BackendDatabaseType
 import app.paralino.core.models.base.ImageModel
@@ -37,6 +41,7 @@ import app.paralino.core.repo.places.PlacesRemoteSource
 import app.paralino.core.repo.privacyzones.PrivacyZonesGetRemoteSource
 import app.paralino.core.utils.BaseRemoteModule
 import app.paralino.core.utils.Emojis
+import app.paralino.core.utils.exceptions.CryptoException
 import app.paralino.core.utils.exceptions.NotFoundException
 import app.paralino.core.utils.exceptions.PermissionDeniedException
 import app.paralino.core.utils.exceptions.UnsupportedGroupEncryptionSchemeException
@@ -53,16 +58,32 @@ class GroupsRemoteSource constructor(
     private val mapper: GroupMapperCore,
     private val cryptoCore: CryptoCore,
     private val cryptoUserKeyRepo: CryptoUserKeysLocalSource,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) {
 
-    suspend fun updateGroup(group: UserGroup): GroupDocumentRaw {
+    /**
+     * @param image new image, null keeps the group's current one
+     */
+    suspend fun updateGroup(group: UserGroup, image: ImageSelection?): GroupDocumentRaw {
         return blocking {
-            val mapped = mapper.core2Remote(group)
+            val groupData = (group.data as? CryptoResource.Ready)?.data
+                ?: throw CryptoException("Group data is missing: ${group.id}")
+
+            val encryptedImage = encryptImage.encryptIfNeededWithNewKey(
+                image = image ?: groupData.image.asSelection(),
+                currentImage = groupData.image,
+                currentImageId = group.imageId
+            )
+            val mapped = mapper.core2Remote(
+                group.copy(data = CryptoResource.Ready(groupData.copy(image = encryptedImage.imageModel)))
+            )
 
             val payload = UpdateGroupPayload(
                 groupId = group.id,
-                groupData = mapped.data
+                groupData = mapped.data,
+                imageId = encryptedImage.imageId,
+                groupImageData = encryptedImage.encryptedImageData
             )
 
             val response = functionsApi.runAndWait(

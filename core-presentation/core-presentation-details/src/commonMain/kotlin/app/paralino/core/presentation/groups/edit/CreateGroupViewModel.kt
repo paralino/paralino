@@ -196,7 +196,7 @@ class CreateGroupViewModel(
                 else -> group.data
             }
             val newGroup = group.copy(data = newData)
-            createGroup.updateGroup(newGroup)
+            createGroup.updateGroup(newGroup, image)
                 .map { group.id }
                 .processGroupFlow()
         } else {
