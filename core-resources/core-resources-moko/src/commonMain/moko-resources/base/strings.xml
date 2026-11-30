@@ -839,6 +839,8 @@
     <string name="image_picker_own_photo_header">Your own photo</string>
     <string name="image_picker_photos_button">Photos</string>
     <string name="image_picker_files_button">Files</string>
+    <string name="image_picker_camera_button">Camera</string>
+    <string name="image_picker_camera_permission_denied">Camera access is off. Allow it in settings to take a photo.</string>
     <string name="image_picker_icons_header">Icons</string>
     <string name="image_picker_crop_hint">Pinch to zoom and rotate, drag to move</string>
     <string name="image_picker_too_large">Image is too large, please pick one under %d MB.</string>

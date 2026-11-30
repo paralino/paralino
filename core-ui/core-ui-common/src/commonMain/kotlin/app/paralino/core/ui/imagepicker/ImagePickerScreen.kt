@@ -43,6 +43,7 @@ import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.moko.MR
+import app.paralino.core.resources.moko.image_picker_camera_button
 import app.paralino.core.resources.moko.image_picker_files_button
 import app.paralino.core.resources.moko.image_picker_icons_header
 import app.paralino.core.resources.moko.image_picker_own_photo_header
@@ -70,11 +71,16 @@ fun ImagePickerScreenCore(
     val launchFilePicker = rememberFilePickerLauncher { result ->
         vm.onEvent(ImagePickerScreenUiEvent.OnPhotoPickerResult(result))
     }
+    val launchCamera = rememberCameraLauncher { result ->
+        vm.onEvent(ImagePickerScreenUiEvent.OnPhotoPickerResult(result))
+    }
+    val openAppSettings = rememberOpenAppSettings()
 
     LaunchedEffect(key1 = Unit) {
         vm.events.collectLatest { event ->
             when (event) {
                 ImagePickerScreenEvent.ImagePicked -> onExit()
+                ImagePickerScreenEvent.OpenAppSettings -> openAppSettings()
             }
         }
     }
@@ -99,6 +105,12 @@ fun ImagePickerScreenCore(
             onFilesClick = {
                 vm.onEvent(ImagePickerScreenUiEvent.OnFilesClick)
                 launchFilePicker()
+            },
+            onCameraClick = launchCamera?.let {
+                {
+                    vm.onEvent(ImagePickerScreenUiEvent.OnCameraClick)
+                    it()
+                }
             }
         )
     }
@@ -111,6 +123,7 @@ private fun ImagePickerScreen(
     onIconClick: (ImageModel) -> Unit,
     onPhotosClick: () -> Unit,
     onFilesClick: () -> Unit,
+    onCameraClick: (() -> Unit)?,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     LazyVerticalGrid(
@@ -127,6 +140,16 @@ private fun ImagePickerScreen(
             Column {
                 SettingsSectionHeader(name = stringResource(MR.strings.image_picker_own_photo_header))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (onCameraClick != null) {
+                        SourceTile(
+                            modifier = Modifier.weight(1f),
+                            icon = CoreAppIcons.Camera,
+                            text = stringResource(MR.strings.image_picker_camera_button),
+                            isLoading = state.isCameraLoading,
+                            enabled = !state.isPickerLoading,
+                            onClick = onCameraClick
+                        )
+                    }
                     SourceTile(
                         modifier = Modifier.weight(1f),
                         icon = CoreAppIcons.Photo,

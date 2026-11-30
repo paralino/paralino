@@ -4,9 +4,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import app.paralino.core.logg
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.presentation.CoreViewModel
+import app.paralino.core.presentation.common.AppSnackbarData
+import app.paralino.core.presentation.common.SnackbarDuration
+import app.paralino.core.presentation.common.onAction
 import app.paralino.core.provider.localizedString
 import app.paralino.core.resources.moko.MR
+import app.paralino.core.resources.moko.button_open_settings
 import app.paralino.core.resources.moko.error_generic_snacbar
+import app.paralino.core.resources.moko.image_picker_camera_permission_denied
 import app.paralino.core.resources.moko.image_picker_too_large
 import app.paralino.core.utils.Emojis
 import kotlinx.coroutines.Dispatchers
@@ -59,22 +64,42 @@ class ImagePickerViewModel(
                 _uiState.update { it.copy(isFilesLoading = true) }
             }
 
+            ImagePickerScreenUiEvent.OnCameraClick -> {
+                _uiState.update { it.copy(isCameraLoading = true) }
+            }
+
             is ImagePickerScreenUiEvent.OnPhotoPickerResult -> {
                 when (val result = event.result) {
                     PickedImageResult.Cancelled -> {
-                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
+                        _uiState.update { it.withPickerLoadingStopped() }
                     }
 
                     PickedImageResult.TooLarge -> {
-                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
+                        _uiState.update { it.withPickerLoadingStopped() }
                         messageDispatcher.showSnackbar(
                             MR.strings.image_picker_too_large.localizedString(MAX_PICKED_IMAGE_MB)
                         )
                     }
 
                     PickedImageResult.Failed -> {
-                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
+                        _uiState.update { it.withPickerLoadingStopped() }
                         messageDispatcher.showSnackbar(MR.strings.error_generic_snacbar.localizedString())
+                    }
+
+                    PickedImageResult.PermissionDenied -> {
+                        _uiState.update { it.withPickerLoadingStopped() }
+                        coroutineScope.launch {
+                            messageDispatcher.showSnackbarForResult(
+                                AppSnackbarData(
+                                    text = MR.strings.image_picker_camera_permission_denied.localizedString(),
+                                    actionText = MR.strings.button_open_settings.localizedString(),
+                                    duration = SnackbarDuration.Long,
+                                    id = "camera_permission"
+                                )
+                            )?.result?.onAction {
+                                _eventChannel.trySend(ImagePickerScreenEvent.OpenAppSettings)
+                            }
+                        }
                     }
 
                     is PickedImageResult.Picked -> {
@@ -87,13 +112,7 @@ class ImagePickerViewModel(
                                     null
                                 }
                             }
-                            _uiState.update {
-                                it.copy(
-                                    isPhotosLoading = false,
-                                    isFilesLoading = false,
-                                    cropImage = image
-                                )
-                            }
+                            _uiState.update { it.withPickerLoadingStopped().copy(cropImage = image) }
                             if (image == null) {
                                 messageDispatcher.showSnackbar(MR.strings.error_generic_snacbar.localizedString())
                             }
@@ -128,6 +147,12 @@ class ImagePickerViewModel(
             }
         }
     }
+
+    private fun ImagePickerScreenState.withPickerLoadingStopped() = copy(
+        isPhotosLoading = false,
+        isFilesLoading = false,
+        isCameraLoading = false
+    )
 
     private fun cropPhoto(image: ImageBitmap, config: ImageCropConfig): ByteArray? {
         return try {

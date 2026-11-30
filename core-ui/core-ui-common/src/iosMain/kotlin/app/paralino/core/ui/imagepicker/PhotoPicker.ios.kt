@@ -11,6 +11,12 @@ import app.paralino.core.presentation.imagepicker.PickedImageResult
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import platform.AVFoundation.AVAuthorizationStatusAuthorized
+import platform.AVFoundation.AVAuthorizationStatusNotDetermined
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.authorizationStatusForMediaType
+import platform.AVFoundation.requestAccessForMediaType
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
@@ -22,11 +28,22 @@ import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
+import platform.UIKit.UIImagePickerController
+import platform.UIKit.UIImagePickerControllerDelegateProtocol
+import platform.UIKit.UIImagePickerControllerOriginalImage
+import platform.UIKit.UIImagePickerControllerSourceType
+import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.UniformTypeIdentifiers.UTTypeImage
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
@@ -68,6 +85,91 @@ actual fun rememberFilePickerLauncher(onResult: (PickedImageResult) -> Unit): ()
             picker.delegate = delegate
             viewController.presentViewController(picker, animated = true, completion = null)
         }
+    }
+}
+
+@Composable
+actual fun rememberCameraLauncher(onResult: (PickedImageResult) -> Unit): (() -> Unit)? {
+    val viewController = LocalUIViewController.current
+    val currentOnResult by rememberUpdatedState(onResult)
+    // the picker only holds a weak reference to its delegate
+    val delegate = remember { CameraDelegate { currentOnResult(it) } }
+    val hasCamera = remember {
+        UIImagePickerController.isSourceTypeAvailable(UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera)
+    }
+
+    val launch = remember(viewController, delegate) {
+        {
+            val openCamera = {
+                val picker = UIImagePickerController()
+                picker.sourceType =
+                    UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera
+                picker.delegate = delegate
+                viewController.presentViewController(picker, animated = true, completion = null)
+            }
+            when (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) {
+                AVAuthorizationStatusAuthorized -> openCamera()
+                AVAuthorizationStatusNotDetermined -> {
+                    AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->
+                        dispatch_async(dispatch_get_main_queue()) {
+                            if (granted) openCamera() else currentOnResult(PickedImageResult.PermissionDenied)
+                        }
+                    }
+                }
+                // denied or restricted
+                else -> currentOnResult(PickedImageResult.PermissionDenied)
+            }
+        }
+    }
+    return if (hasCamera) launch else null
+}
+
+@Composable
+actual fun rememberOpenAppSettings(): () -> Unit {
+    return remember {
+        {
+            val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString)
+            if (url != null) {
+                UIApplication.sharedApplication.openURL(
+                    url,
+                    options = emptyMap<Any?, Any>(),
+                    completionHandler = null
+                )
+            }
+        }
+    }
+}
+
+private class CameraDelegate(
+    private val onResult: (PickedImageResult) -> Unit
+) : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+
+    override fun imagePickerController(
+        picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo: Map<Any?, *>
+    ) {
+        picker.dismissViewControllerAnimated(true, completion = null)
+        val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
+        if (image == null) {
+            logg.e("Camera returned no image")
+            onResult(PickedImageResult.Failed)
+            return
+        }
+        // camera gives an image as UIImage, not a file
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+            val data = UIImageJPEGRepresentation(image, 0.9)
+            val result = when {
+                data == null -> PickedImageResult.Failed
+                data.length.toLong() > MAX_PICKED_IMAGE_BYTES -> PickedImageResult.TooLarge
+                else -> PickedImageResult.Picked(data.toByteArray())
+            }
+            dispatch_async(dispatch_get_main_queue()) { onResult(result) }
+        }
+    }
+
+    override fun imagePickerControllerDidCancel(picker: UIImagePickerController) {
+        picker.dismissViewControllerAnimated(true, completion = null)
+        onResult(PickedImageResult.Cancelled)
     }
 }
 

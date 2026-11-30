@@ -8,4 +8,5 @@ sealed class PickedImageResult {
     data object Cancelled : PickedImageResult()
     data object TooLarge : PickedImageResult()
     data object Failed : PickedImageResult()
+    data object PermissionDenied : PickedImageResult()
 }

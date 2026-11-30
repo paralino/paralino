@@ -17,6 +17,7 @@ import app.paralino.core.resources.icons.ic_bar_chart_stats
 import app.paralino.core.resources.icons.ic_battery_charging_full
 import app.paralino.core.resources.icons.ic_battery_full
 import app.paralino.core.resources.icons.ic_block
+import app.paralino.core.resources.icons.ic_camera
 import app.paralino.core.resources.icons.ic_chat_bubble_list
 import app.paralino.core.resources.icons.ic_check
 import app.paralino.core.resources.icons.ic_check_circle
@@ -145,6 +146,7 @@ object CoreAppIcons {
     val Incognito get() = Res.drawable.ic_incognito
     val Person get() = Res.drawable.ic_person
     val Photo get() = Res.drawable.ic_photo
+    val Camera get() = Res.drawable.ic_camera
     val FolderOpen get() = Res.drawable.ic_folder_open
     val VisibilityOff get() = Res.drawable.ic_visibility_off
     val Visibility get() = Res.drawable.ic_visibility
