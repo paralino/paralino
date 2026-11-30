@@ -6,22 +6,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import app.paralino.core.logg
+import app.paralino.core.presentation.imagepicker.MAX_PICKED_IMAGE_BYTES
+import app.paralino.core.presentation.imagepicker.PickedImageResult
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
+import platform.Foundation.NSURL
+import platform.Foundation.dataWithContentsOfURL
 import platform.PhotosUI.PHPickerConfiguration
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
+import platform.UIKit.UIDocumentPickerDelegateProtocol
+import platform.UIKit.UIDocumentPickerViewController
+import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
 @Composable
-actual fun rememberPhotoPickerLauncher(onResult: (ByteArray?) -> Unit): () -> Unit {
+actual fun rememberPhotoPickerLauncher(onResult: (PickedImageResult) -> Unit): () -> Unit {
     val viewController = LocalUIViewController.current
     val currentOnResult by rememberUpdatedState(onResult)
     // the picker only holds a weak reference to its delegate
@@ -40,25 +50,81 @@ actual fun rememberPhotoPickerLauncher(onResult: (ByteArray?) -> Unit): () -> Un
     }
 }
 
+@Composable
+actual fun rememberFilePickerLauncher(onResult: (PickedImageResult) -> Unit): () -> Unit {
+    val viewController = LocalUIViewController.current
+    val currentOnResult by rememberUpdatedState(onResult)
+    // the picker only holds a weak reference to its delegate
+    val delegate = remember { FilePickerDelegate { currentOnResult(it) } }
+
+    return remember(viewController, delegate) {
+        {
+            // asCopy gives a local copy, so no security scoped access is needed
+            val picker = UIDocumentPickerViewController(
+                forOpeningContentTypes = listOf(UTTypeImage),
+                asCopy = true
+            )
+            picker.allowsMultipleSelection = false
+            picker.delegate = delegate
+            viewController.presentViewController(picker, animated = true, completion = null)
+        }
+    }
+}
+
+private class FilePickerDelegate(
+    private val onResult: (PickedImageResult) -> Unit
+) : NSObject(), UIDocumentPickerDelegateProtocol {
+
+    override fun documentPicker(
+        controller: UIDocumentPickerViewController,
+        didPickDocumentsAtURLs: List<*>
+    ) {
+        onResult(readImageFile(didPickDocumentsAtURLs.firstOrNull() as? NSURL))
+    }
+
+    override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
+        onResult(PickedImageResult.Cancelled)
+    }
+}
+
 private class PhotoPickerDelegate(
-    private val onResult: (ByteArray?) -> Unit
+    private val onResult: (PickedImageResult) -> Unit
 ) : NSObject(), PHPickerViewControllerDelegateProtocol {
 
     override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
         picker.dismissViewControllerAnimated(true, completion = null)
-        val result = didFinishPicking.firstOrNull() as? PHPickerResult
-        if (result == null) {
-            onResult(null)
+        val pickerResult = didFinishPicking.firstOrNull() as? PHPickerResult
+        if (pickerResult == null) {
+            onResult(PickedImageResult.Cancelled)
             return
         }
-        result.itemProvider.loadDataRepresentationForTypeIdentifier("public.image") { data, error ->
-            if (data == null) {
-                logg.e("Failed to read picked photo: ${error?.localizedDescription}")
+        // file representation gives a temp file, so size can be checked before loading it into memory.
+        // The file is deleted once this callback returns, so it has to be read here.
+        pickerResult.itemProvider.loadFileRepresentationForTypeIdentifier("public.image") { url, error ->
+            if (url == null) {
+                logg.e("Failed to load picked photo: ${error?.localizedDescription}")
             }
-            val bytes = data?.toByteArray()
-            dispatch_async(dispatch_get_main_queue()) { onResult(bytes) }
+            val result = readImageFile(url)
+            dispatch_async(dispatch_get_main_queue()) { onResult(result) }
         }
     }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun readImageFile(url: NSURL?): PickedImageResult {
+    val path = url?.path ?: return PickedImageResult.Failed
+    val size = (NSFileManager.defaultManager.attributesOfItemAtPath(path, null)
+        ?.get(NSFileSize) as? NSNumber)
+        ?.longLongValue
+    if (size != null && size > MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
+
+    val data = NSData.dataWithContentsOfURL(url)
+    if (data == null) {
+        logg.e("Failed to read picked image file")
+        return PickedImageResult.Failed
+    }
+    if (data.length.toLong() > MAX_PICKED_IMAGE_BYTES) return PickedImageResult.TooLarge
+    return PickedImageResult.Picked(data.toByteArray())
 }
 
 @OptIn(ExperimentalForeignApi::class)

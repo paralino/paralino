@@ -46,6 +46,7 @@ import app.paralino.core.resources.icons.ic_family_star
 import app.paralino.core.resources.icons.ic_filter_tune
 import app.paralino.core.resources.icons.ic_focus_person_off
 import app.paralino.core.resources.icons.ic_focus_person_on
+import app.paralino.core.resources.icons.ic_folder_open
 import app.paralino.core.resources.icons.ic_group
 import app.paralino.core.resources.icons.ic_groups
 import app.paralino.core.resources.icons.ic_hand_swipe_touch
@@ -144,6 +145,7 @@ object CoreAppIcons {
     val Incognito get() = Res.drawable.ic_incognito
     val Person get() = Res.drawable.ic_person
     val Photo get() = Res.drawable.ic_photo
+    val FolderOpen get() = Res.drawable.ic_folder_open
     val VisibilityOff get() = Res.drawable.ic_visibility_off
     val Visibility get() = Res.drawable.ic_visibility
     val RadioButtonUnchecked get() = Res.drawable.ic_radio_button_unchecked

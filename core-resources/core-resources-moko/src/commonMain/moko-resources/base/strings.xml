@@ -838,8 +838,10 @@
     <string name="group_create_suggestions_header">Suggestions</string>
     <string name="image_picker_own_photo_header">Your own photo</string>
     <string name="image_picker_photos_button">Photos</string>
+    <string name="image_picker_files_button">Files</string>
     <string name="image_picker_icons_header">Icons</string>
     <string name="image_picker_crop_hint">Pinch to zoom and rotate, drag to move</string>
+    <string name="image_picker_too_large">Image is too large, please pick one under %d MB.</string>
     <string name="group_create_suggestion_family">Family</string>
     <string name="group_create_suggestion_friends">Friends</string>
     <string name="group_create_suggestion_couple">Two of us</string>

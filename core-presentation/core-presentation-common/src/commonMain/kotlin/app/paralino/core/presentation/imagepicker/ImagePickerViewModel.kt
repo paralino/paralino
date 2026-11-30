@@ -7,6 +7,7 @@ import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.provider.localizedString
 import app.paralino.core.resources.moko.MR
 import app.paralino.core.resources.moko.error_generic_snacbar
+import app.paralino.core.resources.moko.image_picker_too_large
 import app.paralino.core.utils.Emojis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -54,24 +55,49 @@ class ImagePickerViewModel(
                 _uiState.update { it.copy(isPhotosLoading = true) }
             }
 
+            ImagePickerScreenUiEvent.OnFilesClick -> {
+                _uiState.update { it.copy(isFilesLoading = true) }
+            }
+
             is ImagePickerScreenUiEvent.OnPhotoPickerResult -> {
-                val bytes = event.bytes
-                if (bytes == null) {
-                    _uiState.update { it.copy(isPhotosLoading = false) }
-                    return
-                }
-                coroutineScope.launch {
-                    val image = withContext(Dispatchers.Default) {
-                        try {
-                            ImageProcessor.decode(bytes, maxSize = 2048)
-                        } catch (e: Exception) {
-                            logg.e("Failed to decode photo", e)
-                            null
-                        }
+                when (val result = event.result) {
+                    PickedImageResult.Cancelled -> {
+                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
                     }
-                    _uiState.update { it.copy(isPhotosLoading = false, cropImage = image) }
-                    if (image == null) {
+
+                    PickedImageResult.TooLarge -> {
+                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
+                        messageDispatcher.showSnackbar(
+                            MR.strings.image_picker_too_large.localizedString(MAX_PICKED_IMAGE_MB)
+                        )
+                    }
+
+                    PickedImageResult.Failed -> {
+                        _uiState.update { it.copy(isPhotosLoading = false, isFilesLoading = false) }
                         messageDispatcher.showSnackbar(MR.strings.error_generic_snacbar.localizedString())
+                    }
+
+                    is PickedImageResult.Picked -> {
+                        coroutineScope.launch {
+                            val image = withContext(Dispatchers.Default) {
+                                try {
+                                    ImageProcessor.decode(result.bytes, maxSize = 2048)
+                                } catch (e: Exception) {
+                                    logg.e("Failed to decode photo", e)
+                                    null
+                                }
+                            }
+                            _uiState.update {
+                                it.copy(
+                                    isPhotosLoading = false,
+                                    isFilesLoading = false,
+                                    cropImage = image
+                                )
+                            }
+                            if (image == null) {
+                                messageDispatcher.showSnackbar(MR.strings.error_generic_snacbar.localizedString())
+                            }
+                        }
                     }
                 }
             }

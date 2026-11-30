@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -42,6 +43,7 @@ import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.moko.MR
+import app.paralino.core.resources.moko.image_picker_files_button
 import app.paralino.core.resources.moko.image_picker_icons_header
 import app.paralino.core.resources.moko.image_picker_own_photo_header
 import app.paralino.core.resources.moko.image_picker_photos_button
@@ -51,6 +53,7 @@ import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.SettingsSectionHeader
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.DrawableResource
 
 @Composable
 fun ImagePickerScreenCore(
@@ -61,8 +64,11 @@ fun ImagePickerScreenCore(
 ) {
     MessageDispatcherEffect(vm, appState)
     val uiState by vm.uiState.collectAsState(initial = ImagePickerScreenState())
-    val launchPhotoPicker = rememberPhotoPickerLauncher { bytes ->
-        vm.onEvent(ImagePickerScreenUiEvent.OnPhotoPickerResult(bytes))
+    val launchPhotoPicker = rememberPhotoPickerLauncher { result ->
+        vm.onEvent(ImagePickerScreenUiEvent.OnPhotoPickerResult(result))
+    }
+    val launchFilePicker = rememberFilePickerLauncher { result ->
+        vm.onEvent(ImagePickerScreenUiEvent.OnPhotoPickerResult(result))
     }
 
     LaunchedEffect(key1 = Unit) {
@@ -89,6 +95,10 @@ fun ImagePickerScreenCore(
             onPhotosClick = {
                 vm.onEvent(ImagePickerScreenUiEvent.OnPhotosClick)
                 launchPhotoPicker()
+            },
+            onFilesClick = {
+                vm.onEvent(ImagePickerScreenUiEvent.OnFilesClick)
+                launchFilePicker()
             }
         )
     }
@@ -100,6 +110,7 @@ private fun ImagePickerScreen(
     contentPadding: PaddingValues,
     onIconClick: (ImageModel) -> Unit,
     onPhotosClick: () -> Unit,
+    onFilesClick: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     LazyVerticalGrid(
@@ -115,7 +126,24 @@ private fun ImagePickerScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 SettingsSectionHeader(name = stringResource(MR.strings.image_picker_own_photo_header))
-                PhotosTile(isLoading = state.isPhotosLoading, onClick = onPhotosClick)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SourceTile(
+                        modifier = Modifier.weight(1f),
+                        icon = CoreAppIcons.Photo,
+                        text = stringResource(MR.strings.image_picker_photos_button),
+                        isLoading = state.isPhotosLoading,
+                        enabled = !state.isPickerLoading,
+                        onClick = onPhotosClick
+                    )
+                    SourceTile(
+                        modifier = Modifier.weight(1f),
+                        icon = CoreAppIcons.FolderOpen,
+                        text = stringResource(MR.strings.image_picker_files_button),
+                        isLoading = state.isFilesLoading,
+                        enabled = !state.isPickerLoading,
+                        onClick = onFilesClick
+                    )
+                }
 
                 Divider(
                     modifier = Modifier
@@ -145,14 +173,20 @@ private fun ImagePickerScreen(
 }
 
 @Composable
-private fun PhotosTile(isLoading: Boolean, onClick: () -> Unit) {
+private fun SourceTile(
+    modifier: Modifier,
+    icon: DrawableResource,
+    text: String,
+    isLoading: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .height(92.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colors.surface)
-            .clickable(enabled = !isLoading, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
     ) {
@@ -164,13 +198,13 @@ private fun PhotosTile(isLoading: Boolean, onClick: () -> Unit) {
         } else {
             Icon(
                 modifier = Modifier.size(26.dp),
-                painter = CoreAppIcons.Photo.asPainterResource(),
+                painter = icon.asPainterResource(),
                 tint = MaterialTheme.colors.onSurface,
                 contentDescription = null
             )
         }
         Text(
-            text = stringResource(MR.strings.image_picker_photos_button),
+            text = text,
             style = MaterialTheme.typography.body2.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colors.onSurface
         )
