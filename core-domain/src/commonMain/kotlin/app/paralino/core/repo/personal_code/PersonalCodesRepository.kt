@@ -1,13 +1,14 @@
 package app.paralino.core.repo.personal_code
 
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.user.UserCryptoKeyState
 import app.paralino.core.domain.user.UserSessionMonitor
 import app.paralino.core.logg
 import app.paralino.core.models.Payload
 import app.paralino.core.models.data
-import app.paralino.core.models.user.UserMeData
 import app.paralino.core.models.user.UserPersonalCode
 import app.paralino.core.models.user.UserPersonalCodeData
 import app.paralino.core.provider.ICoroutineScopeProvider
@@ -70,7 +71,7 @@ class PersonalCodesRepository constructor(
         triggerRemoteOnly {
             val currentCodeCount = personalCodeLocalState.value.size
             val shouldRefresh = try {
-                createPersonalCode(null)
+                createPersonalCode(userName = null, image = null)
                 true
             } catch (e: Exception) {
                 // this is to handle a case if user is trying to create a code while local state is not synced
@@ -94,7 +95,7 @@ class PersonalCodesRepository constructor(
         }
     }
 
-    private suspend fun createPersonalCode(userMeData: UserMeData? = null) {
+    private suspend fun createPersonalCode(userName: String?, image: ImageSelection?) {
         val user = userRepo.cachedUser!!
 //            ?: throw Throwable("User not valid")
 
@@ -105,12 +106,12 @@ class PersonalCodesRepository constructor(
 
         return triggerRemoteOnly {
             try {
-                remote.tryCreatingCode(user, userMeData)
+                remote.tryCreatingCode(user, userName, image)
             } catch (e: Exception) {
                 if (e.asRemoteException() is ConflictException) {
                     try {
                         // in case of conflict try once more
-                        remote.tryCreatingCode(user, userMeData)
+                        remote.tryCreatingCode(user, userName, image)
                     } catch (e: Exception) {
                         if (e.asRemoteException() is ConflictException) {
                             // if there is conflict again, throw generic exception
@@ -171,17 +172,22 @@ class PersonalCodesRepository constructor(
     fun activateUserCode(code: String): Flow<Payload<Unit>> {
         return getDataOnce(
             remote = {
+                val userData = userRepo.cachedUser!!.data.data!!
                 remote.updateCodeUserData(
                     personalCode = code.cleanCode(),
                     userId = appPrefs.userId,
-                    userMeData = userRepo.cachedUser!!.data.data!!
+                    userName = userData.userName,
+                    image = userData.userImage?.asSelection(),
+                    // an activated code gets its own image copy
+                    currentImage = null,
+                    currentImageId = null
                 )
                 refreshPersonalCodes()
             }
         ).mapToPayload()
     }
 
-    suspend fun updateUserCode(userMeData: UserMeData) {
+    suspend fun updateUserCode(userName: String, image: ImageSelection) {
         triggerRemoteOnly {
             refreshPersonalCodes()
             val currentCode = getActivePersonalCodeOnce()
@@ -189,12 +195,15 @@ class PersonalCodesRepository constructor(
                 remote.updateCodeUserData(
                     personalCode = currentCode.code,
                     userId = appPrefs.userId,
-                    userMeData = userMeData
+                    userName = userName,
+                    image = image,
+                    currentImage = currentCode.codeData.data?.ownerImage,
+                    currentImageId = currentCode.imageId
                 )
             } else if (canCreateNewCode() && personalCodeLocalState.value.isEmpty()) {
                 // even if user can create new code, we should only create one if user has no codes at all
                 // this would be the case when account is created
-                createPersonalCode(userMeData = userMeData)
+                createPersonalCode(userName = userName, image = image)
             }
             refreshPersonalCodes()
         }

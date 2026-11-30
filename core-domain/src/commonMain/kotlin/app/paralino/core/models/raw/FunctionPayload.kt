@@ -287,7 +287,10 @@ data class UpdateUserDeviceFunctionData constructor(
 data class PersonalCodeUpdateData(
     val keyId: String,
     val encryptedCodeUserData: String,
-    val keys: List<PersonalCodePreKeyData>
+    val keys: List<PersonalCodePreKeyData>,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imageId: String?,
+    val imageData: String?,
 )
 
 @Serializable
@@ -296,7 +299,8 @@ data class PersonalCodeCreateData(
     val encryptedCode: String,
     val encryptedCodeUserData: String,
     val userKeyVersion: Long,
-    val keys: List<PersonalCodePreKeyData>
+    val keys: List<PersonalCodePreKeyData>,
+    val imageData: String?,
 )
 
 @Serializable
