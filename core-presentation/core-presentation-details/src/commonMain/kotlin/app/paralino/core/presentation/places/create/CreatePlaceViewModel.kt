@@ -313,7 +313,7 @@ class CreatePlaceViewModel(
 
         if (place != null) {
             val newPlace = place.copy(data = CryptoResource.Ready(placeData))
-            placesRepo.updatePlace(newPlace)
+            placesRepo.updatePlace(place = newPlace, newImage = data.image)
                 .processPlaceFlow()
         } else {
             coroutineScope.launch {
@@ -322,7 +322,8 @@ class CreatePlaceViewModel(
                         groupId = groupId,
                         private = data.private,
                         isInPersonalSpace = groupId.asGroupOrSpaceId().isPersonalSpace,
-                        data = placeData
+                        data = placeData,
+                        image = data.image
                     ).processPlaceFlow()
                 }
             }

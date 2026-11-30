@@ -156,7 +156,8 @@ data class CreatePlacePayload(
     val private: Boolean,
     val data: String,
     val isInPersonalSpace: Boolean,
-    val eventKeys: List<String>
+    val eventKeys: List<String>,
+    val imageData: String?,
 )
 
 @Serializable
@@ -165,7 +166,10 @@ data class UpdatePlacePayload constructor(
     val placeData: String,
     val groupKeyVersion: Long?,
     val userKeyVersion: Long?,
-    val eventKeys: List<String>?
+    val eventKeys: List<String>?,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imageId: String?,
+    val imageData: String?,
 )
 
 @Serializable

@@ -309,7 +309,7 @@ val dataSourceModule = module {
     single { UserDevicesRemoteSource(get(), get(), get(), get(), get(), get()) }
     single { LocationRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
     single { GroupsRemoteSource(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { PlacesRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
+    single { PlacesRemoteSource(get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PlacesGetRemoteSource(get(), get(), get()) }
     single { PrivacyZonesGetRemoteSource(get(), get()) }
     single { PrivacyZonesRemoteSource(get(), get(), get()) }
