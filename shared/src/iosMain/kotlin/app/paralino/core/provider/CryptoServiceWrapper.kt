@@ -62,6 +62,10 @@ class CryptoServiceWrapperIOS(
         return cryptoIOS.encryptBytesWithSymmetricKey(bytes = data.toNSData(), key = key).getOrThrow().toByteArray()
     }
 
+    override fun decryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        return cryptoIOS.decryptBytesWithSymmetricKey(bytes = data.toNSData(), key = key).getOrThrow().toByteArray()
+    }
+
     override fun decryptDataWithSymmetricKey(data: String, key: String): String {
         return try {
             cryptoIOS.decryptDataWithSymmetricKey(data, key).getOrThrow()
@@ -128,6 +132,7 @@ interface ICryptoServiceProviderIOS {
     fun encryptDataWithSymmetricKey(data: String, key: String): Payload<String>
     fun decryptDataWithSymmetricKey(data: String, key: String): Payload<String>
     fun encryptBytesWithSymmetricKey(bytes: NSData, key: String): Payload<NSData>
+    fun decryptBytesWithSymmetricKey(bytes: NSData, key: String): Payload<NSData>
 
     fun deriveSymmetricKey(key: String, derivedKeyId: Long, context: String): Payload<String>
     suspend fun deriveKeyFromPassword(password: String, salt: String, alg: KDFAlg): Payload<String>
