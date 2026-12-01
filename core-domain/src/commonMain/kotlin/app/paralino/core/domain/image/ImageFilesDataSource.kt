@@ -12,6 +12,10 @@ class ImageFilesDataSource {
         return fileExists(filePath(path))
     }
 
+    fun read(path: ImagePath): ByteArray {
+        return readFile(filePath(path))
+    }
+
     fun save(path: ImagePath, bytes: ByteArray) {
         writeFileAtomically(path = filePath(path), bytes = bytes)
     }
@@ -53,5 +57,6 @@ data class ImagePath(val bucketId: String, val fileId: String) {
 internal expect fun writeFileAtomically(path: String, bytes: ByteArray)
 internal expect fun imagesRootDirectory(): String
 internal expect fun fileExists(path: String): Boolean
+internal expect fun readFile(path: String): ByteArray
 internal expect fun deleteFileOrDirectory(path: String)
 internal expect fun listDirectory(path: String): List<String>

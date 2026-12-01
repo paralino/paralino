@@ -10,6 +10,8 @@ internal actual fun imagesRootDirectory(): String {
 
 internal actual fun fileExists(path: String): Boolean = File(path).isFile
 
+internal actual fun readFile(path: String): ByteArray = File(path).readBytes()
+
 internal actual fun writeFileAtomically(path: String, bytes: ByteArray) {
     val file = File(path)
     file.parentFile?.mkdirs()
