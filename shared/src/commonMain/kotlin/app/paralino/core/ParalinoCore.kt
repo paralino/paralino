@@ -9,6 +9,7 @@ import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.LimitedExecutionParentManager
 import app.paralino.core.domain.crypto.RawCryptoPresentation
 import app.paralino.core.domain.image.ImageCleanupUseCase
+import app.paralino.core.domain.image.ImageFilesDataSource
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.group.ArchiveMemberSenderKeyUseCase
 import app.paralino.core.domain.crypto.group.CryptoKEKRefreshUseCase
@@ -328,6 +329,7 @@ val dataSourceModule = module {
 val coreModule = module {
     single { CoreAppManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ImageCleanupUseCase() }
+    single { ImageFilesDataSource() }
     factory { EncryptImageModelFileUseCase(get()) }
     single { GeofenceRegistrationMonitor(get(), get(), get(), get(), get()) }
     single { ActiveSharingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }

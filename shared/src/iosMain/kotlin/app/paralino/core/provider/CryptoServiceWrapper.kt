@@ -105,13 +105,13 @@ class CryptoServiceWrapperIOS(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun ByteArray.toNSData(): NSData {
+internal fun ByteArray.toNSData(): NSData {
     if (isEmpty()) return NSData()
     return usePinned { NSData.dataWithBytes(it.addressOf(0), size.convert()) }
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun NSData.toByteArray(): ByteArray {
+internal fun NSData.toByteArray(): ByteArray {
     val bytes = ByteArray(length.toInt())
     if (bytes.isNotEmpty()) {
         bytes.usePinned { memcpy(it.addressOf(0), this.bytes, length) }
