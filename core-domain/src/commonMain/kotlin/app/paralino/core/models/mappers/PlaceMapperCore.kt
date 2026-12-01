@@ -55,7 +55,7 @@ class PlaceMapperCore constructor(
                 ).let {
                     BaseRemoteModule.formatter.decodeFromString<GroupPlaceData>(it)
                 }.let {
-                    CryptoResource.Ready(it)
+                    CryptoResource.Ready(it.copy(image = it.image.withPath(model.imagePath)))
                 }
             } catch (e: Exception) {
                 CryptoResource.WrongKeyOrData

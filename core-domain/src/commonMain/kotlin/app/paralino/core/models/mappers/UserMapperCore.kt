@@ -76,7 +76,7 @@ class UserMapperCore(
                 } catch (e: Exception) {
                     null
                 }
-            }?.asImageModel(),
+            }?.asImageModel()?.withPath(model.imagePath),
             imagePath = model.imagePath,
             userName = model.userName?.let {
                 try {

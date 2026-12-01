@@ -10,7 +10,11 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 
 @Serializable(with = ImageModelStringSerializer::class)
-data class ImageModel(val image: String = "") {
+data class ImageModel(val image: String = "", val path: String? = null) {
+
+    fun withPath(path: String?): ImageModel {
+        return if (getImageType() == ImageType.fileWithKey) copy(path = path) else this
+    }
 
     fun getImageType(): ImageType? {
         return ImageType.values().firstOrNull { image.startsWith("${it.name}:") }

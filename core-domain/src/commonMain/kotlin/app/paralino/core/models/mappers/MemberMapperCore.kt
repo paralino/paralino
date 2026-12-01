@@ -399,6 +399,8 @@ class MemberMapperCore constructor(
                 ).let {
                     BaseRemoteModule.formatter.decodeFromString<MemberModelData>(it)
                 }.let {
+                    it.copy(image = it.image?.withPath(model.imagePath))
+                }.let {
                     if (verification is VerificationResult.Verified) {
                         CryptoResource.Ready(it)
                     } else {

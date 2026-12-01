@@ -90,7 +90,9 @@ class PersonalCodeMapperCore(
                         BaseRemoteModule.formatter.decodeFromString<PersonalCodeUserData>(it)
                     }.takeIf {
                         it.ownerIdentityKey == userKeyRepo.signatureKeyPair().publicKey
-                    }!!
+                    }!!.let {
+                        it.copy(ownerImage = it.ownerImage?.withPath(model.imagePath))
+                    }
                 )
             } catch (e: Exception) {
                 logg.w("personal_code", "Error verifying personal code", e)
