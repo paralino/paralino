@@ -73,7 +73,7 @@ enum class ServerFunction constructor(
     EVENT_BATTERY_SPACE(method = "POST", path = "/events/battery/space", functionId = "ping"),
 
     PERSONAL_CODE_CREATE(method = "POST", path = "/personal_code"),
-    PERSONAL_CODE_READ_V2(method = "POST", path = "/personal_code/read"),
+    PERSONAL_CODE_READ_V3(method = "POST", path = "/v3/personal_code/read"),
     PERSONAL_CODE_UPDATE(method = "PATCH", path = "/personal_code"),
     PERSONAL_CODE_DELETE(method = "DELETE", path = "/personal_code"),
 

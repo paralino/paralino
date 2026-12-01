@@ -290,7 +290,7 @@ class PersonalCodesRemoteSource constructor(
     suspend fun getUserInfoFromCode(code: String): UserPersonalCodeData {
         val keyId = cryptoCore.deriveParalinoIdAuthKey(code = code)
         val response = functionsApi.runAndWait(
-            function = ServerFunction.PERSONAL_CODE_READ_V2,
+            function = ServerFunction.PERSONAL_CODE_READ_V3,
             data = PersonalCodeReadPayload(keyId = keyId)
         )
 
@@ -306,6 +306,7 @@ class PersonalCodesRemoteSource constructor(
                 code = code,
                 encryptedUserData = responseContent.encryptedCodeUserData,
                 encryptedKeyData = responseContent.encryptedCodeKeyData,
+                encryptedImage = responseContent.encryptedImage,
                 userId = responseContent.userId
             )
         }

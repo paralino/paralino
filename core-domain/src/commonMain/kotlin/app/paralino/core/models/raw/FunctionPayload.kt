@@ -326,7 +326,8 @@ data class PersonalPreKeyUpdateData(
 data class PersonalCodeResponse constructor(
     val userId: String,
     val encryptedCodeUserData: String,
-    val encryptedCodeKeyData: String
+    val encryptedCodeKeyData: String,
+    val encryptedImage: String? = null,
 )
 
 @Serializable

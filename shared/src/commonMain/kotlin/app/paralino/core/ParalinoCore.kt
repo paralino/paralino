@@ -279,7 +279,7 @@ val mappersModule = module {
     single { MemberWithLocationsMapperLocal(get()) }
     single { GroupKeysMapper() }
     single { UserKeyMapperCore(get()) }
-    single { PersonalCodeMapperCore(get(), get(), get()) }
+    single { PersonalCodeMapperCore(get(), get(), get(), get()) }
     single { PersonalCodeMapperLocal(get()) }
     single { PlaceSettingsMapperCore() }
     single { PlaceMapperCore(get(), get(), get(), get()) }
