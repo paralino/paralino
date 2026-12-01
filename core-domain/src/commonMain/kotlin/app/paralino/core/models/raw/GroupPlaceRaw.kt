@@ -15,7 +15,7 @@ data class GroupPlaceRaw constructor(
     val isInPersonalSpace: Boolean?,
     val data: String = "",
     val eventKeys: List<String>,
-    val imageId: String?,
+    val imagePath: String?,
 ) {
 
     companion object {
@@ -31,7 +31,7 @@ data class GroupPlaceRaw constructor(
                 isInPersonalSpace = map["isInPersonalSpace"] as? Boolean,
                 data = (map["resourceData"] as? String?) ?: "",
                 eventKeys = map["eventKeys"] as List<String>,
-                imageId = map["imageId"] as? String,
+                imagePath = map["imagePath"] as? String,
             )
         }
     }

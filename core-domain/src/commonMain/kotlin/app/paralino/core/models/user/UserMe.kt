@@ -39,5 +39,5 @@ data class UserMe constructor(
 data class UserMeData constructor(
     val userName: String,
     val userImage: ImageModel?,
-    val imageId: String?
+    val imagePath: String?
 )

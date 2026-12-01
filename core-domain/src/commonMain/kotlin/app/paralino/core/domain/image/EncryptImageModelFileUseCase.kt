@@ -13,7 +13,7 @@ class EncryptImageModelFileUseCase(
     suspend fun encryptIfNeededWithNewKey(
         image: ImageSelection,
         currentImage: ImageModel?,
-        currentImageId: String?,
+        currentImagePath: String?,
     ): EncryptedImageModel {
         return when (image) {
             is ImageSelection.NewPhoto -> encryptWithNewKey(image.jpegBytes)
@@ -21,23 +21,23 @@ class EncryptImageModelFileUseCase(
                 if (image.model.getImageType() != ImageType.fileWithKey) {
                     return EncryptedImageModel(
                         imageModel = image.model,
-                        imageId = null,
+                        imagePath = null,
                         encryptedImageData = null
                     )
                 }
 
-                if (currentImage?.getImageType() == ImageType.fileWithKey && !currentImageId.isNullOrBlank()) {
+                if (currentImage?.getImageType() == ImageType.fileWithKey && !currentImagePath.isNullOrBlank()) {
                     // keep the same image
                     EncryptedImageModel(
                         imageModel = currentImage,
-                        imageId = currentImageId,
+                        imagePath = currentImagePath,
                         encryptedImageData = null
                     )
                 } else {
                     // TODO download and decrypt the image, then encrypt it with a new key
                     EncryptedImageModel(
                         imageModel = ImageModel.placeholder(),
-                        imageId = null,
+                        imagePath = null,
                         encryptedImageData = null
                     )
                 }
@@ -50,7 +50,7 @@ class EncryptImageModelFileUseCase(
         val encryptedBytes = cryptoCore.encryptBytesWithKey(data = jpegBytes, key = key)
         return EncryptedImageModel(
             imageModel = ImageModel.file(ImageFileData(v = ImageFileData.VERSION, key = key)),
-            imageId = null,
+            imagePath = null,
             encryptedImageData = Base64.encode(encryptedBytes)
         )
     }
@@ -59,6 +59,6 @@ class EncryptImageModelFileUseCase(
 data class EncryptedImageModel(
     val imageModel: ImageModel,
     // current image to keep it, null = no image or a new one
-    val imageId: String?,
+    val imagePath: String?,
     val encryptedImageData: String?,
 )

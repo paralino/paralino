@@ -20,7 +20,7 @@ class PersonalCodeMapperLocal(
             encryptedCode = model.encryptedCode,
             encryptedCodeUserData = model.encryptedCodeUserData,
             userKeyVersion = model.userKeyVersion,
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 
@@ -32,7 +32,7 @@ class PersonalCodeMapperLocal(
             encryptedCode = model.encryptedCode,
             encryptedCodeUserData = model.encryptedCodeUserData,
             userKeyVersion = model.userKeyVersion,
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 }

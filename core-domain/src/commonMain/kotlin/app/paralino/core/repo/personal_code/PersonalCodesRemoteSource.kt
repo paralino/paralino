@@ -50,7 +50,7 @@ class PersonalCodesRemoteSource constructor(
         userName: String,
         image: ImageSelection?,
         currentImage: ImageModel?,
-        currentImageId: String?
+        currentImagePath: String?
     ) {
         val derivedCode = cryptoCore.deriveParalinoIdMasterKeys(
             code = personalCode,
@@ -58,7 +58,7 @@ class PersonalCodesRemoteSource constructor(
         )
         val myKey = userKeyRepo.signatureKeyPair()
         val encryptedImage = image?.let {
-            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = currentImage, currentImageId = currentImageId)
+            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = currentImage, currentImagePath = currentImagePath)
         }
 
         val codeUserData = PersonalCodeUserData(
@@ -78,7 +78,7 @@ class PersonalCodesRemoteSource constructor(
                 personalCode = personalCode,
                 encryptionKey = derivedCode.backupPassword
             ),
-            imageId = encryptedImage?.imageId,
+            imagePath = encryptedImage?.imagePath,
             imageData = encryptedImage?.encryptedImageData
         )
 
@@ -120,7 +120,7 @@ class PersonalCodesRemoteSource constructor(
         )
         val myKey = userKeyRepo.signatureKeyPair()
         val encryptedImage = (image ?: user.data.data?.userImage?.asSelection())?.let {
-            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = null, currentImageId = null)
+            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = null, currentImagePath = null)
         }
 
         val codeUserData = PersonalCodeUserData(

@@ -28,7 +28,7 @@ data class MemberModel constructor(
     val verificationResult: VerificationResult,
     val enforceMemberAuthentication: Boolean,
     val createdAt: Instant?,
-    val imageId: String?,
+    val imagePath: String?,
 ) {
 
     val name: String get() = memberData.data?.name ?: "---"

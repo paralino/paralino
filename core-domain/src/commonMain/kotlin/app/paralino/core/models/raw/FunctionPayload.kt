@@ -26,8 +26,8 @@ data class CreateGroupPayload constructor(
 data class UpdateGroupPayload constructor(
     val groupId: String,
     val groupData: String,
-    // current imageId to keep it, null = no image; ignored when imageData is set
-    val imageId: String?,
+    // current imagePath to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
     val groupImageData: String?,
 )
 
@@ -149,7 +149,7 @@ data class UpdateMemberData constructor(
     val groupKeyVersion: Long,
     val memberData: String,
     // current image to keep it, null = no image; ignored when imageData is set
-    val imageId: String?,
+    val imagePath: String?,
     val imageData: String?,
 )
 
@@ -172,7 +172,7 @@ data class UpdatePlacePayload constructor(
     val userKeyVersion: Long?,
     val eventKeys: List<String>?,
     // current image to keep it, null = no image; ignored when imageData is set
-    val imageId: String?,
+    val imagePath: String?,
     val imageData: String?,
 )
 
@@ -293,7 +293,7 @@ data class PersonalCodeUpdateData(
     val encryptedCodeUserData: String,
     val keys: List<PersonalCodePreKeyData>,
     // current image to keep it, null = no image; ignored when imageData is set
-    val imageId: String?,
+    val imagePath: String?,
     val imageData: String?,
 )
 
@@ -643,6 +643,6 @@ data class UserProfileUpdatePayload constructor(
     val userImage: String,
     val profileUserKeyVersion: Long,
     // current image to keep it, null = no image; ignored when imageData is set
-    val imageId: String?,
+    val imagePath: String?,
     val imageData: String?,
 )

@@ -38,7 +38,7 @@ class UserMapperLocal constructor(
                 userImage = model.userImage,
                 userName = model.userName,
                 userKeyVersion = model.userKeyVersion,
-                imageId = model.imageId,
+                imagePath = model.imagePath,
             )
         )
     }
@@ -52,7 +52,7 @@ class UserMapperLocal constructor(
             userImage = model.data?.userImage,
             userName = model.data?.userName,
             userKeyVersion = model.data?.userKeyVersion,
-            imageId = model.data?.imageId,
+            imagePath = model.data?.imagePath,
         )
     }
 

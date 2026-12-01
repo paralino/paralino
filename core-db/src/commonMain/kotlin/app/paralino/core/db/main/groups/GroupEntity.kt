@@ -18,5 +18,5 @@ data class GroupEntity(
     @ColumnInfo(name = "provider") val provider: String?,
     @ColumnInfo(name = "fallbackPlanType") val fallbackPlanType: String?,
     @ColumnInfo(name = "groupPlans") val groupPlans: String?,
-    @ColumnInfo(name = "imageId", defaultValue = "NULL") val imageId: String?,
+    @ColumnInfo(name = "imagePath", defaultValue = "NULL") val imagePath: String?,
 )

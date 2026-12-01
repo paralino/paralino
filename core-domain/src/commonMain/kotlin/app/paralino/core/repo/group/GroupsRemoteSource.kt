@@ -73,7 +73,7 @@ class GroupsRemoteSource constructor(
             val encryptedImage = encryptImage.encryptIfNeededWithNewKey(
                 image = image ?: groupData.image.asSelection(),
                 currentImage = groupData.image,
-                currentImageId = group.imageId
+                currentImagePath = group.imagePath
             )
             val mapped = mapper.core2Remote(
                 group.copy(data = CryptoResource.Ready(groupData.copy(image = encryptedImage.imageModel)))
@@ -82,7 +82,7 @@ class GroupsRemoteSource constructor(
             val payload = UpdateGroupPayload(
                 groupId = group.id,
                 groupData = mapped.data,
-                imageId = encryptedImage.imageId,
+                imagePath = encryptedImage.imagePath,
                 groupImageData = encryptedImage.encryptedImageData
             )
 

@@ -63,15 +63,15 @@ class UpdateUserDataUseCase constructor(
                 val profileImage = encryptImage.encryptIfNeededWithNewKey(
                     image = image,
                     currentImage = user?.data?.data?.userImage,
-                    currentImageId = user?.data?.data?.imageId
+                    currentImagePath = user?.data?.data?.imagePath
                 )
                 val newData = userRemoteSource.updateUserData(
                     data = UserMeData(
                         userName = userName,
                         userImage = profileImage.imageModel,
-                        imageId = profileImage.imageId
+                        imagePath = profileImage.imagePath
                     ),
-                    imageId = profileImage.imageId,
+                    imagePath = profileImage.imagePath,
                     imageData = profileImage.encryptedImageData
                 )
                 updateMemberDataInGroups(userName, image)
@@ -103,7 +103,7 @@ class UpdateUserDataUseCase constructor(
             val memberImage = encryptImage.encryptIfNeededWithNewKey(
                 image = image,
                 currentImage = member.memberData.data?.image,
-                currentImageId = member.imageId
+                currentImagePath = member.imagePath
             )
 
             val memberData = cryptoCore.encryptDataWithKey(
@@ -117,7 +117,7 @@ class UpdateUserDataUseCase constructor(
                 memberId = member.id,
                 groupKeyVersion = member.groupKeyVersion,
                 memberData = memberData,
-                imageId = memberImage.imageId,
+                imagePath = memberImage.imagePath,
                 imageData = memberImage.encryptedImageData,
             )
         }

@@ -53,7 +53,7 @@ class PlacesRemoteSource(
     ): GroupPlaceWithSettingsRaw {
 
         val eventSeed = cryptoCore.randomId(length = 32, AlphabetType.EXTENDED)
-        val encryptedImage = encryptImage.encryptIfNeededWithNewKey(image = image, currentImage = null, currentImageId = null)
+        val encryptedImage = encryptImage.encryptIfNeededWithNewKey(image = image, currentImage = null, currentImagePath = null)
 
         val mappedData = data.copy(
             image = encryptedImage.imageModel,
@@ -139,7 +139,7 @@ class PlacesRemoteSource(
             val encryptedImage = encryptImage.encryptIfNeededWithNewKey(
                 image = newImage ?: currentPlaceData.image.asSelection(),
                 currentImage = currentPlaceData.image,
-                currentImageId = place.imageId
+                currentImagePath = place.imagePath
             )
             val placeData = currentPlaceData.copy(image = encryptedImage.imageModel)
 
@@ -185,7 +185,7 @@ class PlacesRemoteSource(
                         groupKeyVersion = if (place.isInPersonalSpace) null else key.version,
                         userKeyVersion = if (place.isInPersonalSpace) key.version else null,
                         eventKeys = listOf(enterEvent, exitEvent),
-                        imageId = encryptedImage.imageId,
+                        imagePath = encryptedImage.imagePath,
                         imageData = encryptedImage.encryptedImageData
                     )
                 } else {
@@ -199,7 +199,7 @@ class PlacesRemoteSource(
                         groupKeyVersion = if (place.isInPersonalSpace) null else key.version,
                         userKeyVersion = if (place.isInPersonalSpace) key.version else null,
                         eventKeys = null,
-                        imageId = encryptedImage.imageId,
+                        imagePath = encryptedImage.imagePath,
                         imageData = encryptedImage.encryptedImageData
                     )
                 }

@@ -104,7 +104,7 @@ class PersonalCodeMapperCore(
             id = model.id,
             code = code,
             codeData = userData,
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 }

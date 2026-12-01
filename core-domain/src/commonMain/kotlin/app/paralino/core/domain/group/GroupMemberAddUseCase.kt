@@ -136,7 +136,7 @@ class GroupMemberAddUseCase constructor(
 
         // TODO read the code with V3 and pass its decrypted image as a new photo
         val memberImage = codeData.userData.ownerImage?.let {
-            encryptImage.encryptIfNeededWithNewKey(image = it.asSelection(), currentImage = null, currentImageId = null)
+            encryptImage.encryptIfNeededWithNewKey(image = it.asSelection(), currentImage = null, currentImagePath = null)
         }
 
         val payload = CreateGroupMemberPayload(

@@ -35,7 +35,7 @@ class GroupsMapperLocal(
                     null
                 }
             },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 
@@ -53,7 +53,7 @@ class GroupsMapperLocal(
             provider = model.provider,
             fallbackPlanType = model.fallbackPlanType,
             groupPlans = model.groupPlans?.let { BaseRemoteModule.formatter.encodeToString(it) },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 }

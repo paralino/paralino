@@ -352,7 +352,7 @@ class MemberMapperCore constructor(
             verificationResult = verification,
             enforceMemberAuthentication = group.enforceMemberAuthentication,
             createdAt = model.member.createdAt,
-            imageId = model.member.imageId,
+            imagePath = model.member.imagePath,
         )
 
         return MemberModelWithLocations(

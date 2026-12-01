@@ -35,7 +35,7 @@ class GroupPlaceMapperLocal(
             } catch (e: Exception) {
                 emptyList()
             },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 
@@ -50,7 +50,7 @@ class GroupPlaceMapperLocal(
             isInPersonalSpace = model.isInPersonalSpace ?: false,
             data = model.data,
             eventKeys = BaseRemoteModule.formatter.encodeToString(model.eventKeys),
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 

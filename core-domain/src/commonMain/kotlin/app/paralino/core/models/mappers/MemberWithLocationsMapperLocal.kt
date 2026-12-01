@@ -57,7 +57,7 @@ class MemberWithLocationsMapperLocal(
                 )
             },
             locationIds = memberLocations.map { it.id },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
 
         val locations = memberLocations.map { location ->
@@ -117,7 +117,7 @@ class MemberWithLocationsMapperLocal(
             settingsBatteryAlertSettings = model.settingsRaw?.batteryAlertSettings,
             data = model.data,
             paralinoId = model.paralinoId,
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 }

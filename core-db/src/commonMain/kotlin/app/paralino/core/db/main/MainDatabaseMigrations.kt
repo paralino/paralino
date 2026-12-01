@@ -364,11 +364,11 @@ object MainDatabaseMigrations {
 
     private val MIGRATION_32_33 = object : Migration(32, 33) {
         override suspend fun migrate(connection: SQLiteConnection) {
-            connection.execSQL("ALTER TABLE groupEntity ADD COLUMN imageId TEXT DEFAULT NULL")
-            connection.execSQL("ALTER TABLE memberEntity ADD COLUMN imageId TEXT DEFAULT NULL")
-            connection.execSQL("ALTER TABLE placeEntity ADD COLUMN imageId TEXT DEFAULT NULL")
-            connection.execSQL("ALTER TABLE personalCodeEntity ADD COLUMN imageId TEXT DEFAULT NULL")
-            connection.execSQL("ALTER TABLE userEntity ADD COLUMN user_data_imageId TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE groupEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE memberEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE placeEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE personalCodeEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE userEntity ADD COLUMN user_data_imagePath TEXT DEFAULT NULL")
         }
     }
 

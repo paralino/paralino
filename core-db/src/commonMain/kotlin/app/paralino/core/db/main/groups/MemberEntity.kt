@@ -23,7 +23,7 @@ data class MemberEntity(
     @ColumnInfo(name = "settings_batteryAlertSettings") val settingsBatteryAlertSettings: String?,
     @ColumnInfo(name = "paralinoId") val paralinoId: String?,
     @ColumnInfo(name = "memberKeyVersion") val memberKeyVersion: Long,
-    @ColumnInfo(name = "imageId", defaultValue = "NULL") val imageId: String?,
+    @ColumnInfo(name = "imagePath", defaultValue = "NULL") val imagePath: String?,
 )
 
 @Entity

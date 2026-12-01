@@ -89,9 +89,9 @@ class GroupCreateUseCase(
     ): String {
         val user = userRepository.cachedUser!!
         val userData = user.data.data!!
-        val groupImage = encryptImage.encryptIfNeededWithNewKey(image = image, currentImage = null, currentImageId = null)
+        val groupImage = encryptImage.encryptIfNeededWithNewKey(image = image, currentImage = null, currentImagePath = null)
         val memberImage = userData.userImage?.let {
-            encryptImage.encryptIfNeededWithNewKey(image = it.asSelection(), currentImage = null, currentImageId = null)
+            encryptImage.encryptIfNeededWithNewKey(image = it.asSelection(), currentImage = null, currentImagePath = null)
         }
         val myData = MemberModelData(userData.userName, memberImage?.imageModel)
         val myIdentityKeys = userKeyRepo.signatureKeyPair()

@@ -54,7 +54,7 @@ class GroupMapperCore constructor(
             provider = model.provider,
             fallbackPlanType = model.fallbackPlanType,
             groupPlans = model.groupPlans?.map { BaseRemoteModule.formatter.encodeToString(it) },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 
@@ -105,7 +105,7 @@ class GroupMapperCore constructor(
                     null
                 }
             },
-            imageId = model.imageId,
+            imagePath = model.imagePath,
         )
     }
 

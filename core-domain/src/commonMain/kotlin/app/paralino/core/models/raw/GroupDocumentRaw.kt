@@ -19,7 +19,7 @@ data class GroupDocumentRaw constructor(
     val provider: String?,
     val planExpiresAt: Instant?,
     val groupPlans: List<String>?,
-    val imageId: String?,
+    val imagePath: String?,
 ) {
 
     companion object {
@@ -38,7 +38,7 @@ data class GroupDocumentRaw constructor(
                 planExpiresAt = (map["planExpiresAt"] as? String)?.isoWithOffsetToInstant(),
                 provider = map["provider"] as? String,
                 groupPlans = map["groupPlans"] as? List<String>?,
-                imageId = map["imageId"] as? String,
+                imagePath = map["imagePath"] as? String,
             )
         }
     }

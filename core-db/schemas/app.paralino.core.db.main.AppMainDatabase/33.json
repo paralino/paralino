@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 33,
-    "identityHash": "6fea6fa45ec358d8882e09acfe92e20c",
+    "identityHash": "636c17d8624343f41a796533d5e5994b",
     "entities": [
       {
         "tableName": "subscriptionPlanEntity",
@@ -84,7 +84,7 @@
       },
       {
         "tableName": "userEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `registration` TEXT NOT NULL, `emailVerification` INTEGER NOT NULL, `passwordUpdate` TEXT, `user_data_userImage` TEXT, `user_data_userName` TEXT, `user_data_userKeyVersion` INTEGER, `user_data_imageId` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `registration` TEXT NOT NULL, `emailVerification` INTEGER NOT NULL, `passwordUpdate` TEXT, `user_data_userImage` TEXT, `user_data_userName` TEXT, `user_data_userKeyVersion` INTEGER, `user_data_imagePath` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -125,8 +125,8 @@
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "imageId",
-            "columnName": "user_data_imageId",
+            "fieldPath": "imagePath",
+            "columnName": "user_data_imagePath",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -429,7 +429,7 @@
       },
       {
         "tableName": "personalCodeEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `keyId` TEXT NOT NULL, `ownerUserId` TEXT NOT NULL, `encryptedCode` TEXT NOT NULL, `encryptedCodeUserData` TEXT, `userKeyVersion` INTEGER, `imageId` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `keyId` TEXT NOT NULL, `ownerUserId` TEXT NOT NULL, `encryptedCode` TEXT NOT NULL, `encryptedCodeUserData` TEXT, `userKeyVersion` INTEGER, `imagePath` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -466,8 +466,8 @@
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "imageId",
-            "columnName": "imageId",
+            "fieldPath": "imagePath",
+            "columnName": "imagePath",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -943,7 +943,7 @@
       },
       {
         "tableName": "groupEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `createdAt` TEXT, `ownerUserId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `data` TEXT NOT NULL, `serverIntegrity` TEXT NOT NULL, `planType` TEXT NOT NULL, `schemeVersion` TEXT NOT NULL, `planExpiresAt` TEXT, `provider` TEXT, `fallbackPlanType` TEXT, `groupPlans` TEXT, `imageId` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `createdAt` TEXT, `ownerUserId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `data` TEXT NOT NULL, `serverIntegrity` TEXT NOT NULL, `planType` TEXT NOT NULL, `schemeVersion` TEXT NOT NULL, `planExpiresAt` TEXT, `provider` TEXT, `fallbackPlanType` TEXT, `groupPlans` TEXT, `imagePath` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1013,8 +1013,8 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "imageId",
-            "columnName": "imageId",
+            "fieldPath": "imagePath",
+            "columnName": "imagePath",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -1028,7 +1028,7 @@
       },
       {
         "tableName": "memberEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `createdAt` TEXT, `userId` TEXT NOT NULL, `groupId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `verification` TEXT NOT NULL, `data` TEXT NOT NULL, `settings_id` TEXT, `settings_ownerUserId` TEXT, `settings_groupId` TEXT, `settings_memberIntegrity` TEXT, `settings_groupIntegrity` TEXT, `settings_memberIntegrityUserKeyVersion` INTEGER, `settings_groupIntegrityUserKeyVersion` INTEGER, `settings_batteryAlertSettings` TEXT, `paralinoId` TEXT, `memberKeyVersion` INTEGER NOT NULL, `imageId` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `createdAt` TEXT, `userId` TEXT NOT NULL, `groupId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `verification` TEXT NOT NULL, `data` TEXT NOT NULL, `settings_id` TEXT, `settings_ownerUserId` TEXT, `settings_groupId` TEXT, `settings_memberIntegrity` TEXT, `settings_groupIntegrity` TEXT, `settings_memberIntegrityUserKeyVersion` INTEGER, `settings_groupIntegrityUserKeyVersion` INTEGER, `settings_batteryAlertSettings` TEXT, `paralinoId` TEXT, `memberKeyVersion` INTEGER NOT NULL, `imagePath` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1123,8 +1123,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "imageId",
-            "columnName": "imageId",
+            "fieldPath": "imagePath",
+            "columnName": "imagePath",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -1212,7 +1212,7 @@
       },
       {
         "tableName": "placeEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `groupId` TEXT NOT NULL, `ownerUserId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `userKeyVersion` INTEGER, `privatePlace` INTEGER NOT NULL, `isInPersonalSpace` INTEGER NOT NULL, `data` TEXT NOT NULL, `eventKeys` TEXT NOT NULL, `imageId` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `groupId` TEXT NOT NULL, `ownerUserId` TEXT NOT NULL, `groupKeyVersion` INTEGER NOT NULL, `userKeyVersion` INTEGER, `privatePlace` INTEGER NOT NULL, `isInPersonalSpace` INTEGER NOT NULL, `data` TEXT NOT NULL, `eventKeys` TEXT NOT NULL, `imagePath` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1268,8 +1268,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "imageId",
-            "columnName": "imageId",
+            "fieldPath": "imagePath",
+            "columnName": "imagePath",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -2160,7 +2160,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6fea6fa45ec358d8882e09acfe92e20c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '636c17d8624343f41a796533d5e5994b')"
     ]
   }
 }

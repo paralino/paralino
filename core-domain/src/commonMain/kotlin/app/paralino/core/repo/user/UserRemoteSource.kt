@@ -95,7 +95,7 @@ class UserRemoteSource constructor(
 
     suspend fun updateUserData(
         data: UserMeData,
-        imageId: String?,
+        imagePath: String?,
         imageData: String?
     ): UserMeRaw {
         val mappedUserData = userMapper.core2Remote(data)
@@ -108,7 +108,7 @@ class UserRemoteSource constructor(
             userName = mappedUserData.userName!!,
             userImage = mappedUserData.userImage!!,
             profileUserKeyVersion = mappedUserData.userKeyVersion!!,
-            imageId = imageId,
+            imagePath = imagePath,
             imageData = imageData
         )
 
