@@ -336,7 +336,7 @@ val coreModule = module {
     single { ImageDownloadMonitor(get(), get(), get(), get()) }
     single { ResolveEncryptedImageFileUseCase(get(), get(), get(), get()) }
     single { EncryptedImageLoader(get(), get(), get()) }
-    factory { EncryptImageModelFileUseCase(get()) }
+    factory { EncryptImageModelFileUseCase(get(), get()) }
     single { GeofenceRegistrationMonitor(get(), get(), get(), get(), get()) }
     single { ActiveSharingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { RealtimeSubscriptionManager(get(), get()) }

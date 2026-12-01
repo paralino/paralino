@@ -179,8 +179,7 @@ class PersonalCodesRepository constructor(
                     userName = userData.userName,
                     image = userData.userImage?.asSelection(),
                     // an activated code gets its own image copy
-                    currentImage = null,
-                    currentImagePath = null
+                    currentImage = null
                 )
                 refreshPersonalCodes()
             }
@@ -197,8 +196,7 @@ class PersonalCodesRepository constructor(
                     userId = appPrefs.userId,
                     userName = userName,
                     image = image,
-                    currentImage = currentCode.codeData.data?.ownerImage,
-                    currentImagePath = currentCode.imagePath
+                    currentImage = currentCode.codeData.data?.ownerImage
                 )
             } else if (canCreateNewCode() && personalCodeLocalState.value.isEmpty()) {
                 // even if user can create new code, we should only create one if user has no codes at all

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 class ResolveEncryptedImageFileUseCase(
     private val monitor: ImageDownloadMonitor,
@@ -26,6 +27,11 @@ class ResolveEncryptedImageFileUseCase(
             .distinctUntilChanged()
             .map { isDownloaded -> if (isDownloaded) readAndDecrypt(path, image) else null }
             .flowOn(scopeProvider.ioDispatcher)
+    }
+
+    suspend fun read(image: ImageModel): ByteArray? {
+        val path = ImagePath.parse(image.path) ?: return null
+        return withContext(scopeProvider.ioDispatcher) { readAndDecrypt(path, image) }
     }
 
     private suspend fun readAndDecrypt(path: ImagePath, image: ImageModel): ByteArray? {

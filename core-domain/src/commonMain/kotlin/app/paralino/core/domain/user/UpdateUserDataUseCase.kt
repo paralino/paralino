@@ -62,8 +62,7 @@ class UpdateUserDataUseCase constructor(
                 val user = userRepo.cachedUser
                 val profileImage = encryptImage.encryptIfNeededWithNewKey(
                     image = image,
-                    currentImage = user?.data?.data?.userImage,
-                    currentImagePath = user?.data?.data?.imagePath
+                    currentImage = user?.data?.data?.userImage
                 )
                 val newData = userRemoteSource.updateUserData(
                     data = UserMeData(
@@ -102,8 +101,7 @@ class UpdateUserDataUseCase constructor(
             // every member row has its own image file
             val memberImage = encryptImage.encryptIfNeededWithNewKey(
                 image = image,
-                currentImage = member.memberData.data?.image,
-                currentImagePath = member.imagePath
+                currentImage = member.memberData.data?.image
             )
 
             val memberData = cryptoCore.encryptDataWithKey(

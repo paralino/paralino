@@ -8,12 +8,12 @@ import kotlin.io.encoding.Base64
 
 class EncryptImageModelFileUseCase(
     private val cryptoCore: CryptoCore,
+    private val resolveImage: ResolveEncryptedImageFileUseCase,
 ) {
 
     suspend fun encryptIfNeededWithNewKey(
         image: ImageSelection,
         currentImage: ImageModel?,
-        currentImagePath: String?,
     ): EncryptedImageModel {
         return when (image) {
             is ImageSelection.NewPhoto -> encryptWithNewKey(image.jpegBytes)
@@ -26,7 +26,8 @@ class EncryptImageModelFileUseCase(
                     )
                 }
 
-                if (currentImage?.getImageType() == ImageType.fileWithKey && !currentImagePath.isNullOrBlank()) {
+                val currentImagePath = currentImage?.path
+                if (!currentImagePath.isNullOrBlank()) {
                     // keep the same image
                     EncryptedImageModel(
                         imageModel = currentImage,
@@ -34,12 +35,17 @@ class EncryptImageModelFileUseCase(
                         encryptedImageData = null
                     )
                 } else {
-                    // TODO download and decrypt the image, then encrypt it with a new key
-                    EncryptedImageModel(
-                        imageModel = ImageModel.placeholder(),
-                        imagePath = null,
-                        encryptedImageData = null
-                    )
+                    // since every object needs its own file, copy the local one with a new key
+                    val jpegBytes = resolveImage.read(image.model)
+                    if (jpegBytes != null) {
+                        encryptWithNewKey(jpegBytes)
+                    } else {
+                        EncryptedImageModel(
+                            imageModel = ImageModel.placeholder(),
+                            imagePath = null,
+                            encryptedImageData = null
+                        )
+                    }
                 }
             }
         }

@@ -134,7 +134,7 @@ class GroupMemberAddUseCase constructor(
         }
 
         val memberImage = codeData.ownerImage?.let {
-            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = null, currentImagePath = null)
+            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = null)
         }
 
         val payload = CreateGroupMemberPayload(
