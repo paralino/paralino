@@ -97,7 +97,7 @@ class AppwriteRemoteModule: IRemoteModule {
         case let error as HTTPClientError where error.isTimeout:
             return TimeoutException(message: error.description, cause: nil)
         case let error as HTTPClientError:
-            return RemoteConnectionException(message: error.description, code: nil, cause: nil)
+            return RemoteConnectionException(message: error.description, code: nil, cause: nil, type: nil)
         default: return KotlinException(message: String(describing: error))
         }
     }

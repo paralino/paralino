@@ -30,7 +30,11 @@ fun Throwable?.errorString(): String {
         is BaseRemoteException -> {
             when {
                 error.code != null -> {
-                    MR.strings.error_something_wrong_http.localizedString(error.code!!)
+                    when (error.type) {
+                        "image_too_large" -> MR.strings.error_image_too_large.localizedString()
+                        "image_invalid" -> MR.strings.error_image_invalid.localizedString()
+                        else -> MR.strings.error_something_wrong_http.localizedString(error.code!!)
+                    }
                 }
                 error is DataStillLoadingException -> {
                     MR.strings.error_still_loading_snackbar.localizedString()

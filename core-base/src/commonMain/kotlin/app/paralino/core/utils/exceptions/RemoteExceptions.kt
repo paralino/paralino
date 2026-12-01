@@ -41,7 +41,7 @@ open class BaseRemoteException constructor(
                     message = message,
                     cause = cause
                 )
-                429, 503, 504 -> RemoteConnectionException(message, code, cause)
+                429, 503, 504 -> RemoteConnectionException(message, code, cause, type)
                 else -> GenericServerException(
                     message = message,
                     code = code,
@@ -58,7 +58,7 @@ open class BaseRemoteException constructor(
 }
 
 class InternalConnectionException(val status: NetworkConnectionInfo, message: String? = null): BaseRemoteException(message, null, null)
-class RemoteConnectionException(message: String?, code: Int?, cause: Throwable? = null): BaseRemoteException(message, cause, code)
+class RemoteConnectionException(message: String?, code: Int?, cause: Throwable? = null, type: String? = null): BaseRemoteException(message, cause, code, type)
 class UnverifiedUserException(code: Int?, message: String?, cause: Throwable? = null): UnauthorizedException(code, null, message, cause)
 class PermissionDeniedException(code: Int?, message: String?, type: String? = null, cause: Throwable? = null): UnauthorizedException(
     code = code,
