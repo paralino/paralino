@@ -111,6 +111,7 @@ import app.paralino.core.presentation.settings.location.LocationSettingsViewMode
 import app.paralino.core.presentation.settings.passwordchange.ChangePasswordViewModel
 import app.paralino.core.presentation.share.SharingStartPresentationType
 import app.paralino.core.presentation.share.SharingStartViewModel
+import app.paralino.core.ui.components.EncryptedImageLoader
 import app.paralino.core.repo.LocationSharingManager
 import app.paralino.core.repo.api.DocumentApiWrapper
 import app.paralino.core.repo.api.FunctionsApiWrapper
@@ -437,6 +438,7 @@ object KoinIOS {
         val nseNotificationHandler: IOSNSEPushNotificationHandler get() = get()
         val placeActivityUploadEngine: PlaceActivityUploadEngine get() = get()
         val sharingContractFilter: LocationSharingContractFilter get() = get()
+        val encryptedImageLoader: EncryptedImageLoader get() = get()
     }
 
     object ViewModels : KoinComponent {

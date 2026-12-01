@@ -33,28 +33,39 @@ fun ImageSelectionImage(
     modifier: Modifier = Modifier,
     clipShape: Shape = RoundedCornerShape(16.dp),
     useBackgroundForEmoji: Boolean = true,
-    colorFilter: ColorFilter? = null
+    colorFilter: ColorFilter? = null,
+    photoBorder: Boolean = false,
 ) {
+    val borderModifier = if (photoBorder) {
+        Modifier
+            .border(
+                width = 4.dp,
+                color = MaterialTheme.colors.surface,
+                shape = clipShape
+            )
+            .padding(1.dp)
+    } else {
+        Modifier
+    }
+
     when (image) {
         is ImageSelection.Existing -> ImageModelImage(
             imageModel = image.model,
-            modifier = modifier,
+            modifier = if (image.model.getImageType() == ImageType.fileWithKey) {
+                borderModifier.then(modifier)
+            } else {
+                modifier
+            },
             clipShape = clipShape,
             useBackgroundForEmoji = useBackgroundForEmoji,
             colorFilter = colorFilter
         )
 
         is ImageSelection.NewPhoto -> {
-            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = 512) }
+            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = 256) }
             if (bitmap != null) {
                 Image(
-                    modifier = Modifier
-                        .border(
-                            width = 4.dp,
-                            color = MaterialTheme.colors.surface,
-                            shape = clipShape
-                        )
-                        .padding(1.dp)
+                    modifier = borderModifier
                         .clip(clipShape)
                         .then(modifier),
                     bitmap = bitmap,
@@ -89,9 +100,11 @@ fun ImageModelImage(
                 modifier = Modifier
                     .clip(clipShape)
                     .run {
-                        if (useBackgroundForEmoji)
+                        if (useBackgroundForEmoji) {
                             this.background(MaterialTheme.colors.surface)
-                        else this
+                        } else {
+                            this
+                        }
                     }.then(modifier),
                 contentAlignment = Alignment.Center
             ) {
@@ -103,29 +116,69 @@ fun ImageModelImage(
                 )
             }
         }
-        // TODO show downloaded file images, until then they show the placeholder
-        ImageType.placeholder, ImageType.fileWithKey -> {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .clip(clipShape)
-                    .background(MaterialTheme.colors.surface)
-                    .run {
-                        if (useBackgroundForEmoji)
-                            this.background(MaterialTheme.colors.surface)
-                        else this
-                    }.then(modifier),
-                contentAlignment = Alignment.Center
-            ) {
+
+        ImageType.fileWithKey -> {
+            val bitmap = rememberEncryptedImage(imageModel)
+            if (bitmap != null) {
                 Image(
-                    modifier = Modifier.padding(min(minHeight, minWidth).times(0.15f)),
-                    painter = org.jetbrains.compose.resources.painterResource(resource = Res.drawable.ic_person),
+                    modifier = Modifier
+                        .clip(clipShape)
+                        .then(modifier),
+                    bitmap = bitmap,
                     contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    colorFilter = colorFilter
+                )
+            } else {
+                PersonPlaceholderImage(
+                    modifier = modifier,
+                    clipShape = clipShape,
+                    useBackgroundForEmoji = useBackgroundForEmoji,
                     colorFilter = colorFilter
                 )
             }
         }
+
+        ImageType.placeholder -> {
+            PersonPlaceholderImage(
+                modifier = modifier,
+                clipShape = clipShape,
+                useBackgroundForEmoji = useBackgroundForEmoji,
+                colorFilter = colorFilter
+            )
+        }
+
         null -> {
             Box(modifier = modifier)
         }
+    }
+}
+
+@Composable
+private fun PersonPlaceholderImage(
+    modifier: Modifier,
+    clipShape: Shape,
+    useBackgroundForEmoji: Boolean,
+    colorFilter: ColorFilter?
+) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .clip(clipShape)
+            .background(MaterialTheme.colors.surface)
+            .run {
+                if (useBackgroundForEmoji) {
+                    this.background(MaterialTheme.colors.surface)
+                } else {
+                    this
+                }
+            }.then(modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            modifier = Modifier.padding(min(minHeight, minWidth).times(0.15f)),
+            painter = org.jetbrains.compose.resources.painterResource(resource = Res.drawable.ic_person),
+            contentDescription = null,
+            colorFilter = colorFilter
+        )
     }
 }

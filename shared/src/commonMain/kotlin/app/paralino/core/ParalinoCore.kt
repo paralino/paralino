@@ -1,6 +1,7 @@
 package app.paralino.core
 
 import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.ui.components.EncryptedImageLoader
 import app.paralino.core.domain.location.engine.LocationFilterProcessor
 import app.paralino.core.app_rating.AppRatingManager
 import app.paralino.core.crypto.AlphabetType
@@ -334,6 +335,7 @@ val coreModule = module {
     single { ImageFilesDataSource() }
     single { ImageDownloadMonitor(get(), get(), get(), get()) }
     single { ResolveEncryptedImageFileUseCase(get(), get(), get(), get()) }
+    single { EncryptedImageLoader(get(), get(), get()) }
     factory { EncryptImageModelFileUseCase(get()) }
     single { GeofenceRegistrationMonitor(get(), get(), get(), get(), get()) }
     single { ActiveSharingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }

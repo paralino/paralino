@@ -94,7 +94,8 @@ fun InitialGroupContentCreationComponent(
                     modifier = Modifier
                         .size(if (isSmallScreen) 70.dp else 100.dp)
                         .rotate(rotation)
-                        .clickable(onClick = onImageClick)
+                        .clickable(onClick = onImageClick),
+                    photoBorder = true,
                 )
                 EditImageIcon(
                     modifier = Modifier
@@ -123,7 +124,8 @@ fun InitialGroupContentCreationComponent(
                         modifier = Modifier
                             .size(56.dp)
                             .rotate(rotation)
-                            .clickable(onClick = onImageClick)
+                            .clickable(onClick = onImageClick),
+                        photoBorder = true,
                     )
                     EditImageIcon(
                         modifier = Modifier
