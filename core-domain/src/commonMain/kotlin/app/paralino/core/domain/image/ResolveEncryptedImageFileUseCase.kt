@@ -25,7 +25,13 @@ class ResolveEncryptedImageFileUseCase(
         return monitor.downloadedImages
             .map { path.value in it }
             .distinctUntilChanged()
-            .map { isDownloaded -> if (isDownloaded) readAndDecrypt(path, image) else null }
+            .map { isDownloaded ->
+                if (isDownloaded) {
+                    readAndDecrypt(path, image)
+                } else {
+                    null
+                }
+            }
             .flowOn(scopeProvider.ioDispatcher)
     }
 
@@ -35,32 +41,35 @@ class ResolveEncryptedImageFileUseCase(
     }
 
     private suspend fun readAndDecrypt(path: ImagePath, image: ImageModel): ByteArray? {
-        val data = try {
-            files.read(path)
+        return try {
+            decryptOrThrow(files.read(path), image)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            logg.tag("images").w("Image read failed: ${e::class.simpleName}")
-            return null
+            logg.tag("images").w("Image read or decryption failed: ${e::class.simpleName}")
+            monitor.redownload(path)
+            null
         }
-        return decrypt(data, image)
     }
 
     suspend fun decrypt(data: ByteArray, image: ImageModel): ByteArray? {
-        val fileData = image.getFileData() ?: return null
-        when (fileData.v) {
-            1 -> {
-                return try {
-                    cryptoCore.decryptBytesWithKey(data = data, key = fileData.key)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    logg.tag("images").w("Image decryption failed: ${e::class.simpleName}")
-                    null
-                }
-            }
+        return try {
+            decryptOrThrow(data, image)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logg.tag("images").w("Image decryption failed: ${e::class.simpleName}")
+            null
+        }
+    }
 
+    private suspend fun decryptOrThrow(data: ByteArray, image: ImageModel): ByteArray? {
+        val fileData = image.getFileData() ?: return null
+        return when (fileData.v) {
+            1 -> cryptoCore.decryptBytesWithKey(data = data, key = fileData.key)
             else -> {
                 logg.tag("images").w("Unsupported image version ${fileData.v}")
-                return null
+                null
             }
         }
     }

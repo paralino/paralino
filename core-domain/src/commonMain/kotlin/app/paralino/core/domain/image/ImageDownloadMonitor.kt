@@ -33,6 +33,7 @@ class ImageDownloadMonitor(
 
     // maybe deleted on the server or missing
     private val notFoundPaths = MutableStateFlow<Set<String>>(emptySet())
+    private val redownloadedPaths = mutableSetOf<String>()
 
     private val downloadMutex = Mutex()
     private val fileMutex = Mutex()
@@ -84,11 +85,33 @@ class ImageDownloadMonitor(
             }
             _downloadedImages.value = emptyMap()
             notFoundPaths.value = emptySet()
+            redownloadedPaths.clear()
         }
 
         if (isStarted) {
             // start listening again fresh
             start()
+        }
+    }
+
+    fun redownload(path: ImagePath) {
+        workScope.launch {
+            try {
+                fileMutex.withLock {
+                    val isAddedToRedownload = redownloadedPaths.add(path.value)
+                    // this is just to retry once, if fails the second time, then consider it broken
+                    if (!isAddedToRedownload) {
+                        return@launch
+                    }
+                    files.delete(path)
+                    _downloadedImages.update { it - path.value }
+                }
+                downloadMutex.withLock { download(path.value) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logg.tag(TAG).w("Image redownload failed: ${e::class.simpleName}")
+            }
         }
     }
 
