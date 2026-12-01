@@ -120,9 +120,12 @@ import app.paralino.core.repo.api.IFunctionsApi
 import app.paralino.core.repo.api.IFunctionsApiIOS
 import app.paralino.core.repo.api.IRealtimeApi
 import app.paralino.core.repo.api.IRealtimeApiIOS
+import app.paralino.core.repo.api.IStorageApi
+import app.paralino.core.repo.api.IStorageApiIOS
 import app.paralino.core.repo.api.IUserApi
 import app.paralino.core.repo.api.IUserApiIOS
 import app.paralino.core.repo.api.RealtimeApiWrapperIOS
+import app.paralino.core.repo.api.StorageApiWrapper
 import app.paralino.core.repo.api.UserApiWrapperIOS
 import app.paralino.core.repo.base.AppConfigRepository
 import app.paralino.core.repo.base.RemoteConfigRepository
@@ -172,6 +175,7 @@ object KoinIOS {
         userApi: (IRemoteModule, AppBuildConfig) -> IUserApiIOS,
         functionsApi: (IRemoteModule, AppBuildConfig) -> IFunctionsApiIOS,
         realtimeApi: (IRemoteModule, AppBuildConfig) -> IRealtimeApiIOS,
+        storageApi: (IRemoteModule, AppBuildConfig) -> IStorageApiIOS,
         cryptoServiceProvider: () -> ICryptoServiceProviderIOS,
         valueFormatter: (AppPrefs) -> IValueFormatter,
         appUpdateManager: () -> IAppUpdateManager,
@@ -199,6 +203,7 @@ object KoinIOS {
                     single { UserApiWrapperIOS(userApi(get(), get())) } bind IUserApi::class
                     single { FunctionsApiWrapper(functionsApi(get(), get())) } bind IFunctionsApi::class
                     single { RealtimeApiWrapperIOS(realtimeApi(get(), get()), get()) } bind IRealtimeApi::class
+                    single { StorageApiWrapper(storageApi(get(), get())) } bind IStorageApi::class
                     single { CoroutineScopeProvider() } bind ICoroutineScopeProvider::class
                     single {
                         val driverFactory = SqlDriverFactory(get())

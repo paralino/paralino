@@ -30,6 +30,7 @@ import app.paralino.android.remote.appwrite.AppWriteRemoteModule
 import app.paralino.android.remote.appwrite.DocumentsApi
 import app.paralino.android.remote.appwrite.FunctionsApi
 import app.paralino.android.remote.appwrite.RealtimeApi
+import app.paralino.android.remote.appwrite.StorageApi
 import app.paralino.android.remote.appwrite.UserApi
 import app.paralino.android.tracking.LocationInitHandler
 import app.paralino.android.tracking.LocationServiceLauncher
@@ -143,6 +144,7 @@ import app.paralino.core.provider.PlatformUrlHandler
 import app.paralino.core.repo.api.IDocumentsApi
 import app.paralino.core.repo.api.IFunctionsApi
 import app.paralino.core.repo.api.IRealtimeApi
+import app.paralino.core.repo.api.IStorageApi
 import app.paralino.core.repo.api.IUserApi
 import app.paralino.core.repo.location.IGeofenceManager
 import app.paralino.core.repo.places.IPlacesActivityProcessor
@@ -192,6 +194,7 @@ object KoinSetup {
         single<IUserApi> { UserApi(get()) }
         single<IDocumentsApi> { DocumentsApi(get()) }
         single<IFunctionsApi> { FunctionsApi(get(), get()) }
+        single<IStorageApi> { StorageApi(get()) }
         single<IRealtimeApi> { RealtimeApi(get()) }
 
         single<IBillingProvider> { BillingProviderAndroid(androidApplication() as AppClass, get(), get(), get()) }

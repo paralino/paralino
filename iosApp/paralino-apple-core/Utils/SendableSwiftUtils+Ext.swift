@@ -19,4 +19,5 @@ extension Account: @retroactive @unchecked Sendable {}
 extension TablesDB: @retroactive @unchecked Sendable {}
 extension Functions: @retroactive @unchecked Sendable {}
 extension Realtime: @retroactive @unchecked Sendable {}
+extension Storage: @retroactive @unchecked Sendable {}
 extension RealtimeSubscription: @retroactive @unchecked Sendable {}

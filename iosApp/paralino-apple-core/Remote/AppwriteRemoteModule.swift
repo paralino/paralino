@@ -39,6 +39,7 @@ class AppwriteRemoteModule: IRemoteModule {
     lazy var tablesDB: TablesDB = { return TablesDB(client) }()
     lazy var functions: Functions = { return Functions(client) }()
     lazy var realtime: Realtime = { return Realtime(client) }()
+    lazy var storage: Storage = { return Storage(client) }()
     
     func execute<T>(
         userApi: Bool = false,

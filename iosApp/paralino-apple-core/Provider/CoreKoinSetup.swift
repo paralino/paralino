@@ -128,6 +128,7 @@ public class CoreKoinSetup {
             userApi: { module, _ in UserApi(remoteModule: module as! AppwriteRemoteModule) },
             functionsApi: { module, _ in FunctionsApi(remoteModule: module as! AppwriteRemoteModule, deviceApiProvider: deviceApiProvider) },
             realtimeApi: { module, _ in RealtimeApi(remoteModule: module as! AppwriteRemoteModule) },
+            storageApi: { module, _ in StorageApi(remoteModule: module as! AppwriteRemoteModule) },
             cryptoServiceProvider: { CryptoFrameworkProvider() },
             valueFormatter: { prefs in ValueFormatter(appPrefs: prefs) },
             appUpdateManager: appUpdateManager,

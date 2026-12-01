@@ -360,6 +360,7 @@
 				Remote/DocumentsApi.swift,
 				Remote/FunctionsApi.swift,
 				Remote/RealtimeApi.swift,
+				Remote/StorageApi.swift,
 				Remote/UserApi.swift,
 				Utils/DeviceUtil.swift,
 			);
