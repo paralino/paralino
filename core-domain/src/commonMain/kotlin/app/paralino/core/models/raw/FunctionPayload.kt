@@ -148,9 +148,9 @@ data class UpdateMemberData constructor(
     val memberId: String,
     val groupKeyVersion: Long,
     val memberData: String,
-    // current image to keep it, null = no image; ignored when imageData is set
+    // current image to keep it, null = no image; ignored when memberImageData is set
     val imagePath: String?,
-    val imageData: String?,
+    val memberImageData: String?,
 )
 
 @Serializable

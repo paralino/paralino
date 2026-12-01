@@ -118,7 +118,7 @@ class UpdateUserDataUseCase constructor(
                 groupKeyVersion = member.groupKeyVersion,
                 memberData = memberData,
                 imagePath = memberImage.imagePath,
-                imageData = memberImage.encryptedImageData,
+                memberImageData = memberImage.encryptedImageData,
             )
         }
 
