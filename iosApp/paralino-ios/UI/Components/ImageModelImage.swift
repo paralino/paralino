@@ -33,6 +33,8 @@ struct ImageModelImage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(useBackgroundForEmoji ? Color.themeSurface : Color.clear)
                 }
+            case .filewithkey:
+                EncryptedImage(imageModel: imageModel)
             case .placeholder:
                 GeometryReader { geometry in
                     let imageSize = min(geometry.size.height, geometry.size.width) * imageScale
@@ -58,6 +60,42 @@ struct ImageModelImage: View {
     }
 }
 
+private struct EncryptedImage: View {
+    let imageModel: ImageModel
+    @State private var image: UIImage?
+    @State private var stop: (() -> Void)?
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Color.themeSurface
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .onAppear { start() }
+        .onDisappear { cancel() }
+        .onChange(of: imageModel.path) {
+            cancel()
+            start()
+        }
+    }
+
+    private func start() {
+        let loader = KoinIOS.Instances.shared.encryptedImageLoaderIOS
+        image = loader.cached(image: imageModel)
+        stop = loader.observe(image: imageModel) { image = $0 }
+    }
+
+    private func cancel() {
+        stop?()
+        stop = nil
+    }
+}
 
 struct ImageModelImage_Previews: PreviewProvider {
     static var previews: some View {

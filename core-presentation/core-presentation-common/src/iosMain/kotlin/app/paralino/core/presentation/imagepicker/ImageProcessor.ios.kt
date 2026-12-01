@@ -28,6 +28,7 @@ import platform.CoreGraphics.CGContextDrawImage
 import platform.CoreGraphics.CGContextRelease
 import platform.CoreGraphics.CGImageAlphaInfo
 import platform.CoreGraphics.CGImageGetHeight
+import platform.CoreGraphics.CGImageRef
 import platform.CoreGraphics.CGImageGetWidth
 import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
@@ -40,34 +41,21 @@ import platform.ImageIO.CGImageSourceCreateWithData
 import platform.ImageIO.kCGImageSourceCreateThumbnailFromImageAlways
 import platform.ImageIO.kCGImageSourceCreateThumbnailWithTransform
 import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
+import platform.UIKit.UIImage
+
+fun ImageProcessor.decodeUIImage(bytes: ByteArray, maxSize: Int): UIImage? = platformDecodeUIImage(bytes, maxSize)
+
+@OptIn(ExperimentalForeignApi::class)
+internal fun platformDecodeUIImage(bytes: ByteArray, maxSize: Int): UIImage? {
+    val cgImage = decodeThumbnail(bytes, maxSize) ?: return null
+    val image = UIImage.imageWithCGImage(cgImage)
+    CGImageRelease(cgImage)
+    return image
+}
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun platformDecodeImage(bytes: ByteArray, maxSize: Int): ImageBitmap? {
-    if (bytes.isEmpty()) return null
-
-    val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.convert()) }
-    val cfData = CFBridgingRetain(data) as CFDataRef?
-    val source = CGImageSourceCreateWithData(cfData, null)
-    CFRelease(cfData)
-    if (source == null) {
-        logg.e("Failed to decode image: unsupported data")
-        return null
-    }
-
-    // thumbnail api scales while decoding and applies exif orientation with the transform option
-    val maxSizeNumber = CFBridgingRetain(NSNumber(int = maxSize))
-    val options = CFDictionaryCreateMutable(null, 3, kCFTypeDictionaryKeyCallBacks.ptr, kCFTypeDictionaryValueCallBacks.ptr)
-    CFDictionarySetValue(options, kCGImageSourceCreateThumbnailFromImageAlways, kCFBooleanTrue)
-    CFDictionarySetValue(options, kCGImageSourceCreateThumbnailWithTransform, kCFBooleanTrue)
-    CFDictionarySetValue(options, kCGImageSourceThumbnailMaxPixelSize, maxSizeNumber)
-    val cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0u, options)
-    CFRelease(options)
-    CFRelease(maxSizeNumber)
-    CFRelease(source)
-    if (cgImage == null) {
-        logg.e("Failed to decode image")
-        return null
-    }
+    val cgImage = decodeThumbnail(bytes, maxSize) ?: return null
 
     val width = CGImageGetWidth(cgImage).toInt()
     val height = CGImageGetHeight(cgImage).toInt()
@@ -96,4 +84,33 @@ internal actual fun platformDecodeImage(bytes: ByteArray, maxSize: Int): ImageBi
 internal actual fun platformEncodeJpeg(image: ImageBitmap, quality: Int): ByteArray {
     val data = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.JPEG, quality)
     return data?.bytes ?: ByteArray(0)
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun decodeThumbnail(bytes: ByteArray, maxSize: Int): CGImageRef? {
+    if (bytes.isEmpty()) return null
+
+    val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.convert()) }
+    val cfData = CFBridgingRetain(data) as CFDataRef?
+    val source = CGImageSourceCreateWithData(cfData, null)
+    CFRelease(cfData)
+    if (source == null) {
+        logg.e("Failed to decode image: unsupported data")
+        return null
+    }
+
+    // thumbnail api scales while decoding and applies exif orientation with the transform option
+    val maxSizeNumber = CFBridgingRetain(NSNumber(int = maxSize))
+    val options = CFDictionaryCreateMutable(null, 3, kCFTypeDictionaryKeyCallBacks.ptr, kCFTypeDictionaryValueCallBacks.ptr)
+    CFDictionarySetValue(options, kCGImageSourceCreateThumbnailFromImageAlways, kCFBooleanTrue)
+    CFDictionarySetValue(options, kCGImageSourceCreateThumbnailWithTransform, kCFBooleanTrue)
+    CFDictionarySetValue(options, kCGImageSourceThumbnailMaxPixelSize, maxSizeNumber)
+    val cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0u, options)
+    CFRelease(options)
+    CFRelease(maxSizeNumber)
+    CFRelease(source)
+    if (cgImage == null) {
+        logg.e("Failed to decode image")
+    }
+    return cgImage
 }
