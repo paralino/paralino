@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.ui.components.ImageModelImage
@@ -86,14 +87,28 @@ fun MapGroupNameAndMemberInfo(
                 clipShape = CircleShape,
                 modifier = Modifier.size(56.dp)
                     .border(
-                        width = if (isPersonalSpace) 2.dp else 0.5.dp,
-                        color = if (isPersonalSpace) {
-                            AppColors.accentDark.copy(0.3f)
-                        } else {
-                            Color.Transparent
+                        width = 2.dp,
+                        color = when (groupImage.getImageType()) {
+                            ImageType.fileWithKey -> {
+                                if (isPersonalSpace) {
+                                    AppColors.accentDark
+                                } else {
+                                    MaterialTheme.colors.surface
+                                }
+                            }
+
+                            else -> {
+                                if (isPersonalSpace) {
+                                    AppColors.accentDark.copy(0.3f)
+                                } else {
+                                    Color.Transparent
+                                }
+                            }
                         },
-                        CircleShape
+                        shape = CircleShape
                     )
+                    .padding(1.dp)
+                    .clip(CircleShape)
             )
 
             Column(

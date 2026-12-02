@@ -36,27 +36,31 @@ struct ImageModelImage: View {
             case .filewithkey:
                 EncryptedImage(imageModel: imageModel)
             case .placeholder:
-                GeometryReader { geometry in
-                    let imageSize = min(geometry.size.height, geometry.size.width) * imageScale
-                    ZStack(alignment: .center) {
-                        Image(systemName: "lock.trianglebadge.exclamationmark.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: imageSize, height: imageSize, alignment: .center)
-                            .padding(8)
-                    }
-                    .aspectRatio(1.0, contentMode: .fill)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .aspectRatio(1.0, contentMode: .fill)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(useBackgroundForEmoji ? Color.themeSurface : Color.clear)
+                symbolImage("lock.trianglebadge.exclamationmark.fill")
             default:
-                EmptyView()
+                symbolImage("info.circle")
             }
         } else {
-            EmptyView()
+            symbolImage("info.circle")
         }
+    }
+    
+    private func symbolImage(_ systemName: String) -> some View {
+        GeometryReader { geometry in
+            let imageSize = min(geometry.size.height, geometry.size.width) * imageScale
+            ZStack(alignment: .center) {
+                Image(systemName: systemName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: imageSize, height: imageSize, alignment: .center)
+                    .padding(8)
+            }
+            .aspectRatio(1.0, contentMode: .fill)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .aspectRatio(1.0, contentMode: .fill)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(useBackgroundForEmoji ? Color.themeSurface : Color.clear)
     }
 }
 

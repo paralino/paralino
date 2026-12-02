@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.paralino.core.models.PlaceZoneExpirationStatus
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.common.PlaceListItemData
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
@@ -72,10 +73,17 @@ fun PlaceListItem(
             modifier = Modifier
                 .size(46.dp)
                 .border(
-                    0.5.dp,
-                    MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled),
-                    RoundedCornerShape(10.dp)
+                    width = 0.5.dp,
+                    color = MaterialTheme.colors.secondary.copy(
+                        alpha = when (state.image.getImageType()) {
+                            ImageType.fileWithKey -> 1f
+                            else -> ContentAlpha.disabled
+                        }
+                    ),
+                    shape = RoundedCornerShape(8.dp)
                 )
+                .padding(0.5.dp)
+                .clip(RoundedCornerShape(8.dp))
         )
 
         Spacer(modifier = Modifier.size(16.dp))

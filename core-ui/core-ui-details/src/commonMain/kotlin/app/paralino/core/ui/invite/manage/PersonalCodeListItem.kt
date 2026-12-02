@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.CircularProgressIndicator
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.paralinoid.PersonalCodeScreenCodeData
 import app.paralino.core.ui.components.ConditionErrorItem
 import app.paralino.core.resources.CoreAppIcons
@@ -178,12 +182,26 @@ fun PersonalCodeItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ImageModelImage(
+                        modifier = Modifier.size(60.dp)
+                            .border(
+                                width = 2.dp,
+                                color = when (userImage.getImageType()) {
+                                    ImageType.fileWithKey -> AppColors.accentDark
+                                    else -> Color.Transparent
+                                },
+                                shape = CircleShape
+                            )
+                            .padding(1.dp)
+                            .clip(CircleShape),
                         imageModel = userImage,
-                        modifier = Modifier.size(60.dp),
-                        useBackgroundForEmoji = false
+                        useBackgroundForEmoji = false,
+                        clipShape = CircleShape
                     )
                     Spacer(modifier = Modifier.size(10.dp))
-                    Text(text = userName, style = MaterialTheme.typography.h6)
+                    Text(
+                        text = userName,
+                        style = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.SemiBold)
+                    )
                 }
 
                 Spacer(modifier = Modifier.size(10.dp))

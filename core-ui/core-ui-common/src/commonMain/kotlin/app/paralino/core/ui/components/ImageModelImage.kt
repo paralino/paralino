@@ -3,10 +3,10 @@ package app.paralino.core.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,10 +22,13 @@ import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.imagepicker.ImageProcessor
+import app.paralino.core.resources.CoreAppIcons
+import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.icons.Res
 import app.paralino.core.resources.icons.ic_person
 import app.paralino.core.resources.mokoPainterResource
 import app.paralino.core.utils.Emojis
+import org.jetbrains.compose.resources.DrawableResource
 
 @Composable
 fun ImageSelectionImage(
@@ -43,7 +46,8 @@ fun ImageSelectionImage(
                 color = MaterialTheme.colors.surface,
                 shape = clipShape
             )
-            .padding(1.dp)
+            .padding(2.dp)
+            .clip(clipShape)
     } else {
         Modifier
     }
@@ -134,7 +138,7 @@ fun ImageModelImage(
                     modifier = modifier,
                     clipShape = clipShape,
                     useBackgroundForEmoji = useBackgroundForEmoji,
-                    colorFilter = colorFilter
+                    icon = CoreAppIcons.Warning
                 )
             }
         }
@@ -144,12 +148,17 @@ fun ImageModelImage(
                 modifier = modifier,
                 clipShape = clipShape,
                 useBackgroundForEmoji = useBackgroundForEmoji,
-                colorFilter = colorFilter
+                icon = CoreAppIcons.LauncherLogo
             )
         }
 
         null -> {
-            Box(modifier = modifier)
+            PersonPlaceholderImage(
+                modifier = modifier,
+                clipShape = clipShape,
+                useBackgroundForEmoji = useBackgroundForEmoji,
+                icon = CoreAppIcons.LauncherLogo
+            )
         }
     }
 }
@@ -159,7 +168,7 @@ private fun PersonPlaceholderImage(
     modifier: Modifier,
     clipShape: Shape,
     useBackgroundForEmoji: Boolean,
-    colorFilter: ColorFilter?
+    icon: DrawableResource
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -174,11 +183,11 @@ private fun PersonPlaceholderImage(
             }.then(modifier),
         contentAlignment = Alignment.Center
     ) {
-        Image(
+        Icon(
             modifier = Modifier.padding(min(minHeight, minWidth).times(0.15f)),
-            painter = org.jetbrains.compose.resources.painterResource(resource = Res.drawable.ic_person),
+            painter = icon.asPainterResource(),
             contentDescription = null,
-            colorFilter = colorFilter
+            tint = MaterialTheme.colors.onSurface.copy(alpha = 0.5f)
         )
     }
 }

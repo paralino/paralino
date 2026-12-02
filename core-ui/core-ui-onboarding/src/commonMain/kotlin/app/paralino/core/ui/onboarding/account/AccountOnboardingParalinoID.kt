@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.onboarding.AccountOnboardingContent
 import app.paralino.core.presentation.paralinoid.PersonalCodeScreenCodeData
 import app.paralino.core.resources.CoreAppIcons
@@ -317,8 +318,14 @@ private fun WaitingAvatar(
         ) {
             ImageModelImage(
                 imageModel = userImage,
-                modifier = Modifier.size(60.dp),
-                useBackgroundForEmoji = false
+                modifier = Modifier.size(
+                    size = when (userImage.getImageType()) {
+                        ImageType.fileWithKey -> 100.dp
+                        else -> 70.dp
+                    }
+                ),
+                useBackgroundForEmoji = false,
+                clipShape = CircleShape
             )
         }
     }

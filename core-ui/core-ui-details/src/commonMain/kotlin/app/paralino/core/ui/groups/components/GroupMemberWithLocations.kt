@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import app.paralino.core.resources.moko.*
 import app.paralino.core.logg
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.models.location.MemberDeviceOnlineStatusType
 import app.paralino.core.presentation.common.GroupMemberItemEvent
 import app.paralino.core.presentation.common.GroupMemberItemLocationState
@@ -134,18 +135,27 @@ fun BoxScope.GroupMemberWithLocations(
                     modifier = Modifier
                         .width(if (state.compactMultiDeviceMode) 32.dp else 50.dp)
                 ) {
+                    val finalImage = state.memberState.image ?: ImageModel.emoji(Emojis.robot)
                     ImageModelImage(
-                        imageModel = state.memberState.image ?: ImageModel.emoji(Emojis.robot),
+                        imageModel = finalImage,
                         modifier = Modifier
                             .size(if (state.compactMultiDeviceMode) 32.dp else 50.dp)
                             .border(
                                 width = if (state.isHighlighted) 2.dp else 0.5.dp,
-                                color = if (state.isHighlighted)
+                                color = if (state.isHighlighted) {
                                     MaterialTheme.colors.primary
-                                else
-                                    MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled),
+                                } else {
+                                    MaterialTheme.colors.secondary.copy(
+                                        alpha = when (finalImage.getImageType()) {
+                                            ImageType.fileWithKey -> 1f
+                                            else -> ContentAlpha.disabled
+                                        }
+                                    )
+                                },
                                 shape = RoundedCornerShape(8.dp)
                             )
+                            .padding(0.5.dp)
+                            .clip(RoundedCornerShape(8.dp))
                     )
                 }
 

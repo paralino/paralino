@@ -1,6 +1,7 @@
 package app.paralino.core.ui.settings.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.ContentAlpha
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.models.base.PlanConfig
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
@@ -47,11 +50,9 @@ import app.paralino.core.utils.ConditionErrorType
 import app.paralino.core.utils.DeeplinkType
 import app.paralino.core.utils.extensions.annotatedBoldCompose
 import dev.icerock.moko.resources.compose.stringResource
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountInfoHeader(
-    modifier: Modifier = Modifier.Companion,
+    modifier: Modifier = Modifier,
     name: String,
     image: ImageModel,
     personalCode: String?,
@@ -90,9 +91,7 @@ fun AccountInfoHeader(
                 Column(modifier = Modifier.weight(1f)) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth()
-                            .padding(
-                                bottom = if (isGuestUser) 10.dp else 0.dp
-                            ),
+                            .padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalArrangement = Arrangement.Start
                     ) {
@@ -121,9 +120,21 @@ fun AccountInfoHeader(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ImageModelImage(
+                            modifier = Modifier
+                                .size(60.dp)
+                                .border(
+                                    width = 2.dp,
+                                    color = when (image.getImageType()) {
+                                        ImageType.fileWithKey -> AppColors.accentDark
+                                        else -> Color.Transparent
+                                    },
+                                    shape = CircleShape
+                                )
+                                .padding(1.dp)
+                                .clip(CircleShape),
                             imageModel = image,
-                            modifier = Modifier.size(60.dp),
-                            useBackgroundForEmoji = false
+                            useBackgroundForEmoji = false,
+                            clipShape = CircleShape
                         )
                         Spacer(modifier = Modifier.size(10.dp))
                         Text(
@@ -136,7 +147,7 @@ fun AccountInfoHeader(
                     if (personalCode != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.Companion
+                            modifier = Modifier.padding(top = 8.dp)
                         ) {
                             FilledButton(
                                 modifier = modifier.size(32.dp),
