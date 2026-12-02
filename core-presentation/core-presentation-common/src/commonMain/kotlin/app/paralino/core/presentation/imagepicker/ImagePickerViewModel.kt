@@ -159,7 +159,7 @@ class ImagePickerViewModel(
     private fun cropPhoto(image: ImageBitmap, config: ImageCropConfig): ImageSelection.NewPhoto? {
         return try {
             val cropped = ImageProcessor.crop(image = image, crop = config, outputSize = 512)
-            ImageSelection.NewPhoto(jpegBytes = ImageProcessor.encodeJpeg(cropped, quality = 85))
+            ImageSelection.NewPhoto(jpegBytes = ImageProcessor.encodeJpeg(cropped, quality = 75))
         } catch (e: Exception) {
             logg.e("Failed to crop photo: ${e::class.simpleName}")
             null
