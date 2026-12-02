@@ -181,11 +181,17 @@ fun PersonalCodeItem(
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val imageType = userImage.getImageType()
                     ImageModelImage(
-                        modifier = Modifier.size(60.dp)
+                        modifier = Modifier.size(
+                            size = when (imageType) {
+                                ImageType.fileWithKey -> 80.dp
+                                else -> 60.dp
+                            }
+                        )
                             .border(
                                 width = 2.dp,
-                                color = when (userImage.getImageType()) {
+                                color = when (imageType) {
                                     ImageType.fileWithKey -> AppColors.accentDark
                                     else -> Color.Transparent
                                 },
