@@ -53,7 +53,7 @@ class UserRemoteSource constructor(
             return user
         }
 
-        if (settings.userName.isNullOrBlank() || settings.userImage.isNullOrBlank()) {
+        if (settings.userName.isNullOrBlank() || settings.userImage.isNullOrBlank() || settings.userKeyVersion == null) {
             // not migrated yet, keep data from prefs
             return user
         }
