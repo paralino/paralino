@@ -56,6 +56,7 @@ import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
 import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
+import app.paralino.core.presentation.groups.member_profile.EditMemberProfileViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
 import app.paralino.core.presentation.login.LoggedOutViewModel
@@ -291,6 +292,7 @@ object KoinIOS {
             factory { (groupID: String) ->
                 GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get())
             }
+            factory { (groupID: String) -> EditMemberProfileViewModel(groupID, get(), get(), get(), get()) }
             factory { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
             factory { ChangeEmailViewModel(get(), get(), get()) }
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
@@ -471,6 +473,7 @@ object KoinIOS {
 
         fun groupCreateVM(groupId: String?) = get<CreateGroupViewModel> { parametersOf(groupId) }
         fun groupDetailVM(groupId: String) = get<GroupDetailViewModel> { parametersOf(groupId) }
+        fun editMemberProfileVM(groupId: String) = get<EditMemberProfileViewModel> { parametersOf(groupId) }
         fun groupSettingsVM(groupId: String) = get<GroupSettingsViewModel> { parametersOf(groupId) }
         fun groupBatterySettingsVM(groupId: String) = get<BatteryNotificationsViewModel> { parametersOf(groupId) }
         fun memberInviteVM(groupId: String?, code: String?, isOnboarding: Boolean) =

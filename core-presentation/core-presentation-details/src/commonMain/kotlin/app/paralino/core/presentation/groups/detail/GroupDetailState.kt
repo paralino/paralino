@@ -72,6 +72,7 @@ sealed class GroupDetailScreenEvent() {
     data class OpenRawMemberData(val memberId: String) : GroupDetailScreenEvent()
     data object OpenPaywall : GroupDetailScreenEvent()
     data object OpenMap : GroupDetailScreenEvent()
+    data object OpenEditMemberProfile : GroupDetailScreenEvent()
     object GroupMemberDeleted : GroupDetailScreenEvent()
     object UserBlockActionCompleted : GroupDetailScreenEvent()
     object MemberLocationDeleted : GroupDetailScreenEvent()

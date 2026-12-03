@@ -543,7 +543,8 @@ private fun MemberItemWithLocations(
             allowShowingDevices = true,
             allowShowingRoles = false,
             lastLocationPing = locations.first().lastLocationPing,
-            lastStatusPing = locations.first().lastStatusPing
+            lastStatusPing = locations.first().lastStatusPing,
+            separateActionSection = false
         ),
         forceFullExpandAction = true,
         collapseOnActionClick = false,

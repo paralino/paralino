@@ -58,6 +58,9 @@ struct GroupDetailScreen: View {
                     openMemberRawData: { memberId in
                         path.append(.settings(.rawData(type: RawPresentationDataType.GroupMemberPresentation(memberId: memberId))))
                     },
+                    openEditMemberProfile: {
+                        path.append(.home(.editMemberProfile(groupId: appState.vm.groupId)))
+                    },
                     openSharing: {
                         path.append(.home(.sharingStart(groupId: appState.vm.groupId, presentation: .full)))
                     },

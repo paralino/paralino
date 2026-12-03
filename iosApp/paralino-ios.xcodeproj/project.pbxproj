@@ -81,6 +81,7 @@
 		25C7DD722BEC16BC00D16BC9 /* AppStatusDebugScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */; };
 		25C91A2F2A57EFC600A49F06 /* ImagePickerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */; };
 		25C91A322A57F38A00A49F06 /* GroupCreateScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */; };
+		A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */; };
 		25C91A342A580CBA00A49F06 /* GroupDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */; };
 		25C91A362A5890B400A49F06 /* MemberInviteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */; };
 		25C9E5672CCB75C200C3C58A /* LocationPermissionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */; };
@@ -276,6 +277,7 @@
 		25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStatusDebugScreen.swift; sourceTree = "<group>"; };
 		25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePickerScreen.swift; sourceTree = "<group>"; };
 		25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCreateScreen.swift; sourceTree = "<group>"; };
+		A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMemberProfileScreen.swift; sourceTree = "<group>"; };
 		25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDetailScreen.swift; sourceTree = "<group>"; };
 		25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberInviteScreen.swift; sourceTree = "<group>"; };
 		25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionHandler.swift; sourceTree = "<group>"; };
@@ -722,6 +724,7 @@
 			isa = PBXGroup;
 			children = (
 				25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */,
+				A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */,
 				25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */,
 				253D77622E38B002006E38C6 /* PersonalSpaceScreen.swift */,
 				25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */,
@@ -1202,6 +1205,7 @@
 				255B0CA52E20568C001426C3 /* SwiftUIHistoryClusterAnnotationView.swift in Sources */,
 				25FC5CA62A4580930006E796 /* ChangePasswordScreen.swift in Sources */,
 				25C91A322A57F38A00A49F06 /* GroupCreateScreen.swift in Sources */,
+				A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */,
 				259AEFA02A3E0D0A0083FF4B /* RecoverKeysScreen.swift in Sources */,
 				2507A9722B5D704B008E9FF0 /* PlaceDetailScreen.swift in Sources */,
 				25F234C92CE0E77A007208CD /* SmallActionButtonView.swift in Sources */,

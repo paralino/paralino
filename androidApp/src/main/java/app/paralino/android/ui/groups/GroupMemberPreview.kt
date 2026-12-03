@@ -73,6 +73,7 @@ fun GroupMemberPreview() {
                         ),
                         lastLocationPing = "16:30",
                         lastStatusPing = "16:30",
+                        separateActionSection = false
                     )
                 ) { }
                 GroupMember(
@@ -92,6 +93,7 @@ fun GroupMemberPreview() {
                         ),
                         lastLocationPing = "16:30",
                         lastStatusPing = "16:30",
+                        separateActionSection = false
                     )
                 ) { }
             }

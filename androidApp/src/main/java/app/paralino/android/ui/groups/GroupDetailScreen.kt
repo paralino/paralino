@@ -110,6 +110,11 @@ private fun GroupDetailScreen(
                     )
                 )
             },
+            openEditMemberProfile = {
+                appState.navController.navigate(
+                    AppScreen.MainHome.EditMemberProfile(groupId)
+                )
+            },
             openSharing = {
                 appState.navController.navigate(
                     AppScreen.MainHome.SharingStart(groupId)

@@ -174,6 +174,9 @@ class GroupDetailViewModel(
                         memberState = memberState,
                         locations = locations,
                         actions = MemberActionsState(
+                            editProfile = takeIf { member.member.userId == appPrefs.userId }?.let {
+                                MemberActionItemState(MemberActionType.EDIT_PROFILE)
+                            },
                             deleteMember = takeIf { group.isCurrentUserOwner && member.member.userId != group.ownerUserId }?.let {
                                 MemberActionItemState(MemberActionType.DELETE_MEMBER)
                             },
@@ -192,7 +195,8 @@ class GroupDetailViewModel(
                         allowShowingDevices = true,
                         allowShowingRoles = true,
                         lastLocationPing = valueFormatter.getLastLocationPing(member),
-                        lastStatusPing = valueFormatter.getLastStatusPing(member)
+                        lastStatusPing = valueFormatter.getLastStatusPing(member),
+                        separateActionSection = true
                     )
                 }
 
@@ -277,7 +281,9 @@ class GroupDetailViewModel(
                 members = members,
                 placesFeatureItems = featureItemsPlaces,
                 privacyZonesFeatureItems = featureItemsZones,
-                focusedMemberId = currentState.data?.focusedMemberId,
+                focusedMemberId = currentState.data?.focusedMemberId?.takeIf { focusedMemberId ->
+                    members.any { it.memberState.memberId == focusedMemberId }
+                },
                 membersLimit = membersLimit,
                 canShowMembersLimit = group.isCurrentUserOwner || membersLimit < members.size,
                 shouldShowPlanBanner = group.isCurrentUserOwner && !group.group.isGroupPremium(
@@ -455,6 +461,10 @@ class GroupDetailViewModel(
                             }
 
                             MemberActionType.DELETE_LOCATION -> {}
+
+                            MemberActionType.EDIT_PROFILE -> {
+                                _eventChannel.trySend(GroupDetailScreenEvent.OpenEditMemberProfile)
+                            }
                         }
                     }
 

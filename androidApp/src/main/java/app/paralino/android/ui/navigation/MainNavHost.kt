@@ -15,6 +15,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.paralino.android.presentation.settings.generic.NotificationSocketSettingsViewModel
 import app.paralino.android.ui.groups.BatteryNotificationsScreen
 import app.paralino.android.ui.groups.GroupCreateScreen
+import app.paralino.android.ui.groups.EditMemberProfileScreen
 import app.paralino.android.ui.groups.GroupDetailScreen
 import app.paralino.android.ui.groups.GroupSettingsScreen
 import app.paralino.android.ui.history.LocationHistoryDeleteScreen
@@ -129,6 +130,9 @@ fun EntryProviderScope<NavKey>.homeEntries(
     }
     entry<AppScreen.MainHome.GroupDetails> {
         GroupDetailScreen(appState = appState, groupId = it.groupId)
+    }
+    entry<AppScreen.MainHome.EditMemberProfile> {
+        EditMemberProfileScreen(appState = appState, groupId = it.groupId)
     }
     entry<AppScreen.MainHome.GroupSettings> {
         GroupSettingsScreen(appState = appState, groupId = it.groupId)

@@ -52,6 +52,7 @@ class MemberActionHandler(
         uiState: StateFlow<MapHomeScreenState>
     ) {
         when (action) {
+            MemberActionType.EDIT_PROFILE,
             MemberActionType.DELETE_MEMBER,
             MemberActionType.BLOCK_USER,
             MemberActionType.UNBLOCK_USER -> {

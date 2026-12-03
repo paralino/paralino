@@ -77,6 +77,9 @@ sealed interface AppScreen : NavKey {
         data class GroupSettings(val groupId: String) : AppScreen
 
         @Serializable
+        data class EditMemberProfile(val groupId: String) : AppScreen
+
+        @Serializable
         data class BatteryNotificationSettings(val groupId: String) : AppScreen
 
         @Serializable

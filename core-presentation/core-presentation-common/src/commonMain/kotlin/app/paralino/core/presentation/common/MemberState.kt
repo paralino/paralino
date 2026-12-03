@@ -25,6 +25,7 @@ sealed class GroupMemberItemState() {
     abstract val lastLocationPing: String?
     abstract val lastStatusPing: String?
     abstract val actions: MemberActionsState
+    abstract val separateActionSection: Boolean
     abstract val singleLocation: GroupMemberItemLocationState?
     abstract val allowShowingDevices: Boolean
     abstract val allowShowingRoles: Boolean
@@ -103,6 +104,7 @@ data class GroupMemberItemStateWithOneLocation constructor(
     override val allowShowingDevices: Boolean = false
     override val allowShowingRoles: Boolean = false
     override val compactMultiDeviceMode: Boolean = false
+    override val separateActionSection: Boolean = false
 }
 
 data class GroupMemberItemStateWithFullStateLocations constructor(
@@ -129,6 +131,7 @@ data class GroupMemberItemStateWithFullStateLocations constructor(
     override val statusTag: MemberDeviceStatusType? = singleLocation?.deviceStatus
         ?: locations.firstOrNull { it.deviceStatus == MemberDeviceStatusType.ACTIVE }?.deviceStatus
     override val compactMultiDeviceMode: Boolean = true
+    override val separateActionSection: Boolean = false
 }
 
 data class GroupMemberItemStateWithLocations constructor(
@@ -138,7 +141,8 @@ data class GroupMemberItemStateWithLocations constructor(
     override val allowShowingDevices: Boolean,
     override val allowShowingRoles: Boolean,
     override val lastLocationPing: String?,
-    override val lastStatusPing: String?
+    override val lastStatusPing: String?,
+    override val separateActionSection: Boolean,
 ) : GroupMemberItemState() {
 
     override val isCollapsedOrMinimized: Boolean = false
@@ -250,6 +254,7 @@ data class GroupMemberItemLocationState constructor(
 }
 
 data class MemberActionsState(
+    val editProfile: MemberActionItemState? = null,
     val deleteMember: MemberActionItemState? = null,
     val deleteLocation: MemberActionItemState? = null,
     val blockUser: MemberActionItemState? = null,
@@ -260,6 +265,7 @@ data class MemberActionsState(
     val securityAction: Boolean = false
 ) {
     val isActive = listOfNotNull(
+        editProfile,
         deleteMember,
         deleteLocation,
         blockUser,

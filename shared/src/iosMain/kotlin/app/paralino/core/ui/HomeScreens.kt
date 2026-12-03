@@ -24,6 +24,7 @@ import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.detail.GroupSpaceFocusedFeatureChildItem
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
+import app.paralino.core.presentation.groups.member_profile.EditMemberProfileViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
@@ -45,6 +46,7 @@ import app.paralino.core.presentation.settings.billing.PlanInfoViewModel
 import app.paralino.core.presentation.share.SharingStartViewModel
 import app.paralino.core.ui.groups.BatteryNotificationsScreenCore
 import app.paralino.core.ui.groups.GroupCreateScreenCore
+import app.paralino.core.ui.groups.EditMemberProfileScreenCore
 import app.paralino.core.ui.groups.GroupDetailScreenCore
 import app.paralino.core.ui.groups.GroupSettingsScreenCore
 import app.paralino.core.ui.history.LocationHistoryDeleteScreenCore
@@ -140,6 +142,7 @@ object HomeScreens {
         openPrivacyZone: (GroupSpaceFocusedFeatureChildItem) -> Unit,
         openGroupSettings: () -> Unit,
         openMemberRawData: (String) -> Unit,
+        openEditMemberProfile: () -> Unit,
         openSharing: () -> Unit,
         openPaywall: () -> Unit,
         onNavigateBack: () -> Unit,
@@ -162,6 +165,7 @@ object HomeScreens {
                 openPrivacyZone = openPrivacyZone,
                 openGroupSettings = openGroupSettings,
                 openMemberRawData = openMemberRawData,
+                openEditMemberProfile = openEditMemberProfile,
                 openSharing = openSharing,
                 openPaywall = openPaywall,
                 onNavigateBack = onNavigateBack,
@@ -169,6 +173,25 @@ object HomeScreens {
                 askLocationService = askLocationService,
                 askLocationPermission = askLocationPermission,
                 askBackgroundLocationPermission = askBackgroundLocationPermission
+            )
+        }
+    }
+
+    fun EditMemberProfileScreenVC(
+        vm: EditMemberProfileViewModel,
+        onPickImage: () -> Unit,
+        onExit: () -> Unit
+    ) = ComposeUIViewController(
+        configure = {
+            onFocusBehavior = OnFocusBehavior.DoNothing
+        }
+    ) {
+        RootScreenIOS {
+            EditMemberProfileScreenCore(
+                appState = it,
+                vm = vm,
+                onPickImage = onPickImage,
+                onExit = onExit,
             )
         }
     }
