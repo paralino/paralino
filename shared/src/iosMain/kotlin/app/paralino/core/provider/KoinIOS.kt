@@ -297,7 +297,7 @@ object KoinIOS {
             factory { ChangeEmailViewModel(get(), get(), get()) }
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
             factory { ConvertAccountViewModel(get(), get(), get()) }
-            factory { EditProfileViewModel(get(), get(), get()) }
+            factory { EditProfileViewModel(get(), get(), get(), get(), get(), get()) }
             factory { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
             factory { RecoverKeysViewModel(get(), get(), get(), get()) }
             factory { PasswordConfirmationViewModel(get(), get(), get()) }

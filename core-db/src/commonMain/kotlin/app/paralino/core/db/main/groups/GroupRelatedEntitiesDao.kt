@@ -81,6 +81,9 @@ interface GroupRelatedEntitiesDao {
     suspend fun getAllMembersForGroupOnce(groupId: String): List<MemberEntity>
 
     @Query("SELECT * FROM memberEntity WHERE userId = :userId")
+    fun getAllMembersForUser(userId: String): Flow<List<MemberEntity>>
+
+    @Query("SELECT * FROM memberEntity WHERE userId = :userId")
     suspend fun getAllMembersForUserOnce(userId: String): List<MemberEntity>
 
     @Query("SELECT * FROM memberEntity WHERE id = :memberId")

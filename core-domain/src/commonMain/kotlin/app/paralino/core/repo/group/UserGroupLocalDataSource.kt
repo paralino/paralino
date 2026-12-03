@@ -317,6 +317,22 @@ class UserGroupLocalDataSource constructor(
         }
     }
 
+    fun getMembersWithGroupForUser(userId: String): Flow<List<MemberModelWithLocationsAndGroup>> {
+        return combine(
+            database.groupRelatedDao.getAllGroups(),
+            database.groupRelatedDao.getAllMembersForUser(userId = userId)
+        ) { groupEntities, members ->
+            val groups = groupEntities.map { mapper.local2Core(it) }.associateBy { it.id }
+            members.mapNotNull { member ->
+                val group = groups[member.groupId] ?: return@mapNotNull null
+                MemberModelWithLocationsAndGroup(
+                    group = group,
+                    member = memberMapper.local2Core(member, emptyList(), group)
+                )
+            }
+        }
+    }
+
     suspend fun getMemberModelsForUser(userId: String): List<MemberModel> {
         return database.groupRelatedDao.getAllMembersForUserOnce(userId = userId).map {
             val group = getGroupOnce(it.groupId)!!

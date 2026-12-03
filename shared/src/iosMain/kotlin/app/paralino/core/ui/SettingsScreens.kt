@@ -149,6 +149,7 @@ object SettingsScreens {
     fun EditProfileScreenVC(
         vm: EditProfileViewModel,
         onPickImage: () -> Unit,
+        onOpenGroupProfile: (groupId: String) -> Unit,
         onExit: () -> Unit
     ) = ComposeUIViewController(
         configure = {
@@ -160,6 +161,7 @@ object SettingsScreens {
                 appState = it,
                 vm = vm,
                 onPickImage = onPickImage,
+                onOpenGroupProfile = onOpenGroupProfile,
                 onExit = onExit,
             )
         }

@@ -25,7 +25,6 @@ import app.paralino.core.repo.user.UserRepository
 import app.paralino.core.utils.extensions.isOlderThan
 import app.paralino.core.utils.extensions.isoWithOffsetToInstant
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
@@ -44,37 +43,45 @@ class UpdateUserDataUseCase constructor(
     private val updateMemberProfile: UpdateMemberProfileUseCase,
 ) : LimitedExecutionRepository() {
 
-    fun updateUserData(userName: String, image: ImageSelection): Flow<Unit> {
+    fun updateUserData(
+        userName: String,
+        image: ImageSelection,
+        groupIds: Set<String>?,
+        updateDefaultProfile: Boolean
+    ): Flow<Unit> {
         return getDataOnce(
             remote = {
-                val user = userRepo.cachedUser
-                val profileImage = encryptImage.encryptIfNeededWithNewKey(
-                    image = image,
-                    currentImage = user?.data?.data?.userImage
-                )
-                val newData = userRemoteSource.updateUserData(
-                    data = UserMeData(
-                        userName = userName,
-                        userImage = profileImage.imageModel,
-                        imagePath = profileImage.imagePath
-                    ),
-                    imagePath = profileImage.imagePath,
-                    imageData = profileImage.encryptedImageData
-                )
+                val newData = if (updateDefaultProfile) {
+                    val user = userRepo.cachedUser
+                    val profileImage = encryptImage.encryptIfNeededWithNewKey(
+                        image = image,
+                        currentImage = user?.data?.data?.userImage
+                    )
+                    userRemoteSource.updateUserData(
+                        data = UserMeData(
+                            userName = userName,
+                            userImage = profileImage.imageModel,
+                            imagePath = profileImage.imagePath
+                        ),
+                        imagePath = profileImage.imagePath,
+                        imageData = profileImage.encryptedImageData
+                    )
+                } else {
+                    null
+                }
                 updateMemberProfile.updateMembers(
-                    members = groupLocal.getMemberModelsForUser(appPrefs.userId),
+                    members = groupLocal.getMemberModelsForUser(appPrefs.userId)
+                        .filter { groupIds == null || it.groupId in groupIds },
                     userName = userName,
                     image = image
                 )
-                personalCodes.updateUserCode(userName, image)
-                newData
-            },
-            localUpdate = {
-                userRepo.updateLocalUser(it)
+                if (newData != null) {
+                    personalCodes.updateUserCode(userName, image)
+                    userRepo.updateLocalUser(newData)
+                }
             }
         )
             .startProcessing("update_user_data")
-            .map { Unit }
     }
 
     suspend fun registerPushTokenIfNeeded(): Payload<Unit>? {

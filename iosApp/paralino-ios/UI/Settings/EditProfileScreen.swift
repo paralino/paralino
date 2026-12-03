@@ -22,6 +22,9 @@ struct EditProfileScreen: View {
                     onPickImage: {
                         path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
+                    onOpenGroupProfile: { groupId in
+                        path.append(.home(.editMemberProfile(groupId: groupId)))
+                    },
                     onExit: { path.removeLast() }
                 )
             }

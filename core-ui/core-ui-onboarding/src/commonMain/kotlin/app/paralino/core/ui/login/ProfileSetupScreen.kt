@@ -38,8 +38,12 @@ fun ProfileSetupScreenCore(
         EditProfileScreen(
             state = uiState,
             canShakeImage = true,
+            showOtherGroups = false,
             onImageClick = { onPickImage() },
             onNameChange = { vm.onNameChange(it) },
+            onOtherGroupClick = {},
+            onGroupToggle = {},
+            onAllGroupsToggle = {},
             onConfirm = { vm.proceed() }
         )
     }

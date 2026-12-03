@@ -290,7 +290,7 @@ object KoinSetup {
         viewModel { ChangeEmailViewModel(get(), get(), get()) }
         viewModel { ChangePasswordViewModel(get(), get(), get(), get()) }
         viewModel { ConvertAccountViewModel(get(), get(), get()) }
-        viewModel { EditProfileViewModel(get(), get(), get()) }
+        viewModel { EditProfileViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
         viewModel { RecoverKeysViewModel(get(), get(), get(), get()) }
         viewModel { PasswordConfirmationViewModel(get(), get(), get()) }

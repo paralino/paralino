@@ -27,7 +27,7 @@ class EncryptImageModelFileUseCase(
                 }
 
                 val currentImagePath = currentImage?.path
-                if (!currentImagePath.isNullOrBlank()) {
+                if (!currentImagePath.isNullOrBlank() && isSameImageOrUnknown(image.model, currentImage)) {
                     // keep the same image
                     EncryptedImageModel(
                         imageModel = currentImage,
@@ -49,6 +49,13 @@ class EncryptImageModelFileUseCase(
                 }
             }
         }
+    }
+
+    private suspend fun isSameImageOrUnknown(a: ImageModel, b: ImageModel): Boolean {
+        if (a.image == b.image) return true
+        val aBytes = resolveImage.read(a) ?: return true
+        val bBytes = resolveImage.read(b) ?: return true
+        return aBytes.contentEquals(bBytes)
     }
 
     private suspend fun encryptWithNewKey(jpegBytes: ByteArray): EncryptedImageModel {
