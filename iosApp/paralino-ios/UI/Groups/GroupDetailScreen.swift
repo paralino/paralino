@@ -102,8 +102,8 @@ struct GroupDetailScreen: View {
         }
     }
     
-    static func createState(groupId: String) -> ViewModelFactoryIOS<GroupDetailViewModel> {
-        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.groupDetailVM(groupId: groupId))
+    static func createState(groupId: String, focusedMemberId: String? = nil) -> ViewModelFactoryIOS<GroupDetailViewModel> {
+        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.groupDetailVM(groupId: groupId, focusedMemberId: focusedMemberId))
     }
 }
 

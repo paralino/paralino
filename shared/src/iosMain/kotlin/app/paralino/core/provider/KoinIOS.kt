@@ -286,8 +286,8 @@ object KoinIOS {
                     premiumStatusManager = get()
                 )
             }
-            factory { (groupID: String) ->
-                GroupDetailViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+            factory { (groupID: String, focusedMemberId: String?) ->
+                GroupDetailViewModel(groupID, focusedMemberId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
             }
             factory { (groupID: String) ->
                 GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get())
@@ -472,7 +472,7 @@ object KoinIOS {
             get<RawDataPresentationViewModel> { parametersOf(type) }
 
         fun groupCreateVM(groupId: String?) = get<CreateGroupViewModel> { parametersOf(groupId) }
-        fun groupDetailVM(groupId: String) = get<GroupDetailViewModel> { parametersOf(groupId) }
+        fun groupDetailVM(groupId: String, focusedMemberId: String?) = get<GroupDetailViewModel> { parametersOf(groupId, focusedMemberId) }
         fun editMemberProfileVM(groupId: String) = get<EditMemberProfileViewModel> { parametersOf(groupId) }
         fun groupSettingsVM(groupId: String) = get<GroupSettingsViewModel> { parametersOf(groupId) }
         fun groupBatterySettingsVM(groupId: String) = get<BatteryNotificationsViewModel> { parametersOf(groupId) }

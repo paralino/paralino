@@ -75,6 +75,7 @@ import kotlinx.coroutines.launch
 
 class GroupDetailViewModel(
     val groupId: String,
+    private val initialFocusedMemberId: String?,
     private val userRepo: UserRepository,
     private val remoteConfigRepo: RemoteConfigRepository,
     private val sharingManager: LocationSharingManager,
@@ -281,9 +282,8 @@ class GroupDetailViewModel(
                 members = members,
                 placesFeatureItems = featureItemsPlaces,
                 privacyZonesFeatureItems = featureItemsZones,
-                focusedMemberId = currentState.data?.focusedMemberId?.takeIf { focusedMemberId ->
-                    members.any { it.memberState.memberId == focusedMemberId }
-                },
+                focusedMemberId = currentState.data.let { if (it == null) initialFocusedMemberId else it.focusedMemberId }
+                    ?.takeIf { focusedMemberId -> members.any { it.memberState.memberId == focusedMemberId } },
                 membersLimit = membersLimit,
                 canShowMembersLimit = group.isCurrentUserOwner || membersLimit < members.size,
                 shouldShowPlanBanner = group.isCurrentUserOwner && !group.group.isGroupPremium(

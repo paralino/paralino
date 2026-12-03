@@ -100,7 +100,8 @@ internal fun MapHomeScreenEventHandler(
                 is MapHomeScreenEvent.OpenGroupDetails -> {
                     appState.navController.navigate(
                         AppScreen.MainHome.GroupDetails(
-                            groupId = event.groupId
+                            groupId = event.groupId,
+                            focusedMemberId = event.focusedMemberId
                         )
                     )
                 }

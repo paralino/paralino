@@ -71,7 +71,7 @@ sealed interface AppScreen : NavKey {
         data object PersonalSpaceSettings : AppScreen
 
         @Serializable
-        data class GroupDetails(val groupId: String) : AppScreen
+        data class GroupDetails(val groupId: String, val focusedMemberId: String? = null) : AppScreen
 
         @Serializable
         data class GroupSettings(val groupId: String) : AppScreen

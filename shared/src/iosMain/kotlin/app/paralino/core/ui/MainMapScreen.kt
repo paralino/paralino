@@ -55,7 +55,7 @@ object MainMapScreen {
         onOpenCreatePrivacyZone: (groupId: String, location: LatLng?) -> Unit,
         onSheetOffsetChange: (Float) -> Unit,
         onGroupPickerClick: (Boolean) -> Unit,
-        onGroupDetailsClick: (String) -> Unit,
+        onGroupDetailsClick: (String, String?) -> Unit,
         onSharingStartClick: (String) -> Unit,
         onOpenGroupJoinWelcome: (String) -> Unit,
         onHistorySettingsClick: (String) -> Unit,
@@ -136,7 +136,7 @@ object MainMapScreen {
                             is MapHomeScreenEvent.OpenPaywall -> openPaywall(event.type)
                             is MapHomeScreenEvent.OpenCreatePlace -> onOpenCreatePlaceScreen(event.groupId, event.location)
                             is MapHomeScreenEvent.OpenCreatePrivacyZone -> onOpenCreatePrivacyZone(event.groupId, event.location)
-                            is MapHomeScreenEvent.OpenGroupDetails -> onGroupDetailsClick(event.groupId)
+                            is MapHomeScreenEvent.OpenGroupDetails -> onGroupDetailsClick(event.groupId, event.focusedMemberId)
                             is MapHomeScreenEvent.OpenGroupPicker -> onGroupPickerClick(event.showPersonalSpace)
                             is MapHomeScreenEvent.OpenPlaceDetails -> onPlaceClick(event)
                             is MapHomeScreenEvent.OpenPrivacyZoneDetails -> onPrivacyZoneClick(event)

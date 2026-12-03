@@ -450,6 +450,16 @@ fun BoxScope.MapHomeElementMainCards(
                             }
                         )
 
+                        MapCardSmallActionIcon(
+                            modifier = Modifier
+                                .padding(end = 8.dp),
+                            isVisible = !readyState.isPersonalSpace,
+                            icon = CoreAppIcons.Person.asPainterResource(),
+                            onClick = {
+                                onEvent(MapHomeScreenUiEvent.OnEditFocusedMemberClick)
+                            }
+                        )
+
                         MapCardCloseIconButton(
                             modifier = Modifier
                                 .padding(end = 12.dp),
