@@ -142,7 +142,7 @@ object HomeScreens {
         openPrivacyZone: (GroupSpaceFocusedFeatureChildItem) -> Unit,
         openGroupSettings: () -> Unit,
         openMemberRawData: (String) -> Unit,
-        openEditMemberProfile: () -> Unit,
+        openEditMemberProfile: (userId: String) -> Unit,
         openSharing: () -> Unit,
         openPaywall: () -> Unit,
         onNavigateBack: () -> Unit,

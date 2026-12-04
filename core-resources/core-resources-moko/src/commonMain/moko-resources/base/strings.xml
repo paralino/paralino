@@ -260,6 +260,10 @@
     <string name="settings_profile_name_placeholder">Your name*</string>
     <string name="settings_profile_other_groups">In other groups</string>
     <string name="settings_profile_other_groups_info">Selected groups will also get this profile when you save.</string>
+    <string name="member_contact_edit">Edit contact</string>
+    <string name="member_contact_info">Only visible to you</string>
+    <string name="member_contact_original">Original profile</string>
+    <string name="member_contact_reset">Reset to original</string>
     <string name="settings_section_general_title">Info &amp; support</string>
     <string name="setting_title_share">Share with friends</string>
     <string name="setting_title_rate">Give some stars 🌟🌟🌟🌟🌟</string>

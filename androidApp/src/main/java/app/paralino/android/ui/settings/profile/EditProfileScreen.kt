@@ -34,7 +34,7 @@ fun EditProfileScreen(
             vm = vm,
             onPickImage = { appState.navController.navigate(AppScreen.Common.ImagePicker(vm.imagePickerRequest())) },
             onOpenGroupProfile = { groupId ->
-                appState.navController.navigate(AppScreen.MainHome.EditMemberProfile(groupId = groupId))
+                appState.navController.navigate(AppScreen.MainHome.EditMemberProfile(groupId = groupId, userId = vm.currentUserId))
             },
             onExit = { appState.navController.popBackStack() }
         )

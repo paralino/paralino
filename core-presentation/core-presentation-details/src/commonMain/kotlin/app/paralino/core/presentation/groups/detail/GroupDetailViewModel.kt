@@ -178,6 +178,9 @@ class GroupDetailViewModel(
                             editProfile = takeIf { member.member.userId == appPrefs.userId }?.let {
                                 MemberActionItemState(MemberActionType.EDIT_PROFILE)
                             },
+                            editContact = takeIf { member.member.userId != appPrefs.userId }?.let {
+                                MemberActionItemState(MemberActionType.EDIT_CONTACT)
+                            },
                             deleteMember = takeIf { group.isCurrentUserOwner && member.member.userId != group.ownerUserId }?.let {
                                 MemberActionItemState(MemberActionType.DELETE_MEMBER)
                             },
@@ -462,8 +465,9 @@ class GroupDetailViewModel(
 
                             MemberActionType.DELETE_LOCATION -> {}
 
-                            MemberActionType.EDIT_PROFILE -> {
-                                _eventChannel.trySend(GroupDetailScreenEvent.OpenEditMemberProfile)
+                            MemberActionType.EDIT_PROFILE,
+                            MemberActionType.EDIT_CONTACT -> {
+                                _eventChannel.trySend(GroupDetailScreenEvent.OpenEditMemberProfile(userId = event.event.item.memberState.userId))
                             }
                         }
                     }

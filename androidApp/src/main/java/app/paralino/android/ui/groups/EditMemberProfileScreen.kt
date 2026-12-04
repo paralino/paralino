@@ -21,13 +21,16 @@ import org.koin.core.parameter.parametersOf
 fun EditMemberProfileScreen(
     appState: MainAppState,
     groupId: String,
-    vm: EditMemberProfileViewModel = koinViewModel { parametersOf(groupId) },
+    userId: String,
+    vm: EditMemberProfileViewModel = koinViewModel { parametersOf(groupId, userId) },
 ) {
     Scaffold(
         modifier = Modifier.safeDrawingPadding(),
         topBar = {
             DefaultToolbar(
-                title = stringResource(resource = MR.strings.settings_account_edit_profile),
+                title = stringResource(
+                    resource = if (vm.isContact) MR.strings.member_contact_edit else MR.strings.settings_account_edit_profile
+                ),
                 navigationIcon = { ToolbarButtons.Back { appState.navController.popBackStack() } }
             )
         }

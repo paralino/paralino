@@ -118,6 +118,7 @@ import app.paralino.core.domain.user.ServerConnectionTestUseCase
 import app.paralino.core.domain.user.StartDirectCheckoutUseCase
 import app.paralino.core.domain.user.UpdateUserDataUseCase
 import app.paralino.core.domain.group.UpdateMemberProfileUseCase
+import app.paralino.core.domain.group.UpdateContactUseCase
 import app.paralino.core.domain.user.UserCryptoKeyRefreshUseCase
 import app.paralino.core.domain.user.UserSessionMonitor
 import app.paralino.core.models.AppBuildConfig
@@ -360,6 +361,7 @@ val coreModule = module {
     factory { UserMemberIdUseCase(get(), get(), get(), get()) }
     single { UpdateUserDataUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { UpdateMemberProfileUseCase(get(), get(), get(), get(), get(), get(), get()) }
+    single { UpdateContactUseCase(get(), get(), get(), get(), get(), get()) }
     factory { RawCryptoPresentation(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PlaceActivityUploadEngine(get(), get(), get(), get(), get(), get(), get()) }
     factory { GroupBatterySettingsUpdateUseCase(get(), get(), get()) }

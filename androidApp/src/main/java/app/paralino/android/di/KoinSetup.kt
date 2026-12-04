@@ -284,7 +284,7 @@ object KoinSetup {
         }
         viewModel { (groupID: String, focusedMemberId: String?) -> GroupDetailViewModel(groupID, focusedMemberId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (groupID: String) -> GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { (groupID: String) -> EditMemberProfileViewModel(groupID, get(), get(), get(), get()) }
+        viewModel { (groupID: String, userId: String) -> EditMemberProfileViewModel(groupId = groupID, memberUserId = userId, get(), get(), get(), get(), get()) }
         viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { VerifyEmailViewModel(get(), get(), get(), get(), get()) }
         viewModel { ChangeEmailViewModel(get(), get(), get()) }

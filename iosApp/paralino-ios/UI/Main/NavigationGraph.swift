@@ -35,7 +35,7 @@ enum HomeGraph: Hashable {
     case groupCreate(groupId: String?)
     case groupDetail(groupId: String, focusedMemberId: String? = nil)
     case groupSettings(groupId: String)
-    case editMemberProfile(groupId: String)
+    case editMemberProfile(groupId: String, userId: String)
     case batteryNotificationsSettings(groupId: String)
     case sharingStart(groupId: String?, presentation: SharingStartPresentationType)
     case memberInvite(groupId: String?, code: String?, isOnboarding: Bool)

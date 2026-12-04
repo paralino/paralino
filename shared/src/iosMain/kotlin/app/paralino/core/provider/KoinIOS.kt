@@ -292,7 +292,7 @@ object KoinIOS {
             factory { (groupID: String) ->
                 GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get())
             }
-            factory { (groupID: String) -> EditMemberProfileViewModel(groupID, get(), get(), get(), get()) }
+            factory { (groupID: String, userId: String) -> EditMemberProfileViewModel(groupId = groupID, memberUserId = userId, get(), get(), get(), get(), get()) }
             factory { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
             factory { ChangeEmailViewModel(get(), get(), get()) }
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
@@ -473,7 +473,7 @@ object KoinIOS {
 
         fun groupCreateVM(groupId: String?) = get<CreateGroupViewModel> { parametersOf(groupId) }
         fun groupDetailVM(groupId: String, focusedMemberId: String?) = get<GroupDetailViewModel> { parametersOf(groupId, focusedMemberId) }
-        fun editMemberProfileVM(groupId: String) = get<EditMemberProfileViewModel> { parametersOf(groupId) }
+        fun editMemberProfileVM(groupId: String, userId: String) = get<EditMemberProfileViewModel> { parametersOf(groupId, userId) }
         fun groupSettingsVM(groupId: String) = get<GroupSettingsViewModel> { parametersOf(groupId) }
         fun groupBatterySettingsVM(groupId: String) = get<BatteryNotificationsViewModel> { parametersOf(groupId) }
         fun memberInviteVM(groupId: String?, code: String?, isOnboarding: Boolean) =

@@ -62,7 +62,7 @@ struct MapRootScreen: View {
                             switch homeGraph {
                             case .groupCreate(let groupId): GroupCreateScreen(path: $mainAppState.userReadyGraph, appState: GroupCreateScreen.createState(groupId: groupId))
                             case .groupDetail(let groupId, let focusedMemberId): GroupDetailScreen(path: $mainAppState.userReadyGraph, appState: GroupDetailScreen.createState(groupId: groupId, focusedMemberId: focusedMemberId))
-                            case .editMemberProfile(let groupId): EditMemberProfileScreen(path: $mainAppState.userReadyGraph, appState: EditMemberProfileScreen.createState(groupId: groupId))
+                            case .editMemberProfile(let groupId, let userId): EditMemberProfileScreen(path: $mainAppState.userReadyGraph, appState: EditMemberProfileScreen.createState(groupId: groupId, userId: userId))
                             case .groupSettings(let groupId): GroupSettingsScreen(path: $mainAppState.userReadyGraph, appState: GroupSettingsScreen.createState(groupId: groupId))
                             case .batteryNotificationsSettings(let groupId): BatteryNotificationsSettingsScreen(path: $mainAppState.userReadyGraph, appState: BatteryNotificationsSettingsScreen.createState(groupId: groupId))
                             case .sharingStart(let groupId, let presentation):

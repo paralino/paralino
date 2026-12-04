@@ -218,7 +218,7 @@ private fun OtherGroupRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colors.surface),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -226,7 +226,7 @@ private fun OtherGroupRow(
             modifier = Modifier
                 .weight(1f)
                 .clickable(onClick = onClick)
-                .padding(5.dp),
+                .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ImageModelImage(
@@ -243,7 +243,7 @@ private fun OtherGroupRow(
                     .padding(0.5.dp)
                     .clip(RoundedCornerShape(8.dp))
             )
-            Spacer(modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.memberName,
@@ -283,8 +283,7 @@ private fun OtherGroupRow(
             contentAlignment = Alignment.Center
         ) {
             CheckButtonIcon(
-                isChecked = isSelected,
-                backgroundUncheckedColor = MaterialTheme.colors.background
+                isChecked = isSelected
             )
         }
     }

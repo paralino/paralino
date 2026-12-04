@@ -86,6 +86,7 @@ import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.moko.MR
 import app.paralino.core.resources.moko.blocklist_unblock_alert_button
 import app.paralino.core.resources.moko.group_details_block_group_alert_button
+import app.paralino.core.resources.moko.member_contact_edit
 import app.paralino.core.resources.moko.group_member_device_maybe_unreachable
 import app.paralino.core.resources.moko.group_member_device_request_failed
 import app.paralino.core.resources.moko.group_member_device_requesting
@@ -596,7 +597,7 @@ private fun ColumnScope.GroupMemberActions(
     onEvent: (GroupMemberItemEvent) -> Unit
 ) {
     val actions = state.actions
-    val editProfileAction = state.actions.editProfile
+    val editProfileAction = state.actions.editProfile ?: state.actions.editContact
     val deleteMemberAction = state.actions.deleteMember
     val blockUserAction = state.actions.blockUser
     val unblockUserAction = state.actions.unblockUser
@@ -1447,7 +1448,8 @@ fun NetworkTypeIcon(networkType: NetworkType, signalStrength: NetworkSignalStren
 
 val MemberActionType.actionIcon: Painter
     @Composable get() = when (this) {
-        MemberActionType.EDIT_PROFILE -> CoreAppIcons.Edit.asPainterResource()
+        MemberActionType.EDIT_PROFILE,
+        MemberActionType.EDIT_CONTACT -> CoreAppIcons.Edit.asPainterResource()
         MemberActionType.DELETE_MEMBER -> CoreAppIcons.PersonRemove.asPainterResource()
         MemberActionType.DELETE_LOCATION -> CoreAppIcons.Delete.asPainterResource()
         MemberActionType.BLOCK_USER -> CoreAppIcons.Block.asPainterResource()
@@ -1457,6 +1459,7 @@ val MemberActionType.actionIcon: Painter
 val MemberActionType.actionText: StringResource
     get() = when (this) {
         MemberActionType.EDIT_PROFILE -> MR.strings.settings_account_edit_profile
+        MemberActionType.EDIT_CONTACT -> MR.strings.member_contact_edit
         MemberActionType.DELETE_MEMBER -> MR.strings.group_members_item_remove_button
         MemberActionType.DELETE_LOCATION -> MR.strings.group_members_item_clear_location_button
         MemberActionType.BLOCK_USER -> MR.strings.group_details_block_group_alert_button

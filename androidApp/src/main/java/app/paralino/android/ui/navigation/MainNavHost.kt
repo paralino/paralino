@@ -132,7 +132,7 @@ fun EntryProviderScope<NavKey>.homeEntries(
         GroupDetailScreen(appState = appState, groupId = it.groupId, focusedMemberId = it.focusedMemberId)
     }
     entry<AppScreen.MainHome.EditMemberProfile> {
-        EditMemberProfileScreen(appState = appState, groupId = it.groupId)
+        EditMemberProfileScreen(appState = appState, groupId = it.groupId, userId = it.userId)
     }
     entry<AppScreen.MainHome.GroupSettings> {
         GroupSettingsScreen(appState = appState, groupId = it.groupId)

@@ -57,6 +57,9 @@ enum class ServerFunction constructor(
     PRIVACY_ZONE_DELETE(method = "DELETE", path = "/privacy-zones"),
     PRIVACY_ZONE_UPDATE(method = "PATCH", path = "/privacy-zones"),
 
+    CONTACT_SET(method = "PUT", path = "/contacts"),
+    CONTACT_DELETE(method = "DELETE", path = "/contacts"),
+
     KEYS_UPDATE_GROUP(method = "POST", path = "/keys/group"),
     KEYS_UPDATE_MEMBERS(method = "POST", path = "/keys/member"),
     KEYS_UPDATE_LOCATIONS(method = "POST", path = "/keys/location"),

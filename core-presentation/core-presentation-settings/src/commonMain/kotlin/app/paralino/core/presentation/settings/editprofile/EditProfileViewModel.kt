@@ -50,6 +50,8 @@ class EditProfileViewModel constructor(
 
     private val userId = userRepository.cachedUser?.id
 
+    val currentUserId: String get() = appPrefs.userId
+
     private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
 
     init {

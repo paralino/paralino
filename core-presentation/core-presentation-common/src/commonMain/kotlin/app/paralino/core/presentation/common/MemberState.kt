@@ -255,6 +255,7 @@ data class GroupMemberItemLocationState constructor(
 
 data class MemberActionsState(
     val editProfile: MemberActionItemState? = null,
+    val editContact: MemberActionItemState? = null,
     val deleteMember: MemberActionItemState? = null,
     val deleteLocation: MemberActionItemState? = null,
     val blockUser: MemberActionItemState? = null,
@@ -266,6 +267,7 @@ data class MemberActionsState(
 ) {
     val isActive = listOfNotNull(
         editProfile,
+        editContact,
         deleteMember,
         deleteLocation,
         blockUser,

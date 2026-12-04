@@ -26,11 +26,15 @@ struct EditMemberProfileScreen: View {
                 )
             }
             .toolbarTitleDisplayMode(.inline)
-            .navigationTitle(MR.shared.strings.settings_account_edit_profile.localizedString())
+            .navigationTitle(
+                appState.vm.isContact
+                    ? MR.shared.strings.member_contact_edit.localizedString()
+                    : MR.shared.strings.settings_account_edit_profile.localizedString()
+            )
         }
     }
     
-    static func createState(groupId: String) -> ViewModelFactoryIOS<EditMemberProfileViewModel> {
-        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.editMemberProfileVM(groupId: groupId))
+    static func createState(groupId: String, userId: String) -> ViewModelFactoryIOS<EditMemberProfileViewModel> {
+        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.editMemberProfileVM(groupId: groupId, userId: userId))
     }
 }
