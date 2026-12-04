@@ -29,3 +29,10 @@ data class ContactRaw(
         }
     }
 }
+
+fun List<ContactRaw>.forMember(groupId: String, userId: String): ContactRaw? {
+    // contact set for the group wins over the one set for all groups (groupId == ownerUserId)
+    val userContacts = filter { it.contactUserId == userId }
+    return userContacts.firstOrNull { it.groupId == groupId }
+        ?: userContacts.firstOrNull { it.groupId == it.ownerUserId }
+}

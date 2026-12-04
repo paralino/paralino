@@ -65,4 +65,5 @@ object BackendResourceIDs {
     const val collectionUserSettingsID: String = "user_settings"
     const val collectionUserPlansID: String = "plans"
     const val collectionBlockedID: String = "blocked"
+    const val collectionContactsID: String = "contacts"
 }

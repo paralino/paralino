@@ -7,12 +7,15 @@ import app.paralino.core.crypto.GroupMemberSenderKey
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.group.GroupValidityVerification
 import app.paralino.core.domain.crypto.group.VerificationResult
+import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
 import app.paralino.core.logg
 import app.paralino.core.models.CryptoResource
 import app.paralino.core.models.group.GroupSettings
 import app.paralino.core.models.group.UserGroup
 import app.paralino.core.models.location.LocationDataModel
 import app.paralino.core.models.location.LocationHistoryModel
+import app.paralino.core.models.location.MemberContact
+import app.paralino.core.models.location.MemberContactData
 import app.paralino.core.models.location.MemberDeviceData
 import app.paralino.core.models.location.MemberDeviceStatus
 import app.paralino.core.models.location.MemberLocation
@@ -20,6 +23,7 @@ import app.paralino.core.models.location.MemberModel
 import app.paralino.core.models.location.MemberModelData
 import app.paralino.core.models.location.MemberModelParalinoIdData
 import app.paralino.core.models.location.MemberModelWithLocations
+import app.paralino.core.models.raw.ContactRaw
 import app.paralino.core.models.raw.MemberDocumentRaw
 import app.paralino.core.models.raw.MemberWithLocationsRaw
 import app.paralino.core.utils.BaseRemoteModule
@@ -29,7 +33,8 @@ import app.paralino.core.utils.exceptions.MissingGroupKeyException
 class MemberMapperCore constructor(
     private val cryptoKEKRepo: CryptoKEKLocalRepository,
     private val cryptoCore: CryptoCore,
-    private val groupVerification: GroupValidityVerification
+    private val groupVerification: GroupValidityVerification,
+    private val userKeyRepo: CryptoUserKeysLocalSource,
 ) {
 
     suspend fun getMemberVerification(
@@ -353,6 +358,7 @@ class MemberMapperCore constructor(
             enforceMemberAuthentication = group.enforceMemberAuthentication,
             createdAt = model.member.createdAt,
             imagePath = model.member.imagePath,
+            contact = model.member.contactRaw?.let { getContact(it) },
         )
 
         return MemberModelWithLocations(
@@ -415,5 +421,26 @@ class MemberMapperCore constructor(
         }
 
         return memberData
+    }
+
+    suspend fun getContact(model: ContactRaw): MemberContact {
+        val data = try {
+            cryptoCore.decryptDataWithKey(
+                data = model.data,
+                key = userKeyRepo.personalKey(version = model.userKeyVersion).key
+            ).let {
+                BaseRemoteModule.formatter.decodeFromString<MemberContactData>(it)
+            }.let {
+                CryptoResource.Ready(it.copy(image = it.image?.withPath(model.imagePath)))
+            }
+        } catch (e: Exception) {
+            CryptoResource.WrongKeyOrData
+        }
+
+        return MemberContact(
+            id = model.id,
+            groupId = model.groupId,
+            data = data,
+        )
     }
 }

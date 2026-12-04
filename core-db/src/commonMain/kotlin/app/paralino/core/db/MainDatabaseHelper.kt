@@ -56,6 +56,7 @@ class MainDatabaseHelper(
     val falsePlaceAlertLocationDao get() = roomDatabase.falsePlaceAlertLocationDao()
     val wifiAnchorDao get() = roomDatabase.wifiAnchorDao()
     val imagePathsDao get() = roomDatabase.imagePathsDao()
+    val contactDao get() = roomDatabase.contactDao()
 
     /**
      * Needed for flows that are collected for a long time (eager singleton state flows - stateIn ...)

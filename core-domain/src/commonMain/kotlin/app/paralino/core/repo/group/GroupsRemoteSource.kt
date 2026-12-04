@@ -19,7 +19,9 @@ import app.paralino.core.models.raw.BlockGroupMemberFunctionData
 import app.paralino.core.models.raw.DeleteGroupMemberPayload
 import app.paralino.core.models.raw.GroupBatteryNotificationsUpdatePayload
 import app.paralino.core.models.raw.GroupDocumentRaw
+import app.paralino.core.models.raw.ContactRaw
 import app.paralino.core.models.raw.GroupSettingsRaw
+import app.paralino.core.models.raw.forMember
 import app.paralino.core.models.raw.GroupWithMembersAndPlacesRaw
 import app.paralino.core.models.raw.GroupWithMembersRaw
 import app.paralino.core.models.raw.MemberDocumentRaw
@@ -253,9 +255,17 @@ class GroupsRemoteSource constructor(
                     ).map { it.parseMemberLocation() }
                 }
 
+                val contactsAsync = async {
+                    api.listAllDocuments(
+                        databaseType = BackendDatabaseType.DATA,
+                        collectionId = appConfig.resourceIds.collectionContactsID,
+                    ).map { ContactRaw.from(it) }
+                }
+
                 val members = membersAsync.await()
                 val settings = settingsAsync.await()
                 val locations = locationsAsync.await()
+                val contacts = contactsAsync.await()
 
                 groups.map { group ->
                     GroupWithMembersAndPlacesRaw(
@@ -265,7 +275,10 @@ class GroupsRemoteSource constructor(
                                 .filter { it.groupId == group.id }
                                 .map { member ->
                                     MemberWithLocationsRaw(
-                                        member = member.copy(settingsRaw = settings.firstOrNull { it.id == member.id && it.groupId == group.id }),
+                                        member = member.copy(
+                                            settingsRaw = settings.firstOrNull { it.id == member.id && it.groupId == group.id },
+                                            contactRaw = contacts.forMember(groupId = group.id, userId = member.ownerUserId),
+                                        ),
                                         locations = locations.filter { location ->
                                             member.locationIds.contains(location.id)
                                         }
@@ -376,6 +389,13 @@ class GroupsRemoteSource constructor(
                 ).map { it.parseMemberLocation() }
             }
 
+            val contactsAsync = async {
+                api.listAllDocuments(
+                    databaseType = BackendDatabaseType.DATA,
+                    collectionId = appConfig.resourceIds.collectionContactsID,
+                ).map { ContactRaw.from(it) }
+            }
+
             val placesAsync = async {
                 placesRemote.getPlacesForGroup(groupId = groupId)
             }
@@ -387,6 +407,7 @@ class GroupsRemoteSource constructor(
             val members = membersAsync.await()
             val settings = settingsAsync.await()
             val locations = locationsAsync.await()
+            val contacts = contactsAsync.await()
             val places = placesAsync.await()
             val privacyZones = privacyZonesAsync.await()
 
@@ -395,7 +416,10 @@ class GroupsRemoteSource constructor(
                     group = group,
                     members = members.map { member ->
                         MemberWithLocationsRaw(
-                            member = member.copy(settingsRaw = settings?.takeIf { it.id == member.id }),
+                            member = member.copy(
+                                settingsRaw = settings?.takeIf { it.id == member.id },
+                                contactRaw = contacts.forMember(groupId = groupId, userId = member.ownerUserId),
+                            ),
                             locations = locations.filter { location ->
                                 member.locationIds.contains(location.id)
                             }

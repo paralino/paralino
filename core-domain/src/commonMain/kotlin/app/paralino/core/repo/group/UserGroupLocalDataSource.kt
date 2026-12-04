@@ -15,10 +15,10 @@ import app.paralino.core.models.location.MemberModelWithLocationsAndGroup
 import app.paralino.core.models.mappers.GroupPlaceMapperLocal
 import app.paralino.core.models.mappers.GroupPrivacyZoneMapperLocal
 import app.paralino.core.models.mappers.GroupsMapperLocal
-import app.paralino.core.models.raw.GroupPrivacyZoneRaw
 import app.paralino.core.models.mappers.MemberWithLocationsMapperLocal
 import app.paralino.core.models.raw.GroupDocumentRaw
 import app.paralino.core.models.raw.GroupPlaceWithSettingsRaw
+import app.paralino.core.models.raw.GroupPrivacyZoneRaw
 import app.paralino.core.models.raw.GroupWithMembersAndPlacesRaw
 import app.paralino.core.models.raw.MemberWithLocationsRaw
 import app.paralino.core.provider.ICoroutineScopeProvider
@@ -77,6 +77,11 @@ class UserGroupLocalDataSource constructor(
             placeSettings = data.flatMap { it.places.mapNotNull { it.settings?.let { placeMapper.remote2Local(it) } } },
             privacyZones = data.flatMap { it.privacyZones.map { privacyZoneMapper.remote2Local(it) } },
         )
+        database.contactDao.recreateContacts(
+            contacts = data.flatMap { it.group.members.mapNotNull { it.member.contactRaw } }
+                .distinctBy { it.id }
+                .map { memberMapper.remote2Local(it) }
+        )
         placeActivity.recreatePlaces(places = data.flatMap { it.places })
     }
 
@@ -90,6 +95,10 @@ class UserGroupLocalDataSource constructor(
             places = group.places.map { placeMapper.remote2Local(it.place) },
             placeSettings = group.places.mapNotNull { it.settings?.let { placeMapper.remote2Local(it) } },
             privacyZones = group.privacyZones.map { privacyZoneMapper.remote2Local(it) },
+        )
+        database.contactDao.replaceContactsForUsers(
+            contactUserIds = group.group.members.map { it.member.ownerUserId },
+            contacts = group.group.members.mapNotNull { it.member.contactRaw?.let { memberMapper.remote2Local(it) } }
         )
         placeActivity.recreatePlacesForGroup(groupId = group.group.group.id.asGroupOrSpaceId(), places = group.places)
     }
@@ -191,6 +200,7 @@ class UserGroupLocalDataSource constructor(
                 verification = memberMapper.local2Core(
                     member = currentUserMember,
                     memberLocations = emptyList(),
+                    memberRelatedContacts = emptyList(),
                     group = group
                 ).member.verificationResult
             )
@@ -201,16 +211,18 @@ class UserGroupLocalDataSource constructor(
         return combine(
             database.groupRelatedDao.getGroup(groupId = groupId).distinctUntilChanged(),
             database.groupRelatedDao.getAllMembersForGroup(groupId = groupId).distinctFlowOfList(),
-            database.groupRelatedDao.getMemberLocationsForGroup(groupId = groupId).distinctFlowOfList()
-        ) { groupEntity, members, locations ->
+            database.groupRelatedDao.getMemberLocationsForGroup(groupId = groupId).distinctFlowOfList(),
+            database.contactDao.observeAll().distinctFlowOfList(),
+        ) { groupEntity, members, locations, contacts ->
             if(groupEntity != null && members.isNotEmpty()) {
                 // TODO double check this - sometimes it crashes on logout or expired session with NoSuchElement exception
                 // mostly likely because clearing database currently is not one transaction
 
                 val group = mapper.local2Core(groupEntity)
+                val contactsByUser = contacts.groupBy { it.contactUserId }
                 val mappedMembers = members.map { member ->
                     val memberLocations = locations.filter { it.memberId == member.id }
-                    memberMapper.local2Core(member, memberLocations, group)
+                    memberMapper.local2Core(member, memberLocations, contactsByUser[member.userId].orEmpty(), group)
                 }
 
                 UserGroupWithMembers(
@@ -225,12 +237,14 @@ class UserGroupLocalDataSource constructor(
         val groupEntity = database.groupRelatedDao.getGroupOnce(groupId = groupId)
         val members = database.groupRelatedDao.getAllMembersForGroupOnce(groupId = groupId)
         val locations = database.groupRelatedDao.getMemberLocationsForGroupOnce(groupId = groupId)
+        val contacts = database.contactDao.getAllOnce()
 
         if (groupEntity != null && members.isNotEmpty()) {
             val group = mapper.local2Core(groupEntity)
+            val contactsByUser = contacts.groupBy { it.contactUserId }
             val mappedMembers = members.map { member ->
                 val memberLocations = locations.filter { it.memberId == member.id }
-                memberMapper.local2Core(member, memberLocations, group)
+                memberMapper.local2Core(member, memberLocations, contactsByUser[member.userId].orEmpty(), group)
             }
 
             return UserGroupWithMembers(
@@ -274,6 +288,7 @@ class UserGroupLocalDataSource constructor(
                                 verification = memberMapper.local2Core(
                                     member = currentUserMember,
                                     memberLocations = emptyList(),
+                                    memberRelatedContacts = emptyList(),
                                     group = group
                                 ).member.verificationResult
                             )
@@ -295,11 +310,13 @@ class UserGroupLocalDataSource constructor(
     fun getMemberRawPresentation(group: UserGroup?, memberId: String): Flow<Pair<MemberWithLocationsRaw, MemberModelWithLocations>> {
         return combine(
             database.groupRelatedDao.getMemberById(memberId = memberId).filterNotNull(),
-            database.groupRelatedDao.getMemberLocations(memberId = memberId)
-        ) { member, locations ->
+            database.groupRelatedDao.getMemberLocations(memberId = memberId),
+            database.contactDao.observeAll(),
+        ) { member, locations, contacts ->
             val group = group ?: getGroupOnce(member.groupId)!!
-            val raw = memberMapper.local2Remote(member, locations)
-            val core = memberMapper.local2Core(member, locations, group)
+            val memberContacts = contacts.filter { it.contactUserId == member.userId }
+            val raw = memberMapper.local2Remote(member, locations, memberContacts)
+            val core = memberMapper.local2Core(member, locations, memberContacts, group)
             raw to core
         }
     }
@@ -308,11 +325,12 @@ class UserGroupLocalDataSource constructor(
         return combine(
             getGroupWithoutMembers(groupId = groupId),
             database.groupRelatedDao.getMember(groupId = groupId, userId = memberUserId).filterNotNull(),
-            database.groupRelatedDao.getMemberLocations(groupId = groupId, userId = memberUserId)
-        ) { group, member, locations ->
+            database.groupRelatedDao.getMemberLocations(groupId = groupId, userId = memberUserId),
+            database.contactDao.observeForUser(contactUserId = memberUserId),
+        ) { group, member, locations, contacts ->
             MemberModelWithLocationsAndGroup(
                 group = group,
-                member = memberMapper.local2Core(member = member, memberLocations = locations, group = group)
+                member = memberMapper.local2Core(member = member, memberLocations = locations, memberRelatedContacts = contacts, group = group)
             )
         }
     }
@@ -320,23 +338,25 @@ class UserGroupLocalDataSource constructor(
     fun getMembersWithGroupForUser(userId: String): Flow<List<MemberModelWithLocationsAndGroup>> {
         return combine(
             database.groupRelatedDao.getAllGroups(),
-            database.groupRelatedDao.getAllMembersForUser(userId = userId)
-        ) { groupEntities, members ->
+            database.groupRelatedDao.getAllMembersForUser(userId = userId),
+            database.contactDao.observeForUser(contactUserId = userId),
+        ) { groupEntities, members, contacts ->
             val groups = groupEntities.map { mapper.local2Core(it) }.associateBy { it.id }
             members.mapNotNull { member ->
                 val group = groups[member.groupId] ?: return@mapNotNull null
                 MemberModelWithLocationsAndGroup(
                     group = group,
-                    member = memberMapper.local2Core(member, emptyList(), group)
+                    member = memberMapper.local2Core(member, emptyList(), contacts, group)
                 )
             }
         }
     }
 
     suspend fun getMemberModelsForUser(userId: String): List<MemberModel> {
+        val contacts = database.contactDao.getForUserOnce(contactUserId = userId)
         return database.groupRelatedDao.getAllMembersForUserOnce(userId = userId).map {
             val group = getGroupOnce(it.groupId)!!
-            memberMapper.local2Core(it, emptyList(), group).member
+            memberMapper.local2Core(it, emptyList(), contacts, group).member
         }
     }
 
@@ -346,7 +366,7 @@ class UserGroupLocalDataSource constructor(
             userId = userId
         )?.let {
             val group = getGroupOnce(it.groupId)!!
-            memberMapper.local2Core(it, emptyList(), group).member
+            memberMapper.local2Core(it, emptyList(), database.contactDao.getForUserOnce(contactUserId = userId), group).member
         }
     }
 
@@ -355,12 +375,14 @@ class UserGroupLocalDataSource constructor(
             groupId = groupId,
             userId = userId
         )?.let {
-            memberMapper.coreMapper.getMemberData(
-                model = memberMapper.local2Remote(it, emptyList()).member,
-                // Not doing verification here since we just need a name, regardless of the status
-                verification = VerificationResult.Verified,
-                groupOwnerUserId = getGroupOwnerId(groupId = groupId)
-            ).data?.name
+            val member = memberMapper.local2Remote(it, emptyList(), database.contactDao.getForUserOnce(contactUserId = userId)).member
+            member.contactRaw?.let { memberMapper.coreMapper.getContact(it).data.data?.name }
+                ?: memberMapper.coreMapper.getMemberData(
+                    model = member,
+                    // Not doing verification here since we just need a name, regardless of the status
+                    verification = VerificationResult.Verified,
+                    groupOwnerUserId = getGroupOwnerId(groupId = groupId)
+                ).data?.name
         }
     }
 

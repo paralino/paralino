@@ -10,6 +10,7 @@ import app.paralino.core.models.raw.GroupSettingsRaw
 import app.paralino.core.models.raw.MemberDocumentRaw
 import app.paralino.core.models.raw.MemberLocationRaw
 import app.paralino.core.models.raw.MemberWithLocationsRaw
+import app.paralino.core.models.raw.forMember
 import app.paralino.core.utils.extensions.isoWithOffsetToInstant
 import app.paralino.core.utils.extensions.safeLet
 
@@ -20,14 +21,23 @@ class MemberWithLocationsMapperLocal(
     suspend fun local2Core(
         member: MemberEntity,
         memberLocations: List<MemberLocationEntity>,
+        memberRelatedContacts: List<ContactEntity>,
         group: UserGroup
     ): MemberModelWithLocations {
-        return coreMapper.remote2Core(local2Remote(member, memberLocations), group)
+        return coreMapper.remote2Core(
+            model = local2Remote(
+                model = member,
+                memberLocations = memberLocations,
+                memberRelatedContacts = memberRelatedContacts
+            ),
+            group = group
+        )
     }
 
     fun local2Remote(
         model: MemberEntity,
         memberLocations: List<MemberLocationEntity>,
+        memberRelatedContacts: List<ContactEntity>,
     ): MemberWithLocationsRaw {
 
         val member = MemberDocumentRaw(
@@ -60,6 +70,7 @@ class MemberWithLocationsMapperLocal(
             },
             locationIds = memberLocations.map { it.id },
             imagePath = model.imagePath,
+            contactRaw = memberRelatedContacts.map { local2Remote(it) }.forMember(groupId = model.groupId, userId = model.userId),
         )
 
         val locations = memberLocations.map { location ->

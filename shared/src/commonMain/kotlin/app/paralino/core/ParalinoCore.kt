@@ -276,7 +276,7 @@ val mappersModule = module {
     single { GroupsMapperLocal(get()) }
     single { GroupMapperCore(get(), get(), get()) }
     single { GroupWithPlacesMapperCore(get(), get(), get()) }
-    single { MemberMapperCore(get(), get(), get()) }
+    single { MemberMapperCore(get(), get(), get(), get()) }
     single { MemberWithLocationsMapperLocal(get()) }
     single { GroupKeysMapper() }
     single { UserKeyMapperCore(get()) }
