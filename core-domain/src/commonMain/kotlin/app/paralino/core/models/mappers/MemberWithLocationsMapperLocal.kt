@@ -1,9 +1,11 @@
 package app.paralino.core.models.mappers
 
+import app.paralino.core.db.main.groups.ContactEntity
 import app.paralino.core.db.main.groups.MemberEntity
 import app.paralino.core.db.main.groups.MemberLocationEntity
 import app.paralino.core.models.group.UserGroup
 import app.paralino.core.models.location.MemberModelWithLocations
+import app.paralino.core.models.raw.ContactRaw
 import app.paralino.core.models.raw.GroupSettingsRaw
 import app.paralino.core.models.raw.MemberDocumentRaw
 import app.paralino.core.models.raw.MemberLocationRaw
@@ -117,6 +119,30 @@ class MemberWithLocationsMapperLocal(
             settingsBatteryAlertSettings = model.settingsRaw?.batteryAlertSettings,
             data = model.data,
             paralinoId = model.paralinoId,
+            imagePath = model.imagePath,
+        )
+    }
+
+    fun local2Remote(model: ContactEntity): ContactRaw {
+        return ContactRaw(
+            id = model.id,
+            ownerUserId = model.ownerUserId,
+            contactUserId = model.contactUserId,
+            groupId = model.groupId,
+            data = model.data,
+            userKeyVersion = model.userKeyVersion,
+            imagePath = model.imagePath,
+        )
+    }
+
+    fun remote2Local(model: ContactRaw): ContactEntity {
+        return ContactEntity(
+            id = model.id,
+            ownerUserId = model.ownerUserId,
+            contactUserId = model.contactUserId,
+            groupId = model.groupId,
+            data = model.data,
+            userKeyVersion = model.userKeyVersion,
             imagePath = model.imagePath,
         )
     }

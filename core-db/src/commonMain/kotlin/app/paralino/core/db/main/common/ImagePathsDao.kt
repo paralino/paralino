@@ -10,6 +10,7 @@ private const val ALL_IMAGE_PATHS = """
     UNION SELECT imagePath FROM placeEntity WHERE imagePath IS NOT NULL
     UNION SELECT imagePath FROM personalCodeEntity WHERE imagePath IS NOT NULL
     UNION SELECT user_data_imagePath FROM userEntity WHERE user_data_imagePath IS NOT NULL
+    UNION SELECT imagePath FROM contactEntity WHERE imagePath IS NOT NULL
 """
 
 @Dao
