@@ -31,8 +31,10 @@ data class MemberModel constructor(
     val imagePath: String?,
 ) {
 
-    val name: String get() = memberData.data?.name ?: "---"
-    val image: ImageModel? get() = memberData.data?.image ?: ImageModel.emoji(Emojis.lock)
+    val nameOrNull: String? get() = memberData.data?.name
+    val imageOrNull: ImageModel? get() = memberData.data?.image
+    val name: String get() = nameOrNull ?: "---"
+    val image: ImageModel get() = imageOrNull ?: ImageModel.emoji(Emojis.lock)
     val isVerified: Boolean get() = verificationResult.isVerified(includeMemberVerification = enforceMemberAuthentication)
 
 }

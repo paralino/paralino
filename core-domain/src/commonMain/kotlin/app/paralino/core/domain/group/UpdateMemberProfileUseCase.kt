@@ -61,7 +61,7 @@ class UpdateMemberProfileUseCase(
             // every member row has its own image file
             val memberImage = encryptImage.encryptIfNeededWithNewKey(
                 image = image,
-                currentImage = member.memberData.data?.image
+                currentImage = member.imageOrNull
             )
 
             val memberData = cryptoCore.encryptDataWithKey(
