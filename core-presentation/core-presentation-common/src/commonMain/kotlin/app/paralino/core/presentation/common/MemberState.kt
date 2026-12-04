@@ -58,6 +58,7 @@ data class GroupMemberState constructor(
     val isVerified: Boolean,
     val canHaveExpandButton: Boolean,
     val role: GroupMemberRole,
+    val original: GroupMemberOriginalState? = null,
 ) {
     constructor(
         member: MemberModel,
@@ -75,8 +76,19 @@ data class GroupMemberState constructor(
         isVerified = member.isVerified,
         canHaveExpandButton = canHaveExpandButton,
         role = role,
+        original = member.takeIf { it.isContactOverridden }?.let {
+            GroupMemberOriginalState(
+                name = it.nameOrNull ?: "---",
+                image = it.imageOrNull ?: ImageModel.emoji(Emojis.lock)
+            )
+        },
     )
 }
+
+data class GroupMemberOriginalState(
+    val name: String,
+    val image: ImageModel,
+)
 
 data class GroupMemberItemStateWithOneLocation constructor(
     override val memberState: GroupMemberState,

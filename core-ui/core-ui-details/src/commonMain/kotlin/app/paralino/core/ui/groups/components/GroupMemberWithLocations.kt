@@ -87,6 +87,7 @@ import app.paralino.core.resources.moko.MR
 import app.paralino.core.resources.moko.blocklist_unblock_alert_button
 import app.paralino.core.resources.moko.group_details_block_group_alert_button
 import app.paralino.core.resources.moko.member_contact_edit
+import app.paralino.core.resources.moko.member_contact_original
 import app.paralino.core.resources.moko.group_member_device_maybe_unreachable
 import app.paralino.core.resources.moko.group_member_device_request_failed
 import app.paralino.core.resources.moko.group_member_device_requesting
@@ -438,10 +439,7 @@ fun BoxScope.GroupMemberWithLocations(
                         Text(
                             modifier = Modifier.padding(start = 4.dp),
                             text = stringResource(MR.strings.settings_section_personal_code_title),
-                            style = TextStyle(
-                                fontWeight = FontWeight.Light,
-                                fontSize = 12.sp,
-                            )
+                            style = MaterialTheme.typography.caption
                         )
                     }
                     Text(
@@ -524,6 +522,47 @@ fun BoxScope.GroupMemberWithLocations(
                         }
                     }
                 }
+        }
+
+        AnimatedVisibility(
+            visible = expanded && !state.isCollapsedOrMinimized && state.allowShowingDevices && state.memberState.original != null
+        ) {
+            val original = state.memberState.original
+            if (original != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp)
+                        .padding(bottom = 6.dp)
+                ) {
+                    Divider(
+                        modifier = Modifier
+                            .padding(top = 8.dp, bottom = 10.dp)
+                            .padding(horizontal = 2.dp),
+                        color = Color.Gray.copy(alpha = 0.2f),
+                        thickness = 0.5.dp
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            modifier = Modifier,
+                            text = stringResource(MR.strings.member_contact_original),
+                            style = MaterialTheme.typography.caption.copy(
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium)
+                            )
+                        )
+                        DataInfoChip(
+                            modifier = Modifier.padding(top = 4.dp),
+                            image = original.image,
+                            text = original.name,
+                            backgroundColor = MaterialTheme.colors.onSurface.copy(alpha = 0.06f),
+                            contentColor = MaterialTheme.colors.onSurface
+                        )
+                    }
+                }
+            }
         }
 
         AnimatedVisibility(
