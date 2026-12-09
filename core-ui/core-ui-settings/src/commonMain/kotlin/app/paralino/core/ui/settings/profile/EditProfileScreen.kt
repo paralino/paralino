@@ -1,5 +1,10 @@
 package app.paralino.core.ui.settings.profile
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -145,7 +150,11 @@ fun EditProfileScreen(
                 hasNameError = state.hasNameError,
                 suggestions = emptyList(),
                 bottomContent = {
-                    if (showOtherGroups && state.otherGroups.isNotEmpty()) {
+                    AnimatedVisibility(
+                        visible = showOtherGroups && state.otherGroups.isNotEmpty(),
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
                         OtherGroupsSection(
                             state = state,
                             onClick = onOtherGroupClick,
