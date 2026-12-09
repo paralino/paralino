@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,11 @@ import app.paralino.core.utils.extensions.conditional
 @Composable
 fun NoticeInfoChip(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = AppColors.accentLight.copy(alpha = 0.2f),
+    backgroundColor: Color = if (isSystemInDarkTheme()) {
+        AppColors.accentLight.copy(alpha = 0.1f)
+    } else {
+        AppColors.accentLight.copy(alpha = 0.15f)
+    },
     textColor: Color = MaterialTheme.colors.onBackground.copy(alpha = 0.8f),
     text: String,
     icon: (@Composable RowScope.() -> Unit)?,
@@ -56,22 +61,33 @@ fun NoticeInfoChip(
     DataInfoChip(
         modifier = modifier,
         backgroundColor = backgroundColor,
+        innerPaddingValues = PaddingValues(
+            start = 4.dp,
+            end = 6.dp,
+            top = 2.dp,
+            bottom = 2.dp
+        ),
         imageOrIcon = {
             icon?.invoke(this)
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(2.dp))
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .requiredHeightIn(min = 40.dp)
+                    .requiredHeightIn(min = 32.dp)
+                    .padding(vertical = 3.dp)
                     .width(0.5.dp)
-                    .background(color = AppColors.accent.copy(alpha = 0.2f))
+                    .background(color = AppColors.accent.copy(alpha = 0.15f))
             )
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(5.dp))
         },
         text = {
             Text(
+                modifier = Modifier.padding(vertical = 4.dp),
                 text = text.annotatedBoldCompose(textColor = textColor),
-                style = MaterialTheme.typography.body2,
+                style = MaterialTheme.typography.overline.copy(
+                    lineHeight = 14.sp,
+                    letterSpacing = 0.5.sp
+                ),
                 color = textColor
             )
         },
@@ -83,7 +99,11 @@ fun NoticeInfoChip(
 @Composable
 fun NoticeInfoChip(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = AppColors.accentLight.copy(alpha = 0.2f),
+    backgroundColor: Color = if (isSystemInDarkTheme()) {
+        AppColors.accentLight.copy(alpha = 0.1f)
+    } else {
+        AppColors.accentLight.copy(alpha = 0.15f)
+    },
     iconTint: Color = AppColors.accent,
     textColor: Color = MaterialTheme.colors.onBackground.copy(alpha = 0.8f),
     icon: Painter = CoreAppIcons.Security.asPainterResource(),
@@ -99,7 +119,7 @@ fun NoticeInfoChip(
             Icon(
                 painter = icon,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(20.dp),
                 tint = iconTint
             )
         },
