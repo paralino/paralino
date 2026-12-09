@@ -427,6 +427,7 @@
     <string name="setting_measurementSystem_metric_title">Metric</string>
     <string name="setting_measurementSystem_imperial_title">Imperial</string>
     <string name="setting_notificationGrouping_title">Notification grouping</string>
+    <string name="setting_systemNotifications_title">System notification settings</string>
     <string name="setting_notificationGrouping_info">Group similar push notifications to keep your notifications list uncluttered. Your device may still ignore these settings to some extent.</string>
     <string name="setting_notificationGrouping_noGroup_title">None</string>
     <string name="setting_notificationGrouping_noGroup_info">Notification grouping will be disabled, but your device may still group some notifications internally.</string>

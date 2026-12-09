@@ -409,7 +409,8 @@ object SettingsScreens {
                 onPersonalSpaceSettingsClick = openPersonalSpaceSettings,
                 // not available in iOS
                 onMapSourceSettingsClick = {},
-                onNotificationSocketSettingsClick = {}
+                onNotificationSocketSettingsClick = {},
+                onSystemNotificationSettingsClick = {}
             )
         }
     }
