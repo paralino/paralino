@@ -24,6 +24,10 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +35,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +55,7 @@ import app.paralino.core.ui.components.GenericSettingsOptions
 import app.paralino.core.ui.components.LargeSeekbarSwitch
 import app.paralino.core.ui.components.LargeSeekbarSwitchState
 import app.paralino.core.ui.components.LargeSwitchSize
+import app.paralino.core.ui.components.MainInputField
 import app.paralino.core.ui.components.NoticeInfoChip
 import app.paralino.core.ui.components.SettingsActionItem
 import app.paralino.core.ui.components.SettingsSectionHeader
@@ -252,6 +260,21 @@ fun GenericSettingsListScreen(
                         }
                     }
                 }
+
+                is GenericSettingListItem.TextInput -> {
+                    this.item(key = item.keyId) {
+                        GenericSettingTextInput(
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .fillMaxWidth()
+                                .animateItem(),
+                            item = item,
+                            onSubmit = { text ->
+                                onEvent(GenericSettingsScreenUiEvent.SubmitTextInput(item = item, text = text))
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -341,6 +364,33 @@ private fun GenericSettingDeletableItem(
             onClick = onDelete
         )
     }
+}
+
+@Composable
+private fun GenericSettingTextInput(
+    modifier: Modifier,
+    item: GenericSettingListItem.TextInput,
+    onSubmit: (String) -> Unit
+) {
+    var text by remember(item.text) { mutableStateOf(item.text) }
+
+    MainInputField(
+        modifier = modifier,
+        text = text,
+        hint = item.hint,
+        placeholder = item.placeholder,
+        hasError = item.hasError,
+        keyboardType = KeyboardType.Uri,
+        imeAction = ImeAction.Done,
+        capitalization = KeyboardCapitalization.None,
+        onFocusChanged = { isFocused ->
+            if (!isFocused && text != item.text) onSubmit(text)
+        },
+        onKeyboardAction = {
+            if (text != item.text) onSubmit(text)
+        },
+        onInputChange = { text = it }
+    )
 }
 
 @Composable

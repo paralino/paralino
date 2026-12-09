@@ -106,92 +106,76 @@ class MapsProviderViewModel(
                 )
 
                 if (currentOption is MapsSDKProvider.MAPLIBRE) {
-                    add(GenericSettingListItem.Spacer(20.dp, keyId = "premium_space"))
-                    add(
-                        GenericSettingListItem.Subtitle(
-                            content = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
-                            bottomPadding = 10.dp
-                        )
+                    add(GenericSettingListItem.Spacer(20.dp, keyId = "light_space"))
+                    addStyleSection(
+                        prefix = "light",
+                        title = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
+                        styles = MapStyle.Light.allLightStyles,
+                        selectedStyle = currentOption.lightStyle,
+                        isCustomSelected = currentOption.lightStyle == MapStyle.Light.CUSTOM,
+                        customUrl = currentOption.customLightStyleUrl,
+                        canUsePremium = canUserHavePremiumMaps()
                     )
                     add(
-                        GenericSettingListItem.GroupOptions(
-                            defaultId = currentOption.lightStyle.key,
-                            keyId = "mapStyleLight",
-                            items = MapStyle.Light.allLightStyles
-                                .map {
-                                    GroupOptionItem(
-                                        key = it,
-                                        id = "light_${it.key}",
-                                        title = it.title,
-                                        description = null,
-                                        isSelected = it == currentOption.lightStyle,
-                                        tag = null,
-                                        isTagWarning = false,
-                                        isPremiumFeatureEnabled = !it.isPremium || canUserHavePremiumMaps(),
-                                    )
-                                }
-                        )
-                    )
-                    add(
-                        GenericSettingListItem.Map(
-                            keyId = "lightMap_${currentOption.lightStyle.key}",
-                            mapSDKProvider = currentOption,
+                        previewMap(
+                            keyId = "lightMap_${currentOption.lightStyleUri(isSatelliteMaps = false).hashCode()}",
+                            provider = currentOption,
                             isDarkMode = false,
-                            height = 150.dp,
-                            // hardcoded to Salzburg, Austria
-                            centerLocation = LatLng(
-                                lat = 47.798478,
-                                lng = 13.046638
-                            ),
-                            zoomLevel = 14f,
-                            isVisible = true
+                            isSatelliteMode = false
                         )
                     )
 
-                    add(GenericSettingListItem.Spacer(30.dp, keyId = "premium_space_dark"))
-                    add(
-                        GenericSettingListItem.Subtitle(
-                            content = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
-                            bottomPadding = 10.dp
-                        )
+                    add(GenericSettingListItem.Spacer(30.dp, keyId = "dark_space"))
+                    addStyleSection(
+                        prefix = "dark",
+                        title = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
+                        styles = MapStyle.Dark.allDarkStyles,
+                        selectedStyle = currentOption.darkStyle,
+                        isCustomSelected = currentOption.darkStyle == MapStyle.Dark.CUSTOM,
+                        customUrl = currentOption.customDarkStyleUrl,
+                        canUsePremium = canUserHavePremiumMaps()
                     )
                     add(
-                        GenericSettingListItem.GroupOptions(
-                            defaultId = currentOption.darkStyle.key,
-                            keyId = "mapStyleDark",
-                            items = MapStyle.Dark.allDarkStyles
-                                .map {
-                                    GroupOptionItem(
-                                        key = it,
-                                        id = "dark_${it.key}",
-                                        title = it.title,
-                                        description = null,
-                                        isSelected = it == currentOption.darkStyle,
-                                        tag = null,
-                                        isTagWarning = false,
-                                        isPremiumFeatureEnabled = !it.isPremium || canUserHavePremiumMaps(),
-                                    )
-                                }
-                        )
-                    )
-                    add(
-                        GenericSettingListItem.Map(
-                            keyId = "darkMap_${currentOption.darkStyle.key}",
-                            mapSDKProvider = currentOption,
+                        previewMap(
+                            keyId = "darkMap_${currentOption.darkStyleUri(isSatelliteMaps = false).hashCode()}",
+                            provider = currentOption,
                             isDarkMode = true,
-                            height = 150.dp,
-                            // hardcoded to Salzburg, Austria
-                            centerLocation = LatLng(
-                                lat = 47.798478,
-                                lng = 13.046638
-                            ),
-                            zoomLevel = 14f,
-                            isVisible = true
+                            isSatelliteMode = false
                         )
                     )
+
+                    add(GenericSettingListItem.Spacer(30.dp, keyId = "satellite_space"))
+                    addStyleSection(
+                        prefix = "satellite",
+                        title = MR.strings.setting_mapsProvider_style_satellite_title.localizedString(),
+                        styles = MapStyle.Satellite.allSatelliteStyles,
+                        selectedStyle = currentOption.satelliteStyle,
+                        isCustomSelected = currentOption.satelliteStyle == MapStyle.Satellite.CUSTOM,
+                        customUrl = currentOption.customSatelliteStyleUrl,
+                        canUsePremium = userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles
+                    )
+                    if (currentOption.hasSatelliteMaps) {
+                        add(
+                            previewMap(
+                                keyId = "satelliteMap_${currentOption.lightStyleUri(isSatelliteMaps = true).hashCode()}",
+                                provider = currentOption,
+                                isDarkMode = false,
+                                isSatelliteMode = true
+                            )
+                        )
+                    } else {
+                        add(GenericSettingListItem.Spacer(10.dp, keyId = "satellite_unavailable_space"))
+                        add(
+                            GenericSettingListItem.Notice(
+                                content = MR.strings.setting_mapsProvider_style_satellite_unavailable.localizedString(),
+                                icon = CoreAppIcons.InfoCircle,
+                                keyId = "satellite_unavailable"
+                            )
+                        )
+                    }
                 }
 
-                add(GenericSettingListItem.Spacer(spacing = 40.dp, keyId = "bottom_space"))
+                add(GenericSettingListItem.Spacer(spacing = 80.dp, keyId = "bottom_space"))
             }
         }
 
@@ -235,16 +219,26 @@ class MapsProviderViewModel(
                         val newStyle = event.option.key as MapStyle
 
                         val mapLibre = currentOption as? MapsSDKProvider.MAPLIBRE ?: return
-                        val updatedProvider = when (newStyle) {
-                            is MapStyle.Dark -> mapLibre.copy(darkStyle = newStyle)
-                            is MapStyle.Light -> mapLibre.copy(lightStyle = newStyle)
+                        when (newStyle) {
+                            is MapStyle.Dark -> appPrefs.setAndroidMapSDKProvider(mapLibre.copy(darkStyle = newStyle))
+                            is MapStyle.Light -> appPrefs.setAndroidMapSDKProvider(mapLibre.copy(lightStyle = newStyle))
+                            is MapStyle.Satellite -> appPrefs.mapSatelliteStyleKey = newStyle.key
                         }
 
-                        appPrefs.setAndroidMapSDKProvider(updatedProvider)
                         _uiState.update { createInitialState() }
                         refreshUserConfig()
                     }
                 }
+            }
+
+            is GenericSettingsScreenUiEvent.SubmitTextInput -> {
+                val url = event.text.trim()
+                when (event.item.keyId) {
+                    "light_custom_url" -> appPrefs.mapCustomLightStyleUrl = url
+                    "dark_custom_url" -> appPrefs.mapCustomDarkStyleUrl = url
+                    "satellite_custom_url" -> appPrefs.mapCustomSatelliteStyleUrl = url
+                }
+                _uiState.update { createInitialState() }
             }
 
             is GenericSettingsScreenUiEvent.OnMapInteraction -> {
@@ -276,6 +270,79 @@ class MapsProviderViewModel(
             _uiState.update { createInitialState() }
         }
     }
+
+    private fun MutableList<GenericSettingListItem>.addStyleSection(
+        prefix: String,
+        title: String,
+        styles: List<MapStyle>,
+        selectedStyle: MapStyle,
+        isCustomSelected: Boolean,
+        customUrl: String,
+        canUsePremium: Boolean,
+    ) {
+        add(GenericSettingListItem.Subtitle(content = title, bottomPadding = 10.dp))
+        add(
+            GenericSettingListItem.GroupOptions(
+                defaultId = "${prefix}_${selectedStyle.key}",
+                keyId = "${prefix}_styles",
+                items = styles.map {
+                    GroupOptionItem(
+                        key = it,
+                        id = "${prefix}_${it.key}",
+                        title = it.title,
+                        description = null,
+                        isSelected = it == selectedStyle,
+                        tag = null,
+                        isTagWarning = false,
+                        isPremiumFeatureEnabled = !it.isPremium || canUsePremium,
+                    )
+                }
+            )
+        )
+
+        // the url stays saved when another style is selected, the field is only hidden
+        if (isCustomSelected) {
+            add(GenericSettingListItem.Spacer(10.dp, keyId = "${prefix}_custom_url_space"))
+            add(
+                GenericSettingListItem.TextInput(
+                    keyId = "${prefix}_custom_url",
+                    text = customUrl,
+                    hint = MR.strings.setting_mapsProvider_custom_url_hint.localizedString(),
+                    placeholder = if (prefix == "satellite") {
+                        "https://example.com/{z}/{x}/{y}.jpg"
+                    } else {
+                        "https://example.com/style.json"
+                    },
+                    hasError = customUrl.isNotBlank() && MapsSDKProvider.MAPLIBRE.validUrlOrNull(customUrl) == null
+                )
+            )
+            add(GenericSettingListItem.Spacer(10.dp, keyId = "${prefix}_custom_privacy_space"))
+            add(
+                GenericSettingListItem.Notice(
+                    content = MR.strings.setting_mapsProvider_custom_url_privacy.localizedString(),
+                    icon = CoreAppIcons.InfoCircle,
+                    keyId = "${prefix}_custom_privacy"
+                )
+            )
+        }
+    }
+
+    private fun previewMap(
+        keyId: String,
+        provider: MapsSDKProvider.MAPLIBRE,
+        isDarkMode: Boolean,
+        isSatelliteMode: Boolean,
+    ) = GenericSettingListItem.Map(
+        keyId = keyId,
+        mapSDKProvider = provider,
+        isDarkMode = isDarkMode,
+        isSatelliteMode = isSatelliteMode,
+        height = 150.dp,
+        // hardcoded to Salzburg, Austria
+        centerLocation = LatLng(lat = 47.798478, lng = 13.046638),
+        zoomLevel = 14f,
+        isVisible = true
+    )
 
     private fun currentMapProvider(): MapsSDKProvider {
         return getMapSDKProvider.getProvider()

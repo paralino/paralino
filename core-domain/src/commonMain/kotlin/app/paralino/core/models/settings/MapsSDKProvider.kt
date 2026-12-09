@@ -26,17 +26,30 @@ sealed interface MapsSDKProvider {
     data class MAPLIBRE(
         val lightStyle: MapStyle.Light = MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
         val darkStyle: MapStyle.Dark = MapStyle.Dark.OPEN_FREE_MAP_DARK,
+        val satelliteStyle: MapStyle.Satellite = MapStyle.Satellite.OFF,
+        val customLightStyleUrl: String = "",
+        val customDarkStyleUrl: String = "",
+        val customSatelliteStyleUrl: String = "",
         val mapTilerStyleToken: String = "",
         val mapTilerSatelliteToken: String = "",
     ) : MapsSDKProvider {
         override val key: String = KEY
         override val title = MR.strings.setting_mapsProvider_mapLibre_title
         override val description = MR.strings.setting_mapsProvider_mapLibre_info
-        override val hasSatelliteMaps = mapTilerSatelliteToken.isNotBlank()
+
+        private val satelliteUri: String? = when (satelliteStyle) {
+            MapStyle.Satellite.MAPTILER_HYBRID -> mapTilerSatelliteToken.takeIf { it.isNotBlank() }
+                ?.let { "https://api.maptiler.com/maps/hybrid-v4/style.json?key=$it" }
+
+            MapStyle.Satellite.CUSTOM -> validUrlOrNull(customSatelliteStyleUrl)
+            MapStyle.Satellite.OFF -> null
+        }
+
+        override val hasSatelliteMaps = satelliteUri != null
 
         fun lightStyleUri(isSatelliteMaps: Boolean): String {
-            if (isSatelliteMaps && hasSatelliteMaps) {
-                return satelliteUri()
+            if (isSatelliteMaps && satelliteUri != null) {
+                return satelliteUri
             }
 
             return when (lightStyle) {
@@ -48,12 +61,14 @@ sealed interface MapsSDKProvider {
                 MapStyle.Light.OPEN_FREE_MAP_LIBERTY -> "https://tiles.openfreemap.org/styles/liberty"
                 MapStyle.Light.OPEN_FREE_MAP_BRIGHT -> "https://tiles.openfreemap.org/styles/bright"
                 MapStyle.Light.OPEN_FREE_MAP_POSITRON -> "https://tiles.openfreemap.org/styles/positron"
+                MapStyle.Light.CUSTOM -> validUrlOrNull(customLightStyleUrl)
+                    ?: "https://tiles.openfreemap.org/styles/liberty"
             }
         }
 
         fun darkStyleUri(isSatelliteMaps: Boolean): String {
-            if (isSatelliteMaps && hasSatelliteMaps) {
-                return satelliteUri()
+            if (isSatelliteMaps && satelliteUri != null) {
+                return satelliteUri
             }
 
             return when (darkStyle) {
@@ -64,15 +79,25 @@ sealed interface MapsSDKProvider {
                 MapStyle.Dark.MAPTILER_BASE_DARK -> "https://api.maptiler.com/maps/base-v4-dark/style.json?key=${mapTilerStyleToken}"
                 MapStyle.Dark.OPEN_FREE_MAP_DARK -> "https://tiles.openfreemap.org/styles/dark"
                 MapStyle.Dark.OPEN_FREE_MAP_FIORD -> "https://tiles.openfreemap.org/styles/fiord"
+                MapStyle.Dark.CUSTOM -> validUrlOrNull(customDarkStyleUrl)
+                    ?: "https://tiles.openfreemap.org/styles/dark"
             }
-        }
-
-        private fun satelliteUri(): String {
-            return "https://api.maptiler.com/maps/hybrid-v4/style.json?key=${mapTilerSatelliteToken}"
         }
 
         companion object {
             const val KEY = "maplibre"
+
+            fun validUrlOrNull(url: String): String? {
+                val trimmed = url.trim()
+                if (!trimmed.startsWith("https://")) return null
+                // raster tile templates need all three placeholders
+                if (trimmed.contains('{') && !isRasterTileUrl(trimmed)) return null
+                return trimmed
+            }
+
+            fun isRasterTileUrl(url: String): Boolean {
+                return url.contains("{z}") && url.contains("{x}") && url.contains("{y}")
+            }
 
             // keys stored before free and premium MapLibre were merged
             val allKeys = listOf(KEY, "maplibre_free", "maplibre_premium")

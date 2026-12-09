@@ -1,5 +1,8 @@
 package app.paralino.core.models.settings
 
+import app.paralino.core.provider.localizedString
+import app.paralino.core.resources.moko.*
+
 sealed class MapStyle {
     abstract val key: String
     abstract val title: String
@@ -57,6 +60,12 @@ sealed class MapStyle {
             override val isPremium: Boolean = true
         }
 
+        data object CUSTOM : Light() {
+            override val key: String = "custom"
+            override val title: String get() = MR.strings.setting_mapsProvider_style_custom.localizedString()
+            override val isPremium: Boolean = false
+        }
+
         companion object {
             val allLightStyles: List<Light> = listOf(
                 OPEN_FREE_MAP_LIBERTY,
@@ -67,6 +76,7 @@ sealed class MapStyle {
                 MAPTILER_DATAVIZ_LIGHT,
                 MAPTILER_BACKDROP_LIGHT,
                 MAPTILER_OUTDOOR_LIGHT,
+                CUSTOM,
             )
         }
     }
@@ -116,6 +126,12 @@ sealed class MapStyle {
             override val isPremium: Boolean = true
         }
 
+        data object CUSTOM : Dark() {
+            override val key: String = "custom"
+            override val title: String get() = MR.strings.setting_mapsProvider_style_custom.localizedString()
+            override val isPremium: Boolean = false
+        }
+
         companion object {
             val allDarkStyles: List<Dark> = listOf(
                 OPEN_FREE_MAP_DARK,
@@ -125,6 +141,35 @@ sealed class MapStyle {
                 MAPTILER_DATAVIZ_DARK,
                 MAPTILER_BACKDROP_DARK,
                 MAPTILER_OUTDOOR_DARK,
+                CUSTOM,
+            )
+        }
+    }
+
+    sealed class Satellite : MapStyle() {
+        data object MAPTILER_HYBRID : Satellite() {
+            override val key: String = "maptiler_hybrid"
+            override val title: String = "MapTiler Satellite"
+            override val isPremium: Boolean = true
+        }
+
+        data object CUSTOM : Satellite() {
+            override val key: String = "custom"
+            override val title: String get() = MR.strings.setting_mapsProvider_style_custom.localizedString()
+            override val isPremium: Boolean = false
+        }
+
+        data object OFF : Satellite() {
+            override val key: String = "off"
+            override val title: String get() = MR.strings.setting_mapsProvider_style_satellite_off.localizedString()
+            override val isPremium: Boolean = false
+        }
+
+        companion object {
+            val allSatelliteStyles: List<Satellite> = listOf(
+                OFF,
+                MAPTILER_HYBRID,
+                CUSTOM,
             )
         }
     }
@@ -139,6 +184,10 @@ sealed class MapStyle {
 
         fun darkStyleFromKey(key: String): Dark {
             return Dark.allDarkStyles.firstOrNull { it.allKeys.contains(key) } ?: Dark.OPEN_FREE_MAP_DARK
+        }
+
+        fun satelliteStyleFromKey(key: String): Satellite? {
+            return Satellite.allSatelliteStyles.firstOrNull { it.key == key }
         }
     }
 }

@@ -132,10 +132,19 @@ sealed interface GenericSettingListItem {
         val mapSDKProvider: MapsSDKProvider,
         val height: Dp,
         val isDarkMode: Boolean?,
+        val isSatelliteMode: Boolean = false,
         val centerLocation: LatLng,
         val zoomLevel: Float,
         val isVisible: Boolean,
         val markers: List<MapPinData> = emptyList(),
+    ): GenericSettingListItem
+
+    data class TextInput(
+        override val keyId: String,
+        val text: String,
+        val hint: String,
+        val placeholder: String?,
+        val hasError: Boolean,
     ): GenericSettingListItem
 }
 
@@ -177,5 +186,6 @@ sealed interface GenericSettingsScreenUiEvent {
     data class DialogAction(val action: AlertDialogAction) : GenericSettingsScreenUiEvent
     data object GlobalEmptyStateActionClick : GenericSettingsScreenUiEvent
     data class OnMapInteraction(val isTouchingMap: Boolean) : GenericSettingsScreenUiEvent
+    data class SubmitTextInput(val item: GenericSettingListItem.TextInput, val text: String) : GenericSettingsScreenUiEvent
     data class EmbeddedEmptyStateActionClick(val item: GenericSettingListItem.EmptyState) : GenericSettingsScreenUiEvent
 }
