@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Karten sind auf diesem Gerät nicht verfügbar.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Standard Google Maps SDK mit Straßen- und Satellitenkarten.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK mit OpenFreeMap-Karten. Nur Straßenkarten.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Keine Satellitenkarten</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Keine Satellitenkarten</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satellitenkarten sind beim ausgewählten Anbieter nicht verfügbar. Bitte ändern Sie Ihren Kartenanbieter in den Einstellungen.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK mit MapTiler Straßen- und Satellitenkarten sowie OpenFreeMap Straßenkarten.</string>
     <string name="setting_mapsProvider_style_light_title">Helles Kartenstil für Straßenkarte</string>
     <string name="setting_mapsProvider_style_dark_title">Dunkles Kartenstil für Straßenkarte</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

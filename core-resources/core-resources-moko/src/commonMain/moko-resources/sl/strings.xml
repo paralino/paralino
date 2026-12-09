@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Zemljevidi niso na voljo na tej napravi.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Zemljevidi</string>
     <string name="setting_mapsProvider_googleMaps_info">Privzeti Google Zemljevide SDK s cestnimi in satelitskimi zemljevidi.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Prosto</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK z OpenFreeMap zemljepisi. Samo cestni zemljevidi.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Brez satelitskih zemljevidov</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Brez satelitskih zemljevidov</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satelitske karte niso na voljo izbranemu ponudniku. Prosimo, spremenite ponudnika zemljevidov v nastavitvah.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK z MapTiler ulicnimi in satelitskimi zemljevidi ter OpenFreeMap ulicnimi zemljevidi.</string>
     <string name="setting_mapsProvider_style_light_title">Slog uličnega zemljevida v svetlem načinu</string>
     <string name="setting_mapsProvider_style_dark_title">Slog uličnega zemljevida v temnem načinu</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

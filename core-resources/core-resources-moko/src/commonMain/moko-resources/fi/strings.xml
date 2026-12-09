@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Kartat eivät ole saatavilla tällä laitteella.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Oletusarvoinen Google Maps SDK katu- ja satelliittikartoilla.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK OpenFreeMap-kartoilla. Vain katu- ja kartat.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Ei satelliittikarttoja</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Ei satelliittikarttoja</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satelliittikartat eivät ole saatavilla valitulla palveluntarjoajalla. Ole hyvä ja muuta karttapalveluntarjoajaa asetuksissa.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK yhdessä MapTilerin katu- ja satelliittikarttojen sekä OpenFreeMapin katujen kartoilla.</string>
     <string name="setting_mapsProvider_style_light_title">Valaistustila katusuunnitelma</string>
     <string name="setting_mapsProvider_style_dark_title">Pimeä tila katusuunnitelma</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

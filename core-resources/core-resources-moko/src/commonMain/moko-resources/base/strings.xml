@@ -476,13 +476,10 @@
     <string name="setting_mapsProvider_none_info">Maps are not available on this device.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Default Google Maps SDK with street and satellite maps.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK with OpenFreeMap maps. Street maps only.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">No satellite maps</string>
+    <string name="setting_mapsProvider_mapLibre_title">MapLibre</string>
+    <string name="setting_mapsProvider_mapLibre_info">MapLibre SDK with OpenFreeMap street maps. Premium plans also unlock MapTiler street and satellite maps.</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">No satellite maps</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satellite maps are not available with selected provider. Please change your map provider in settings.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK with MapTiler street and satellite maps and OpenFreeMap street maps.</string>
     <string name="setting_mapsProvider_style_light_title">Light mode street map style</string>
     <string name="setting_mapsProvider_style_dark_title">Dark mode street map style</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

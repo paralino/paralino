@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Карты недоступны на этом устройстве.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Карт</string>
     <string name="setting_mapsProvider_googleMaps_info">Стандартный SDK Google Карт с уличными и спутниковыми картами.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">SDK MapLibre с картами OpenFreeMap. Только уличные карты.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Нет спутниковых карт</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Нет спутниковых карт</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Карты спутников не доступны с выбранным провайдером. Пожалуйста, измените своего провайдера карт в настройках.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK с картами улиц и спутниковыми картами MapTiler, а также картами улиц OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Стиль карты улиц в светлом режиме</string>
     <string name="setting_mapsProvider_style_dark_title">Стиль карты улиц в тёмном режиме</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

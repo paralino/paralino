@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Мапе нису доступне на овом уређају.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Mape</string>
     <string name="setting_mapsProvider_googleMaps_info">Подразумевани Google Maps SDK са мапама улица и сателита.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK са OpenFreeMap мапама. Само мапе улица.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Без сателитских мапа</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Без сателитских мапа</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Сателитске мапе нису доступне са одабраним провајдером. Молимо промените свог провајдера мапа у поставкама.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK са MapTiler мапама улица и сателита и OpenFreeMap мапама улица.</string>
     <string name="setting_mapsProvider_style_light_title">Стил мапе улица у светлом режиму</string>
     <string name="setting_mapsProvider_style_dark_title">Стил мапе улица у мрачном режиму</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

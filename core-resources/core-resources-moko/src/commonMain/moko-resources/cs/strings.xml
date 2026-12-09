@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Mapy nejsou na tomto zařízení k dispozici.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Výchozí Google Maps SDK se silničními a satelitními mapami.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK s mapami OpenFreeMap. Pouze silniční mapy.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Žádné satelitní mapy</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Žádné satelitní mapy</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satelitní mapy nejsou k dispozici s vybraným poskytovatelem. Změňte prosím svého poskytovatele map v nastavení.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK s mapami MapTiler pro uliční a satelitní mapy a uličními mapami OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Styl uliční mapy ve světlem režimu</string>
     <string name="setting_mapsProvider_style_dark_title">Styl uliční mapy v tmavém režimu</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

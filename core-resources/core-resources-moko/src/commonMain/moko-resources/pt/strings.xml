@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Os mapas não estão disponíveis neste dispositivo.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">SDK padrão do Google Maps com mapas de ruas e satélites.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">SDK do MapLibre com mapas do OpenFreeMap. Apenas mapas de ruas.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Sem mapas de satélite</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Sem mapas de satélite</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Os mapas por satélite não estão disponíveis com o provedor selecionado. Por favor, altere seu provedor de mapas nas configurações.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK com mapas de rua e satélite do MapTiler e mapas de rua do OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Estilo de mapa de rua em modo claro</string>
     <string name="setting_mapsProvider_style_dark_title">Estilo de mapa de rua em modo escuro</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

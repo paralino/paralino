@@ -74,7 +74,7 @@ fun rememberMapLibreMapState(
 ): MapState {
     val mapProvider = remember(mapsSDKProvider) {
         (mapsSDKProvider as? MapsSDKProvider.MAPLIBRE)
-            ?: MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE()
+            ?: MapsSDKProvider.MAPLIBRE()
     }
 
     val mapStyle = if (isSystemInDarkTheme) {

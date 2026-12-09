@@ -64,13 +64,7 @@ class MapsProviderViewModel(
             }
 
             if (appConfigRepo.canUseMapLibre) {
-                add(MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE())
-                add(
-                    MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM(
-                        mapTilerStyleToken = "",
-                        mapTilerSatelliteToken = ""
-                    )
-                )
+                add(MapsSDKProvider.MAPLIBRE())
             }
         }
 
@@ -102,13 +96,9 @@ class MapsProviderViewModel(
                                 id = it.key,
                                 title = it.title.localizedString(),
                                 description = it.description.localizedString(),
-                                tag = it.tag?.localizedString(),
-                                isTagWarning = true,
-                                isPremiumFeatureEnabled = if (it is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM) {
-                                    canUserHavePremiumMaps()
-                                } else {
-                                    true
-                                },
+                                tag = null,
+                                isTagWarning = false,
+                                isPremiumFeatureEnabled = true,
                                 isSelected = it.key == currentOption.key
                             )
                         }
@@ -128,13 +118,6 @@ class MapsProviderViewModel(
                             defaultId = currentOption.lightStyle.key,
                             keyId = "mapStyleLight",
                             items = MapStyle.Light.allLightStyles
-                                .filter {
-                                    if (canUserHavePremiumMaps()) {
-                                        !it.isPremium || currentOption.isPremium
-                                    } else {
-                                        true
-                                    }
-                                }
                                 .map {
                                     GroupOptionItem(
                                         key = it,
@@ -177,13 +160,6 @@ class MapsProviderViewModel(
                             defaultId = currentOption.darkStyle.key,
                             keyId = "mapStyleDark",
                             items = MapStyle.Dark.allDarkStyles
-                                .filter {
-                                    if (canUserHavePremiumMaps()) {
-                                        !it.isPremium || currentOption.isPremium
-                                    } else {
-                                        true
-                                    }
-                                }
                                 .map {
                                     GroupOptionItem(
                                         key = it,
@@ -248,29 +224,9 @@ class MapsProviderViewModel(
                 when (event.option.key) {
                     is MapsSDKProvider -> {
                         val newProvider = event.option.key as MapsSDKProvider
-                        val finalProvider = when (newProvider) {
-                            MapsSDKProvider.GOOGLE,
-                            MapsSDKProvider.NONE -> newProvider
+                        if (newProvider.key == currentOption.key) return
 
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE -> {
-                                newProvider.copy(
-                                    lightStyle = (currentOption as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE)?.lightStyle
-                                        ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
-                                    darkStyle = (currentOption as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE)?.darkStyle
-                                        ?: MapStyle.Dark.OPEN_FREE_MAP_DARK
-                                )
-                            }
-
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM -> {
-                                newProvider.copy(
-                                    lightStyle = (currentOption as? MapsSDKProvider.MAPLIBRE)?.lightStyle
-                                        ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
-                                    darkStyle = (currentOption as? MapsSDKProvider.MAPLIBRE)?.darkStyle
-                                        ?: MapStyle.Dark.OPEN_FREE_MAP_DARK
-                                )
-                            }
-                        }
-                        appPrefs.setAndroidMapSDKProvider(finalProvider)
+                        appPrefs.setAndroidMapSDKProvider(newProvider)
                         _uiState.update { createInitialState() }
                         refreshUserConfig()
                     }
@@ -278,29 +234,15 @@ class MapsProviderViewModel(
                     is MapStyle -> {
                         val newStyle = event.option.key as MapStyle
 
-                        val updatedProvider = when (currentOption) {
-                            MapsSDKProvider.GOOGLE,
-                            MapsSDKProvider.NONE -> null
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE -> {
-                                when (newStyle) {
-                                    is MapStyle.Dark -> currentOption.copy(darkStyle = newStyle)
-                                    is MapStyle.Light -> currentOption.copy(lightStyle = newStyle)
-                                }
-                            }
-
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM -> {
-                                when (newStyle) {
-                                    is MapStyle.Dark -> currentOption.copy(darkStyle = newStyle)
-                                    is MapStyle.Light -> currentOption.copy(lightStyle = newStyle)
-                                }
-                            }
+                        val mapLibre = currentOption as? MapsSDKProvider.MAPLIBRE ?: return
+                        val updatedProvider = when (newStyle) {
+                            is MapStyle.Dark -> mapLibre.copy(darkStyle = newStyle)
+                            is MapStyle.Light -> mapLibre.copy(lightStyle = newStyle)
                         }
 
-                        if (updatedProvider != null) {
-                            appPrefs.setAndroidMapSDKProvider(updatedProvider)
-                            _uiState.update { createInitialState() }
-                            refreshUserConfig()
-                        }
+                        appPrefs.setAndroidMapSDKProvider(updatedProvider)
+                        _uiState.update { createInitialState() }
+                        refreshUserConfig()
                     }
                 }
             }

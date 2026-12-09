@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Οι χάρτες δεν είναι διαθέσιμοι σε αυτή τη συσκευή.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Προεπιλεγμένο SDK Google Maps με χάρτες δρόμων και δορυφόρων.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">SDK MapLibre με χάρτες OpenFreeMap. ΜΟΝΟ ΧΑΡΤΕΣ ΔΡΟΜΩΝ.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Χωρίς χάρτες δορυφόρων</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Χωρίς χάρτες δορυφόρων</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Οι χάρτες δορυφόρων δεν είναι διαθέσιμοι με τον επιλεγμένο πάροχο. Παρακαλώ αλλάξτε τον πάροχο χάρτη στις ρυθμίσεις.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK με χάρτες δρόμων και δορυφόρων MapTiler και χάρτες δρόμων OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Στυλ χάρτη δρόμων σε φωτεινή λειτουργία</string>
     <string name="setting_mapsProvider_style_dark_title">Στυλ χάρτη δρόμων σε σκοτεινή λειτουργία</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

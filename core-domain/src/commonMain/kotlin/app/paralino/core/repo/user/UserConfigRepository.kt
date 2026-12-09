@@ -105,11 +105,11 @@ class UserConfigRepository(
 
     private suspend fun getConfigFromRemote(): UserConfigModel {
         return blocking {
-            val premiumMapProvider = getMapSDKProvider.getProvider() as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM
+            val mapLibre = getMapSDKProvider.getProvider() as? MapsSDKProvider.MAPLIBRE
             val payload = UserConfigPayload(
-                satelliteMaps = premiumMapProvider != null,
-                premiumMapStyles = premiumMapProvider != null &&
-                        (premiumMapProvider.lightStyle.isPremium || premiumMapProvider.darkStyle.isPremium)
+                satelliteMaps = mapLibre != null,
+                premiumMapStyles = mapLibre != null &&
+                        (mapLibre.lightStyle.isPremium || mapLibre.darkStyle.isPremium)
             )
 
             val execution = functionsApi.runAndWait(

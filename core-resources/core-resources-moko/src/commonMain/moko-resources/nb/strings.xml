@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Kart er ikke tilgjengelige på denne enheten.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Kart</string>
     <string name="setting_mapsProvider_googleMaps_info">Standard Google Maps SDK med gate- og satellittkart.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Gratis</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK med OpenFreeMap-kart. Bare gatekart.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Ingen satellittkart</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Ingen satellittkart</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satellittkart er ikke tilgjengelige med valgt leverandør. Vennligst endre kartleverandøren i innstillingene.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK med MapTiler gate- og satellittkart og OpenFreeMap gatekart.</string>
     <string name="setting_mapsProvider_style_light_title">Lysmodus gatekartstil</string>
     <string name="setting_mapsProvider_style_dark_title">Mørkmodus gatekartstil</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

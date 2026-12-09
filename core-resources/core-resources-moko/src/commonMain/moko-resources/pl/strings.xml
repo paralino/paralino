@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Mapy nie są dostępne na tym urządzeniu.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Domyślne SDK Google Maps z mapami ulicznymi i satelitarnymi.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">SDK MapLibre z mapami OpenFreeMap. Tylko mapy uliczne.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Brak map satelitarnych</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Brak map satelitarnych</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Mapy satelitarne nie są dostępne u wybranego dostawcy. Proszę zmienić dostawcę map w ustawieniach.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK z mapami ulic i satelitarnymi MapTiler oraz mapami ulic OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Styl mapy ulic w trybie jasnym</string>
     <string name="setting_mapsProvider_style_dark_title">Styl mapy ulic w trybie ciemnym</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

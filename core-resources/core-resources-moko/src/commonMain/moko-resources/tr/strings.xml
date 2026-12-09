@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Haritalar bu cihazda mevcut değil.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Haritalar</string>
     <string name="setting_mapsProvider_googleMaps_info">Sokak ve uydu haritalarıyla standart Google Haritalar SDK\'sı.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Ücretsiz</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">OpenFreeMap haritalarıyla MapLibre SDK. Sadece sokak haritaları.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Uydu haritası yok</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Uydu haritası yok</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Seçilen sağlayıcı ile uydu haritaları mevcut değil. Lütfen ayarlarda harita sağlayıcınızı değiştirin.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK, MapTiler sokak ve uydu haritaları ile OpenFreeMap sokak haritalarını içerir.</string>
     <string name="setting_mapsProvider_style_light_title">Aydınlık mod sokak haritası stili</string>
     <string name="setting_mapsProvider_style_dark_title">Karanlık mod sokak haritası stili</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

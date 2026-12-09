@@ -739,55 +739,29 @@ class AppPrefs(
         val lightStyleKey = provider.userSettings.getString(keyMapSDKProviderLightStyle, "")
         val darkStyleKey = provider.userSettings.getString(keyMapSDKProviderDarkStyle, "")
 
-        val lightStyle = MapStyle.lightStyleFromKey(lightStyleKey)
-        val darkStyle = MapStyle.darkStyleFromKey(darkStyleKey)
+        val canUsePremium = hasPremiumMapStyles && !mapTilerStyleToken.isNullOrBlank()
+
+        val mapLibre = MapsSDKProvider.MAPLIBRE(
+            lightStyle = MapStyle.lightStyleFromKey(lightStyleKey)
+                .takeIf { canUsePremium || !it.isPremium }
+                ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
+            darkStyle = MapStyle.darkStyleFromKey(darkStyleKey)
+                .takeIf { canUsePremium || !it.isPremium }
+                ?: MapStyle.Dark.OPEN_FREE_MAP_DARK,
+            mapTilerStyleToken = if (canUsePremium) mapTilerStyleToken.orEmpty() else "",
+            mapTilerSatelliteToken = if (canUsePremium) mapTilerSatelliteToken.orEmpty() else ""
+        )
 
         val default = when {
             hasGoogleMaps -> MapsSDKProvider.GOOGLE
-            canUseMapLibre && hasPremiumMapStyles && !mapTilerStyleToken.isNullOrBlank() -> {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM(
-                    mapTilerStyleToken = mapTilerStyleToken,
-                    mapTilerSatelliteToken = mapTilerSatelliteToken ?: ""
-                )
-            }
-            canUseMapLibre -> MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE()
+            canUseMapLibre -> mapLibre
             else -> MapsSDKProvider.NONE
         }
 
-        val setting = MapsSDKProvider.fromKey(
-            key = settingKey,
-            mapTilerStyleToken = mapTilerStyleToken ?: "",
-            mapTilerSatelliteToken = mapTilerSatelliteToken ?: "",
-            lightStyle = lightStyle,
-            darkStyle = darkStyle
-        ) ?: default
-
-        return if (setting is MapsSDKProvider.MAPLIBRE && !canUseMapLibre) {
-            default
-        } else if (!hasPremiumMapStyles && setting.isPremium) {
-            if (canUseMapLibre) {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE(
-                    lightStyle = lightStyle,
-                    darkStyle = darkStyle
-                )
-            } else {
-                default
-            }
-        } else if (setting is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM && mapTilerStyleToken.isNullOrBlank()) {
-            if (canUseMapLibre) {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE(
-                    lightStyle = lightStyle,
-                    darkStyle = darkStyle
-                )
-            } else {
-                default
-            }
-        } else if (!hasGoogleMaps && setting == MapsSDKProvider.GOOGLE) {
-            default
-        } else if (setting is MapsSDKProvider.NONE) {
-            default
-        } else {
-            setting
+        return when (settingKey) {
+            MapsSDKProvider.GOOGLE.key -> if (hasGoogleMaps) MapsSDKProvider.GOOGLE else default
+            in MapsSDKProvider.MAPLIBRE.allKeys -> if (canUseMapLibre) mapLibre else default
+            else -> default
         }
     }
 

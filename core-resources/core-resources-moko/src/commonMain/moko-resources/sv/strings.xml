@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Kartor är inte tillgängliga på denna enhet.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Standard Google Maps SDK med gatu- och satellitkartor.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK med OpenFreeMap-kartor. Endast gatu kartor.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Inga satellitkartor</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Inga satellitkartor</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satellitkartor är inte tillgängliga med den valda leverantören. Vänligen ändra din kartleverantör i inställningarna.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK med MapTiler gatu- och satellitkartor samt OpenFreeMap gatu-kartor.</string>
     <string name="setting_mapsProvider_style_light_title">Ljust läge gatu kartstil</string>
     <string name="setting_mapsProvider_style_dark_title">Mörkt läge gatu kartstil</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

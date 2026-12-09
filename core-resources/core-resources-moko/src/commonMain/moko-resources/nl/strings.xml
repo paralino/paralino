@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Kaarten zijn niet beschikbaar op dit apparaat.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">Standaard Google Maps SDK met straat- en satellietkaarten.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Gratis</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK met OpenFreeMap-kaarten. Alleen straatkaarten.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Geen satellietkaarten</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Geen satellietkaarten</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satellietkaarten zijn niet beschikbaar bij de geselecteerde provider. Wijzig alstublieft uw kaartprovider in de instellingen.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK met MapTiler straat- en satellietkaarten en OpenFreeMap straatkaarten.</string>
     <string name="setting_mapsProvider_style_light_title">Lichtmodus straatkaartstijl</string>
     <string name="setting_mapsProvider_style_dark_title">Donkermodus straatkaartstijl</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

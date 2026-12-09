@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Karte nisu dostupne na ovom uređaju.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google karte</string>
     <string name="setting_mapsProvider_googleMaps_info">Zadani Google Maps SDK s uličnim i satelitskim kartama.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK s OpenFreeMap kartama. Samo ulične karte.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Nema satelitskih karata</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Nema satelitskih karata</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Satelitske karte nisu dostupne s odabranim pružateljem. Molimo promijenite svog pružatelja karata u postavkama.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK s MapTiler ulicama i satelitskim kartama te OpenFreeMap ulicama.</string>
     <string name="setting_mapsProvider_style_light_title">Stil ulične karte u svijetlom načinu</string>
     <string name="setting_mapsProvider_style_dark_title">Stil ulične karte u tamnom načinu</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>

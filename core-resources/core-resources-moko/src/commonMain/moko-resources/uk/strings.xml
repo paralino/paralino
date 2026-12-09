@@ -445,13 +445,8 @@
     <string name="setting_mapsProvider_none_info">Карти недоступні на цьому пристрої.</string>
     <string name="setting_mapsProvider_googleMaps_title">Google Maps</string>
     <string name="setting_mapsProvider_googleMaps_info">За замовчуванням елемент Google Maps SDK з вуличними та супутниковими картами.</string>
-    <string name="setting_mapsProvider_mapLibreFree_title">MapLibre Free</string>
-    <string name="setting_mapsProvider_mapLibreFree_info">MapLibre SDK з картами OpenFreeMap. Лише вуличні карти.</string>
-    <string name="setting_mapsProvider_mapLibreFree_tag">Без супутникових карт</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_title">Без супутникових карт</string>
     <string name="setting_mapsProvider_mapLibreFree_warning_message">Супутникові карти недоступні з обраним провайдером. Будь ласка, змініть свого постачальника карт в налаштуваннях.</string>
-    <string name="setting_mapsProvider_mapLibrePremium_title">MapLibre Premium</string>
-    <string name="setting_mapsProvider_mapLibrePremium_info">MapLibre SDK з вулицями та супутниковими картами MapTiler і вуличними картами OpenFreeMap.</string>
     <string name="setting_mapsProvider_style_light_title">Стиль вуличної карти в режимі світла</string>
     <string name="setting_mapsProvider_style_dark_title">Стиль вуличної карти в режимі темряви</string>
     <string name="setting_mapsProvider_style_openFreeMap">OpenFreeMap</string>
