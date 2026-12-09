@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.DeviceType
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.models.map.MapHomeScreenFocusType
 import app.paralino.core.presentation.map.BottomSheetPosition
 import app.paralino.core.presentation.map.MapHomeScreenState
@@ -449,6 +450,16 @@ fun BoxScope.MapHomeElementMainCards(
                             }
                         )
 
+                        MapCardSmallActionIcon(
+                            modifier = Modifier
+                                .padding(end = 8.dp),
+                            isVisible = !readyState.isPersonalSpace,
+                            icon = CoreAppIcons.Person.asPainterResource(),
+                            onClick = {
+                                onEvent(MapHomeScreenUiEvent.OnEditFocusedMemberClick)
+                            }
+                        )
+
                         MapCardCloseIconButton(
                             modifier = Modifier
                                 .padding(end = 12.dp),
@@ -635,7 +646,7 @@ private fun MapGroupOrSpacePickerTabs(
             Box(
                 modifier = Modifier
                     .height(56.dp)
-                    .padding(horizontal = 6.dp)
+                    .padding(horizontal = 5.5.dp)
                     .clip(RoundedCornerShape(100)),
             ) {
                 MapGroupPickerTab(
@@ -687,7 +698,7 @@ private fun MapGroupOrSpacePickerTabs(
                 modifier = Modifier
                     .size(
                         width = animateDpAsState(
-                            if (isPersonalSpace) 92.dp else 132.dp
+                            if (isPersonalSpace) 82.dp else 132.dp
                         ).value,
                         height = 56.dp
                     )
@@ -733,7 +744,7 @@ private fun MapGroupOrSpacePickerTabs(
             MapPersonalSpacePickerTab(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .width(80.dp)
+                    .width(70.dp)
                     .clickable(
                         interactionSource = if (isPersonalSpace) interactionSource else remember { MutableInteractionSource() },
                         indication = if (isPersonalSpace) indication else LocalIndication.current,
@@ -771,15 +782,40 @@ private fun MapGroupPickerTab(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End
     ) {
-        Spacer(modifier = Modifier.size(animateDpAsState(if (isSelected) 14.dp else 16.dp).value))
+        val imageType = remember(image) { image?.getImageType() }
+        Spacer(
+            modifier = Modifier.size(
+                animateDpAsState(
+                    when (imageType) {
+                        ImageType.fileWithKey -> if (isSelected) 0.dp else 16.dp
+                        else -> if (isSelected) 14.dp else 16.dp
+                    }
+                ).value
+            )
+        )
 
         if (image != null) {
             ImageModelImage(
                 imageModel = image,
                 useBackgroundForEmoji = false,
-                clipShape = CircleShape,
+                clipShape = RoundedCornerShape(100),
                 modifier = Modifier
-                    .size(animateDpAsState(if (isSelected) 56.dp else 40.dp).value)
+                    .size(
+                        width = animateDpAsState(
+                            when (imageType) {
+                                ImageType.fileWithKey -> if (isSelected) 74.dp else 38.dp
+                                else -> if (isSelected) 56.dp else 40.dp
+                            }
+                        ).value,
+                        height = animateDpAsState(
+                            animateDpAsState(
+                                when (imageType) {
+                                    ImageType.fileWithKey -> if (isSelected) 46.dp else 38.dp
+                                    else -> if (isSelected) 56.dp else 40.dp
+                                }
+                            ).value
+                        ).value,
+                    )
             )
         } else {
             Icon(
@@ -791,7 +827,16 @@ private fun MapGroupPickerTab(
             )
         }
 
-        Spacer(modifier = Modifier.size(animateDpAsState(if (isSelected) 10.dp else 4.dp).value))
+        Spacer(
+            modifier = Modifier.size(
+                animateDpAsState(
+                    when (imageType) {
+                        ImageType.fileWithKey -> if (isSelected) 6.dp else 8.dp
+                        else -> if (isSelected) 10.dp else 4.dp
+                    }
+                ).value
+            )
+        )
 
         Box(
             modifier = Modifier
@@ -829,17 +874,40 @@ private fun MapPersonalSpacePickerTab(
     image: ImageModel,
     isSelected: Boolean,
 ) {
+    val imageType = remember(image) { image.getImageType() }
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .padding(
+                start = when (imageType) {
+                    ImageType.fileWithKey -> if (isSelected) 0.dp else 3.dp
+                    else -> 0.dp
+                }
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        horizontalArrangement = when (imageType) {
+            ImageType.fileWithKey -> Arrangement.Start
+            else -> Arrangement.Center
+        }
     ) {
         ImageModelImage(
             imageModel = image,
             useBackgroundForEmoji = false,
-            clipShape = CircleShape,
+            clipShape = RoundedCornerShape(100),
             modifier = Modifier
-                .size(animateDpAsState(if (isSelected) 56.dp else 40.dp).value)
+                .size(
+                    width = animateDpAsState(
+                        when (imageType) {
+                            ImageType.fileWithKey -> if (isSelected) 70.dp else 38.dp
+                            else -> if (isSelected) 56.dp else 40.dp
+                        }
+                    ).value,
+                    height = animateDpAsState(
+                        when (imageType) {
+                            ImageType.fileWithKey -> if (isSelected) 44.dp else 38.dp
+                            else -> if (isSelected) 56.dp else 40.dp
+                        }
+                    ).value,
+                )
         )
     }
 }

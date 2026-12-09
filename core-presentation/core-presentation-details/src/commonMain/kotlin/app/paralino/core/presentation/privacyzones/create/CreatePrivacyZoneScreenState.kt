@@ -2,6 +2,8 @@ package app.paralino.core.presentation.privacyzones.create
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.PlaceZoneExpirationStatus
 import app.paralino.core.models.base.DeviceType
@@ -31,7 +33,7 @@ data class CreatePrivacyZoneScreenState constructor(
     val screenStep: CreatePrivacyZoneScreenStep,
     val editOnlyCurrentStep: Boolean,
     val name: String,
-    val image: ImageModel,
+    val image: ImageSelection,
     val nameSuggestions: List<SuggestionSectionChipData>,
     val address: TextFieldValue,
     val addressUiMode: PlaceAddressSearchUiMode,
@@ -133,7 +135,7 @@ data class CreatePrivacyZoneScreenState constructor(
                 screenStep = CreatePrivacyZoneScreenStep.ADDRESS,
                 editOnlyCurrentStep = false,
                 name = "",
-                image = ImageModel.emoji(Emojis.blackDot),
+                image = ImageModel.emoji(Emojis.blackDot).asSelection(),
                 nameSuggestions = nameSuggestions,
                 address = TextFieldValue(text = ""),
                 addressUiMode = if (lat == null || lng == null) {
@@ -195,7 +197,7 @@ sealed interface CreatePrivacyZoneScreenUiEvent {
     data class OnDurationChanged(val index: Int) : CreatePrivacyZoneScreenUiEvent
     data object OnExpirationEditRequested : CreatePrivacyZoneScreenUiEvent
     data class OnRadiusChanged(val index: Int) : CreatePrivacyZoneScreenUiEvent
-    data class OnImageChanged(val image: ImageModel) : CreatePrivacyZoneScreenUiEvent
+    data class OnImageChanged(val image: ImageSelection) : CreatePrivacyZoneScreenUiEvent
     data class OnAddressChanged(val address: TextFieldValue) : CreatePrivacyZoneScreenUiEvent
     data class OnNameSuggestionSelected(val suggestion: SuggestionSectionChipData) : CreatePrivacyZoneScreenUiEvent
     data class OnAddressSuggestionSelected(val suggestion: PlaceAddressSuggestion) : CreatePrivacyZoneScreenUiEvent
@@ -248,7 +250,8 @@ fun CreatePrivacyZoneScreenState.makeMapPin(): MapPinData {
         obsolete = false,
         hidden = false,
         title = state.name,
-        image = state.image,
+        // TODO map markers can't show new photos yet
+        image = state.image.existingModel ?: ImageModel.placeholder(),
         lat = state.lat ?: 0.0,
         lng = state.lng ?: 0.0,
         accuracy = state.radiusValue.meters.toFloat(),

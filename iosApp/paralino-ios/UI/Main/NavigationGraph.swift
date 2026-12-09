@@ -11,6 +11,7 @@ import shared
 enum NavigationGraph: Hashable {
     case settings(SettingsGraph)
     case home(HomeGraph)
+    case imagePicker(request: ImagePickerRequest)
 }
 
 enum EmailVerificationGraph: Hashable {
@@ -32,8 +33,9 @@ enum HomeGraph: Hashable {
     case groupJoinWelcome(groupId: String)
     case freePlanInfo
     case groupCreate(groupId: String?)
-    case groupDetail(groupId: String)
+    case groupDetail(groupId: String, focusedMemberId: String? = nil)
     case groupSettings(groupId: String)
+    case editMemberProfile(groupId: String, userId: String)
     case batteryNotificationsSettings(groupId: String)
     case sharingStart(groupId: String?, presentation: SharingStartPresentationType)
     case memberInvite(groupId: String?, code: String?, isOnboarding: Bool)

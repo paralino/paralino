@@ -8,12 +8,15 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import app.paralino.core.db.SqlDriverFactory
 import app.paralino.core.db.main.blocklist.BlocklistDao
 import app.paralino.core.db.main.blocklist.BlocklistEntity
+import app.paralino.core.db.main.common.ImagePathsDao
 import app.paralino.core.db.main.common.LogoutDao
 import app.paralino.core.db.main.common.RemoteConfigDao
 import app.paralino.core.db.main.common.RemoteConfigEntity
 import app.paralino.core.db.main.common.SharingContractDao
 import app.paralino.core.db.main.common.SharingContractEntity
 import app.paralino.core.db.main.groups.BatteryAlertEventEntity
+import app.paralino.core.db.main.groups.ContactDao
+import app.paralino.core.db.main.groups.ContactEntity
 import app.paralino.core.db.main.groups.GroupEntity
 import app.paralino.core.db.main.groups.GroupRelatedEntitiesDao
 import app.paralino.core.db.main.groups.MemberEntity
@@ -92,6 +95,7 @@ import kotlinx.coroutines.IO
         PlaceActivityEntity::class,
         GroupEntity::class,
         MemberEntity::class,
+        ContactEntity::class,
         MemberLocationEntity::class,
         PlaceEntity::class,
         PlaceSettingsEntity::class,
@@ -115,7 +119,7 @@ import kotlinx.coroutines.IO
         FalsePlaceAlertLocationEntity::class,
         WifiAnchorEntity::class,
     ],
-    version = 32,
+    version = 34,
     exportSchema = true
 )
 @ConstructedBy(AppMainDatabaseConstructor::class)
@@ -143,6 +147,8 @@ abstract class AppMainDatabase : RoomDatabase() {
     abstract fun pendingGroupJoinWelcomeDao(): PendingGroupJoinWelcomeDao
     abstract fun falsePlaceAlertLocationDao(): FalsePlaceAlertLocationDao
     abstract fun wifiAnchorDao(): WifiAnchorDao
+    abstract fun imagePathsDao(): ImagePathsDao
+    abstract fun contactDao(): ContactDao
 
     companion object {
         fun create(builder: SqlDriverFactory): AppMainDatabase {

@@ -44,7 +44,7 @@ import app.paralino.core.presentation.places.create.PlaceAddressSearchUiMode
 import app.paralino.core.resources.MokoResources.imageAsPainterResource
 import app.paralino.core.ui.components.EmbeddedSlider
 import app.paralino.core.ui.components.EmbeddedSliderSize
-import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.ui.theme.LocalScreenDimensionType
@@ -76,12 +76,13 @@ fun CreatePlaceMapStep(
                     .height(64.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
-                ImageModelImage(
-                    imageModel = state.image,
+                ImageSelectionImage(
+                    image = state.image,
                     modifier = Modifier
                         .size(56.dp)
                         .clickable { onImageClick() }
                         .align(Alignment.Bottom),
+                    photoBorder = true,
                 )
 
                 Spacer(modifier = Modifier.size(8.dp))

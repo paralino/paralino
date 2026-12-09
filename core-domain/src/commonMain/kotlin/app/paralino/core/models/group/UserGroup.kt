@@ -36,7 +36,8 @@ data class UserGroup constructor(
     val planExpiresAt: Instant?,
     val provider: String?,
     val createdAt: Instant?,
-    val groupPlans: List<EmbeddedGroupPlanModel>?
+    val groupPlans: List<EmbeddedGroupPlanModel>?,
+    val imagePath: String?,
 ) {
 
     val name: String get() = nameOrNull ?: "---"

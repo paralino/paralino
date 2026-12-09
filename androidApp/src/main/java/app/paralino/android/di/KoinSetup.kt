@@ -30,6 +30,7 @@ import app.paralino.android.remote.appwrite.AppWriteRemoteModule
 import app.paralino.android.remote.appwrite.DocumentsApi
 import app.paralino.android.remote.appwrite.FunctionsApi
 import app.paralino.android.remote.appwrite.RealtimeApi
+import app.paralino.android.remote.appwrite.StorageApi
 import app.paralino.android.remote.appwrite.UserApi
 import app.paralino.android.tracking.LocationInitHandler
 import app.paralino.android.tracking.LocationServiceLauncher
@@ -71,7 +72,10 @@ import app.paralino.core.presentation.billing.BillingScreenSourceType
 import app.paralino.core.presentation.groups.add_member.MemberInviteViewModel
 import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
+import app.paralino.core.presentation.groups.member_profile.EditMemberProfileViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
 import app.paralino.core.presentation.login.LoggedOutViewModel
@@ -141,6 +145,7 @@ import app.paralino.core.provider.PlatformUrlHandler
 import app.paralino.core.repo.api.IDocumentsApi
 import app.paralino.core.repo.api.IFunctionsApi
 import app.paralino.core.repo.api.IRealtimeApi
+import app.paralino.core.repo.api.IStorageApi
 import app.paralino.core.repo.api.IUserApi
 import app.paralino.core.repo.location.IGeofenceManager
 import app.paralino.core.repo.places.IPlacesActivityProcessor
@@ -190,6 +195,7 @@ object KoinSetup {
         single<IUserApi> { UserApi(get()) }
         single<IDocumentsApi> { DocumentsApi(get()) }
         single<IFunctionsApi> { FunctionsApi(get(), get()) }
+        single<IStorageApi> { StorageApi(get()) }
         single<IRealtimeApi> { RealtimeApi(get()) }
 
         single<IBillingProvider> { BillingProviderAndroid(androidApplication() as AppClass, get(), get(), get()) }
@@ -258,7 +264,7 @@ object KoinSetup {
         viewModel { MapHomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (startScreenType: LoginScreenUiType) -> LoginViewModel(get(), get(), get(), get(), startScreenType, get(), get()) }
-        viewModel { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get()) }
+        viewModel { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get(), get()) }
         viewModel { (groupId: String?, presentationType: SharingStartPresentationType) ->
             SharingStartViewModel(initialGroupId = groupId?.asGroupOrSpaceId(), presentationType, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
@@ -276,14 +282,16 @@ object KoinSetup {
                 premiumStatusManager = get()
             )
         }
-        viewModel { (groupID: String) -> GroupDetailViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (groupID: String, focusedMemberId: String?) -> GroupDetailViewModel(groupID, focusedMemberId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (groupID: String) -> GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (groupID: String, userId: String) -> EditMemberProfileViewModel(groupId = groupID, memberUserId = userId, get(), get(), get(), get(), get()) }
         viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { VerifyEmailViewModel(get(), get(), get(), get(), get()) }
         viewModel { ChangeEmailViewModel(get(), get(), get()) }
         viewModel { ChangePasswordViewModel(get(), get(), get(), get()) }
         viewModel { ConvertAccountViewModel(get(), get(), get()) }
-        viewModel { EditProfileViewModel(get(), get()) }
+        viewModel { EditProfileViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
         viewModel { RecoverKeysViewModel(get(), get(), get(), get()) }
         viewModel { PasswordConfirmationViewModel(get(), get(), get()) }
         viewModel { (userId: String, secret: String) -> ResetPasswordViewModel(userId = userId, secret = secret, get()) }
@@ -291,8 +299,8 @@ object KoinSetup {
         viewModel { (groupID: String, placeId: String) -> PlaceDetailViewModel(groupID, placeId, get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (groupID: String, isOnboarding: Boolean) -> PrivacyZonesViewModel(groupID, isOnboarding, get(), get(), get(), get(), get()) }
         viewModel { (groupID: String, zoneId: String) -> PrivacyZoneDetailViewModel(groupID, zoneId, get(), get(), get(), get(), get(), get()) }
-        viewModel { (groupID: String, placeId: String?, editStep: CreatePlaceScreenStep?, lat: Double?, lng: Double?) -> CreatePlaceViewModel(groupId = groupID, placeId = placeId, editStep = editStep, lat = lat, lng = lng, get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { (groupID: String, zoneId: String?, editStep: CreatePrivacyZoneScreenStep?, lat: Double?, lng: Double?) -> CreatePrivacyZoneViewModel(groupId = groupID, zoneId = zoneId, editStep = editStep, lat = lat, lng = lng, get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (groupID: String, placeId: String?, editStep: CreatePlaceScreenStep?, lat: Double?, lng: Double?) -> CreatePlaceViewModel(groupId = groupID, placeId = placeId, editStep = editStep, lat = lat, lng = lng, get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (groupID: String, zoneId: String?, editStep: CreatePrivacyZoneScreenStep?, lat: Double?, lng: Double?) -> CreatePrivacyZoneViewModel(groupId = groupID, zoneId = zoneId, editStep = editStep, lat = lat, lng = lng, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (rawDataType: RawPresentationDataType) -> RawDataPresentationViewModel(rawDataType, get(), get()) }
         viewModel { BlocklistViewModel(get()) }
         viewModel { UserDevicesViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),) }

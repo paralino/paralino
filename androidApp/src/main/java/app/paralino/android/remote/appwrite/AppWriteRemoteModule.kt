@@ -14,6 +14,7 @@ import io.appwrite.exceptions.AppwriteException
 import io.appwrite.services.Account
 import io.appwrite.services.Functions
 import io.appwrite.services.Realtime
+import io.appwrite.services.Storage
 import io.appwrite.services.TablesDB
 import kotlinx.coroutines.delay
 import java.net.UnknownHostException
@@ -30,6 +31,7 @@ class AppWriteRemoteModule(
     internal val tablesDB: TablesDB by lazy { TablesDB(client) }
     internal val functions: Functions by lazy { Functions(client) }
     internal val realtime: Realtime by lazy { Realtime(client) }
+    internal val storage: Storage by lazy { Storage(client) }
 
     private val client: Client by lazy {
         Client(

@@ -1,6 +1,8 @@
 package app.paralino.core
 
 import app.paralino.core.db.AppPrefs
+import app.paralino.core.domain.image.ImageCleanupUseCase
+import app.paralino.core.domain.image.ImageDownloadMonitor
 import app.paralino.core.domain.location.ActiveSharingEngine
 import app.paralino.core.domain.user.ExpiredSessionHandler
 import app.paralino.core.domain.user.LogoutUseCase
@@ -33,7 +35,9 @@ class CoreAppManager(
     private val expiredSessionHandler: ExpiredSessionHandler,
     private val sessionRenewalHandler: SessionRenewalHandler,
     private val appConfig: AppConfigRepository,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val imageCleanupUseCase: ImageCleanupUseCase,
+    private val imageDownloadMonitor: ImageDownloadMonitor,
 ) {
 
     private var sessionMonitorJob: Job? = null
@@ -88,10 +92,18 @@ class CoreAppManager(
                     .launchIn(scopeProvider.defaultIOScope)
 
                 activeSharingEngine.startMonitoring()
+
+                scopeProvider.defaultIOScope.launch {
+                    imageCleanupUseCase.cleanup()
+                }
+
+                imageDownloadMonitor.start()
             }
+
             AppHost.IOS_NOTIFICATION_EXTENSION -> {
                 // do nothing
             }
+
             AppHost.IOS_LOCATION_EXTENSION -> {
                 // do nothing
             }

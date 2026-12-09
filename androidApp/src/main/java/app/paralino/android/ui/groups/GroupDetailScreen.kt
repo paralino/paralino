@@ -28,11 +28,12 @@ import org.koin.core.parameter.parametersOf
 fun GroupDetailScreen(
     appState: MainAppState,
     groupId: String?,
+    focusedMemberId: String? = null,
 ) {
     if (groupId.isNullOrBlank()) {
         DefaultEmptyState(content = stringResource(MR.strings.group_load_error))
     } else {
-        GroupDetailScreen(appState = appState, groupId = groupId)
+        GroupDetailScreen(appState = appState, groupId = groupId, focusedMemberId = focusedMemberId)
     }
 }
 
@@ -41,7 +42,8 @@ fun GroupDetailScreen(
 private fun GroupDetailScreen(
     appState: MainAppState,
     groupId: String,
-    vm: GroupDetailViewModel = koinViewModel { parametersOf(groupId) },
+    focusedMemberId: String?,
+    vm: GroupDetailViewModel = koinViewModel { parametersOf(groupId, focusedMemberId) },
 ) {
 
     val locationPermissionHandler = rememberLocationPermissionHandler(
@@ -67,7 +69,7 @@ private fun GroupDetailScreen(
     ) {
         GroupDetailScreenCore(
             appState = appState,
-            vm = koinViewModel { parametersOf(groupId) },
+            vm = vm,
             groupId = groupId,
             contentPadding = remember { PaddingValues() },
             openMemberAdd = {
@@ -108,6 +110,11 @@ private fun GroupDetailScreen(
                     AppScreen.Common.RawDataScreen(
                         RawPresentationDataType.GroupMemberPresentation(it)
                     )
+                )
+            },
+            openEditMemberProfile = { userId ->
+                appState.navController.navigate(
+                    AppScreen.MainHome.EditMemberProfile(groupId = groupId, userId = userId)
                 )
             },
             openSharing = {

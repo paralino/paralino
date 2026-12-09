@@ -20,7 +20,7 @@ data class UserMe constructor(
     val passwordUpdate: Instant? = null,
 
     @Contextual
-    val data: CryptoResource<UserMeData> = CryptoResource.NotInitialized
+    val data: CryptoResource<UserMeData> = CryptoResource.NotInitialized,
 ) {
 
     val name: String get() = data.data?.userName ?: "---"
@@ -37,6 +37,7 @@ data class UserMe constructor(
 
 @Serializable
 data class UserMeData constructor(
-    val userImage: ImageModel? = null,
-    val userName: String = ""
+    val userName: String,
+    val userImage: ImageModel?,
+    val imagePath: String?
 )

@@ -279,7 +279,7 @@ class PlaceSensitivityViewModel(
                         }
                     )
 
-                    placesRepo.updatePlace(newPlace)
+                    placesRepo.updatePlace(place = newPlace, newImage = null)
                         .mapToPayload<Unit, Unit>()
                         .onEach { data ->
                             _uiState.update { state ->

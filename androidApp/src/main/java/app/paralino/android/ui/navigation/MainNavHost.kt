@@ -15,6 +15,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.paralino.android.presentation.settings.generic.NotificationSocketSettingsViewModel
 import app.paralino.android.ui.groups.BatteryNotificationsScreen
 import app.paralino.android.ui.groups.GroupCreateScreen
+import app.paralino.android.ui.groups.EditMemberProfileScreen
 import app.paralino.android.ui.groups.GroupDetailScreen
 import app.paralino.android.ui.groups.GroupSettingsScreen
 import app.paralino.android.ui.history.LocationHistoryDeleteScreen
@@ -60,6 +61,7 @@ import app.paralino.android.ui.settings.profile.ChangePasswordScreen
 import app.paralino.android.ui.settings.profile.ConvertAccountScreen
 import app.paralino.android.ui.settings.profile.EditProfileScreen
 import app.paralino.android.ui.settings.profile.UserDevicesScreen
+import app.paralino.android.ui.shared.ImagePickerScreen
 import app.paralino.android.ui.share.SharingStartScreen
 import app.paralino.core.presentation.login.LoginScreenState
 import app.paralino.core.presentation.login.LoginScreenUiType
@@ -127,7 +129,10 @@ fun EntryProviderScope<NavKey>.homeEntries(
         MapHomeScreen(appState = appState, groupId = it.groupId, onClose = onAppClose)
     }
     entry<AppScreen.MainHome.GroupDetails> {
-        GroupDetailScreen(appState = appState, groupId = it.groupId)
+        GroupDetailScreen(appState = appState, groupId = it.groupId, focusedMemberId = it.focusedMemberId)
+    }
+    entry<AppScreen.MainHome.EditMemberProfile> {
+        EditMemberProfileScreen(appState = appState, groupId = it.groupId, userId = it.userId)
     }
     entry<AppScreen.MainHome.GroupSettings> {
         GroupSettingsScreen(appState = appState, groupId = it.groupId)
@@ -339,6 +344,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(appState: MainAppState) {
 }
 
 fun EntryProviderScope<NavKey>.commonEntries(appState: MainAppState) {
+    entry<AppScreen.Common.ImagePicker> {
+        ImagePickerScreen(appState = appState, request = it.request)
+    }
     entry<AppScreen.Common.RawDataScreen> {
         RawDataScreen(appState = appState, type = it.type)
     }
@@ -371,6 +379,9 @@ fun EntryProviderScope<NavKey>.loggedOutEntries(appState: MainAppState) {
     }
     entry<AppScreen.LoggedOut.ProfileSetup> {
         ProfileSetupScreen(appState)
+    }
+    entry<AppScreen.Common.ImagePicker> {
+        ImagePickerScreen(appState = appState, request = it.request)
     }
     entry<AppScreen.LoggedOut.AccountRecovery> {
         RecoverKeysScreen(appState)

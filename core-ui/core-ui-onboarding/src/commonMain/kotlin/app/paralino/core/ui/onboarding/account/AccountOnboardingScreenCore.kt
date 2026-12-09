@@ -32,6 +32,7 @@ fun AccountOnboardingScreenCore(
     openSharingScreen: (GroupOrSpaceId) -> Unit,
     askNotificationPermission: () -> Unit,
     openGroupJoinWelcome: (groupId: String) -> Unit,
+    openEditProfile: () -> Unit,
 ) {
 
     MessageDispatcherEffect(vm, appState)
@@ -44,6 +45,7 @@ fun AccountOnboardingScreenCore(
                 is AccountOnboardingScreenEvent.SharePersonalCode -> onSharePersonalCode(event.code)
                 AccountOnboardingScreenEvent.OpenPersonalCodes -> openPersonalCodes()
                 AccountOnboardingScreenEvent.OpenGroupCreate -> onCreateGroup()
+                AccountOnboardingScreenEvent.OpenEditProfile -> openEditProfile()
                 is AccountOnboardingScreenEvent.OpenGroupJoinWelcome -> openGroupJoinWelcome(event.groupId)
                 is AccountOnboardingScreenEvent.OpenPaywall -> openPaywall(event.type)
                 is AccountOnboardingScreenEvent.OpenSharingStart -> openSharingScreen(event.groupId)

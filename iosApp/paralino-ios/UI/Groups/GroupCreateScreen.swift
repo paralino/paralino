@@ -12,7 +12,6 @@ struct GroupCreateScreen: View {
     
     @Binding var path: [NavigationGraph]
     @StateObject var appState: ViewModelFactoryIOS<CreateGroupViewModel>
-    @State var bottomSheet: BottomSheetPickerTypeEmojiPickerBottomSheet? = nil
     
     var body: some View {
         ZStack {
@@ -20,8 +19,8 @@ struct GroupCreateScreen: View {
             ComposeRepresentable {
                 ScreensIOS.shared.home.GroupCreateScreenVC(
                     vm: appState.vm,
-                    onBottomSheetAction: { screen in
-                        bottomSheet = screen
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     groupUpdated: { newGroupId in
                         if appState.vm.isGroupCreate() {
@@ -32,10 +31,6 @@ struct GroupCreateScreen: View {
                     }
                 )
             }
-        }
-        .photoPickerSheet($bottomSheet) { image in
-            appState.vm.updateImage(image: image)
-            bottomSheet = nil
         }
     }
     

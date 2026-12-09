@@ -46,6 +46,8 @@
     <string name="error_something_wrong">Something went wrong!</string>
     <string name="error_something_wrong_http">Something went wrong! [%d]</string>
     <string name="error_generic_snacbar">Oops, please try again.</string>
+    <string name="error_image_too_large">This image is too large.</string>
+    <string name="error_image_invalid">This image could not be used. Try a different one.</string>
     <string name="error_still_loading_snackbar">Refreshing, **please try again in a few seconds.**</string>
     <string name="error_location_permission_missing_sheet_message">Location permission is **required** in order to successfully track and share your location with others.</string>
     <string name="error_location_precise_permission_missing_sheet_message">Please grant **precise location permission** in order to successfully track and share your location with others.</string>
@@ -186,6 +188,10 @@
     <string name="onboarding_step_privacyZonesIntro_title">Privacy zones are here</string>
     <string name="onboarding_step_privacyZonesIntro_title_tag">Privacy zones</string>
     <string name="onboarding_step_privacyZonesIntro_info">Privacy zone **protects** your actual location in places where you need a little privacy.\nVisible only to you.</string>
+    <string name="onboarding_step_profileImagesIntro_title">Profile photos are here</string>
+    <string name="onboarding_step_profileImagesIntro_title_tag">Profile photos</string>
+    <string name="onboarding_step_profileImagesIntro_info">Swap your icon for **your own photo**, so everyone in your group can spot you on the map at a glance.</string>
+    <string name="onboarding_step_profileImagesIntro_encryption_info">Your photo stays **end-to-end encrypted**, just like your location.</string>
     <string name="onboarding_step_personalSpace_title_currentUsers">Paralino + You</string>
     <string name="onboarding_step_personalSpace_title_newUsers">Connect your devices</string>
     <string name="onboarding_step_personalSpace_info_currentUsers">Now you have a special place to manage and keep track of your own devices.</string>
@@ -256,6 +262,12 @@
     <string name="settings_account_info_push_token">Push token:\n**%s**</string>
     <string name="settings_account_info_member_since">Member since **%s**</string>
     <string name="settings_profile_name_placeholder">Your name*</string>
+    <string name="settings_profile_other_groups">In other groups</string>
+    <string name="settings_profile_other_groups_info">Selected groups will also get this profile when you save.</string>
+    <string name="member_contact_edit">Edit contact</string>
+    <string name="member_contact_info">Only visible to you</string>
+    <string name="member_contact_original">Original profile</string>
+    <string name="member_contact_reset">Reset to original</string>
     <string name="settings_section_general_title">Info &amp; support</string>
     <string name="setting_title_share">Share with friends</string>
     <string name="setting_title_rate">Give some stars 🌟🌟🌟🌟🌟</string>
@@ -836,6 +848,14 @@
     <string name="group_create_name_placeholder">Group name</string>
     <string name="group_create_button_text">Create group</string>
     <string name="group_create_suggestions_header">Suggestions</string>
+    <string name="image_picker_own_photo_header">Your own photo</string>
+    <string name="image_picker_photos_button">Photos</string>
+    <string name="image_picker_files_button">Files</string>
+    <string name="image_picker_camera_button">Camera</string>
+    <string name="image_picker_camera_permission_denied">Camera access is off. Allow it in settings to take a photo.</string>
+    <string name="image_picker_icons_header">Icons</string>
+    <string name="image_picker_crop_hint">Pinch to zoom and rotate, drag to move</string>
+    <string name="image_picker_too_large">Image is too large, please pick one under %d MB.</string>
     <string name="group_create_suggestion_family">Family</string>
     <string name="group_create_suggestion_friends">Friends</string>
     <string name="group_create_suggestion_couple">Two of us</string>

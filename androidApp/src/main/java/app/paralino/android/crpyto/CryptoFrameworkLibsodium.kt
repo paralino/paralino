@@ -123,12 +123,32 @@ class CryptoFrameworkLibsodium : ICryptoServiceProvider {
         }
     }
 
+    override fun encryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        val decodedKey = key.decodeAsCipherPayload()
+        if (decodedKey.algorithm != CipherAlgType.DEFAULT) {
+            throw UnsupportedEncryptionSchemeException("algorithm: ${decodedKey.algorithm}")
+        }
+        return encryptBytesWithSymmetricKey(
+            messageBytes = data,
+            key = decodedKey.decodeData()
+        )
+    }
+
     private fun encryptDataWithSymmetricKey(
         data: String,
         key: ByteArray
     ): ByteArray {
+        return encryptBytesWithSymmetricKey(
+            messageBytes = paraSodium.bytes(data),
+            key = key
+        )
+    }
+
+    private fun encryptBytesWithSymmetricKey(
+        messageBytes: ByteArray,
+        key: ByteArray
+    ): ByteArray {
         val nonce = paraSodium.nonce(AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES)
-        val messageBytes: ByteArray = paraSodium.bytes(data)
         val cipherBytes = ByteArray(AEAD.XCHACHA20POLY1305_IETF_ABYTES + messageBytes.size)
 
         val result = paraSodium.cryptoAeadXChaCha20Poly1305IetfEncrypt(
@@ -192,8 +212,22 @@ class CryptoFrameworkLibsodium : ICryptoServiceProvider {
         }
     }
 
+    override fun decryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        val decodedKey = key.decodeAsCipherPayload()
+        if (decodedKey.algorithm != CipherAlgType.DEFAULT) {
+            throw UnsupportedEncryptionSchemeException("algorithm: ${decodedKey.algorithm}")
+        }
+        return decryptBytesWithSymmetricKey(source = data, key = decodedKey.decodeData())
+    }
+
     private fun decryptDataWithSymmetricKey(cipher: CipherAlg, key: ByteArray): String {
-        val source = cipher.decodeData()
+        return paraSodium.str(decryptBytesWithSymmetricKey(source = cipher.decodeData(), key = key))
+    }
+
+    private fun decryptBytesWithSymmetricKey(source: ByteArray, key: ByteArray): ByteArray {
+        if (source.size < AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES + AEAD.XCHACHA20POLY1305_IETF_ABYTES) {
+            throw DecryptionException(type = "symmetric", message = "Message too short.")
+        }
         val nonce = source.sliceArray(0 until AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES)
         val cipherBytes =
             source.sliceArray(AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES until source.size)
@@ -214,7 +248,7 @@ class CryptoFrameworkLibsodium : ICryptoServiceProvider {
             throw DecryptionException(type = "symmetric", message = "Could not decrypt message.")
         }
 
-        return paraSodium.str(messageBytes)
+        return messageBytes
     }
 
     override fun deriveSymmetricKey(

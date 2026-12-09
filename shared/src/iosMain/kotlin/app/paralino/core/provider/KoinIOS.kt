@@ -53,7 +53,10 @@ import app.paralino.core.presentation.common.NetworkQualityMonitor
 import app.paralino.core.presentation.groups.add_member.MemberInviteViewModel
 import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
+import app.paralino.core.presentation.groups.member_profile.EditMemberProfileViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
 import app.paralino.core.presentation.login.LoggedOutViewModel
@@ -109,6 +112,8 @@ import app.paralino.core.presentation.settings.location.LocationSettingsViewMode
 import app.paralino.core.presentation.settings.passwordchange.ChangePasswordViewModel
 import app.paralino.core.presentation.share.SharingStartPresentationType
 import app.paralino.core.presentation.share.SharingStartViewModel
+import app.paralino.core.ui.EncryptedImageLoaderIOS
+import app.paralino.core.ui.components.EncryptedImageLoader
 import app.paralino.core.repo.LocationSharingManager
 import app.paralino.core.repo.api.DocumentApiWrapper
 import app.paralino.core.repo.api.FunctionsApiWrapper
@@ -118,9 +123,12 @@ import app.paralino.core.repo.api.IFunctionsApi
 import app.paralino.core.repo.api.IFunctionsApiIOS
 import app.paralino.core.repo.api.IRealtimeApi
 import app.paralino.core.repo.api.IRealtimeApiIOS
+import app.paralino.core.repo.api.IStorageApi
+import app.paralino.core.repo.api.IStorageApiIOS
 import app.paralino.core.repo.api.IUserApi
 import app.paralino.core.repo.api.IUserApiIOS
 import app.paralino.core.repo.api.RealtimeApiWrapperIOS
+import app.paralino.core.repo.api.StorageApiWrapper
 import app.paralino.core.repo.api.UserApiWrapperIOS
 import app.paralino.core.repo.base.AppConfigRepository
 import app.paralino.core.repo.base.RemoteConfigRepository
@@ -170,6 +178,7 @@ object KoinIOS {
         userApi: (IRemoteModule, AppBuildConfig) -> IUserApiIOS,
         functionsApi: (IRemoteModule, AppBuildConfig) -> IFunctionsApiIOS,
         realtimeApi: (IRemoteModule, AppBuildConfig) -> IRealtimeApiIOS,
+        storageApi: (IRemoteModule, AppBuildConfig) -> IStorageApiIOS,
         cryptoServiceProvider: () -> ICryptoServiceProviderIOS,
         valueFormatter: (AppPrefs) -> IValueFormatter,
         appUpdateManager: () -> IAppUpdateManager,
@@ -197,6 +206,7 @@ object KoinIOS {
                     single { UserApiWrapperIOS(userApi(get(), get())) } bind IUserApi::class
                     single { FunctionsApiWrapper(functionsApi(get(), get())) } bind IFunctionsApi::class
                     single { RealtimeApiWrapperIOS(realtimeApi(get(), get()), get()) } bind IRealtimeApi::class
+                    single { StorageApiWrapper(storageApi(get(), get())) } bind IStorageApi::class
                     single { CoroutineScopeProvider() } bind ICoroutineScopeProvider::class
                     single {
                         val driverFactory = SqlDriverFactory(get())
@@ -215,6 +225,7 @@ object KoinIOS {
                     single { IOSNSEPrivacyZoneCreatedNotificationProcessor(get(), get(), get(), get()) }
                     single { IOSNSEPushNotificationHandler(get(), get(), get(), get()) }
                     single { PlatformUrlHandler() } bind IPlatformUrlHandler::class
+                    single { EncryptedImageLoaderIOS(get(), get(), get()) }
 
                     when (appBuildConfig.appHost) {
                         AppHost.MAIN_APP -> {
@@ -257,7 +268,7 @@ object KoinIOS {
             factory { (startScreenType: LoginScreenUiType) ->
                 LoginViewModel(get(), get(), get(), get(), startScreenType, get(), get())
             }
-            factory { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get()) }
+            factory { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get(), get()) }
             factory { (groupID: String?, presentationType: SharingStartPresentationType) ->
                 SharingStartViewModel(groupID?.asGroupOrSpaceId(), presentationType, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
             }
@@ -275,17 +286,19 @@ object KoinIOS {
                     premiumStatusManager = get()
                 )
             }
-            factory { (groupID: String) ->
-                GroupDetailViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+            factory { (groupID: String, focusedMemberId: String?) ->
+                GroupDetailViewModel(groupID, focusedMemberId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
             }
             factory { (groupID: String) ->
                 GroupSettingsViewModel(groupID, get(), get(), get(), get(), get(), get(), get(), get())
             }
+            factory { (groupID: String, userId: String) -> EditMemberProfileViewModel(groupId = groupID, memberUserId = userId, get(), get(), get(), get(), get()) }
             factory { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
             factory { ChangeEmailViewModel(get(), get(), get()) }
             factory { ChangePasswordViewModel(get(), get(), get(), get()) }
             factory { ConvertAccountViewModel(get(), get(), get()) }
-            factory { EditProfileViewModel(get(), get()) }
+            factory { EditProfileViewModel(get(), get(), get(), get(), get(), get()) }
+            factory { (request: ImagePickerRequest) -> ImagePickerViewModel(request, get()) }
             factory { RecoverKeysViewModel(get(), get(), get(), get()) }
             factory { PasswordConfirmationViewModel(get(), get(), get()) }
             factory { VerifyEmailViewModel(get(), get(), get(), get(), get()) }
@@ -346,7 +359,8 @@ object KoinIOS {
                     refreshEverythingUseCase = get(),
                     valueFormatter = get(),
                     placeAddressSearch = get(),
-                    cachedLocation = get()
+                    cachedLocation = get(),
+                    imagePickerResultsDistributor = get()
                 )
             }
             factory { (groupID: String, zoneId: String?, editStep: CreatePrivacyZoneScreenStep?, lat: Double?, lng: Double?) ->
@@ -365,7 +379,8 @@ object KoinIOS {
                     placeAddressSearch = get(),
                     cachedLocation = get(),
                     getMemberWithLocations = get(),
-                    userRepo = get()
+                    userRepo = get(),
+                    imagePickerResultsDistributor = get()
                 )
             }
             factory { (rawDataType: RawPresentationDataType) ->
@@ -427,6 +442,8 @@ object KoinIOS {
         val nseNotificationHandler: IOSNSEPushNotificationHandler get() = get()
         val placeActivityUploadEngine: PlaceActivityUploadEngine get() = get()
         val sharingContractFilter: LocationSharingContractFilter get() = get()
+        val encryptedImageLoader: EncryptedImageLoader get() = get()
+        val encryptedImageLoaderIOS: EncryptedImageLoaderIOS get() = get()
     }
 
     object ViewModels : KoinComponent {
@@ -436,6 +453,7 @@ object KoinIOS {
 
         val welcomeVM get() = get<LoggedOutViewModel>()
         val editProfileVM get() = get<EditProfileViewModel>()
+        fun imagePickerVM(request: ImagePickerRequest) = get<ImagePickerViewModel> { parametersOf(request) }
         val accountOnboardingVM get() = get<AccountOnboardingViewModel>()
         val recoverKeysVM get() = get<RecoverKeysViewModel>()
         val passwordConfirmationVM get() = get<PasswordConfirmationViewModel>()
@@ -454,7 +472,8 @@ object KoinIOS {
             get<RawDataPresentationViewModel> { parametersOf(type) }
 
         fun groupCreateVM(groupId: String?) = get<CreateGroupViewModel> { parametersOf(groupId) }
-        fun groupDetailVM(groupId: String) = get<GroupDetailViewModel> { parametersOf(groupId) }
+        fun groupDetailVM(groupId: String, focusedMemberId: String?) = get<GroupDetailViewModel> { parametersOf(groupId, focusedMemberId) }
+        fun editMemberProfileVM(groupId: String, userId: String) = get<EditMemberProfileViewModel> { parametersOf(groupId, userId) }
         fun groupSettingsVM(groupId: String) = get<GroupSettingsViewModel> { parametersOf(groupId) }
         fun groupBatterySettingsVM(groupId: String) = get<BatteryNotificationsViewModel> { parametersOf(groupId) }
         fun memberInviteVM(groupId: String?, code: String?, isOnboarding: Boolean) =

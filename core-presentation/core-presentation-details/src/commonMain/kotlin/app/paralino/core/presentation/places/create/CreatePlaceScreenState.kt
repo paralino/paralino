@@ -2,6 +2,8 @@ package app.paralino.core.presentation.places.create
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.resources.moko.*
 import app.paralino.core.models.base.DeviceType
 import app.paralino.core.models.base.GroupOrSpaceId
@@ -26,7 +28,7 @@ data class CreatePlaceScreenState constructor(
     val screenStep: CreatePlaceScreenStep,
     val editOnlyCurrentStep: Boolean,
     val name: String,
-    val image: ImageModel,
+    val image: ImageSelection,
     val nameSuggestions: List<SuggestionSectionChipData>,
     val address: TextFieldValue,
     val addressUiMode: PlaceAddressSearchUiMode,
@@ -114,7 +116,7 @@ data class CreatePlaceScreenState constructor(
                 screenStep = CreatePlaceScreenStep.NAME_AND_IMAGE,
                 editOnlyCurrentStep = false,
                 name = "",
-                image = ImageModel.emoji(Emojis.circles.random()),
+                image = ImageModel.emoji(Emojis.circles.random()).asSelection(),
                 nameSuggestions = nameSuggestions,
                 address = TextFieldValue(text = ""),
                 addressUiMode = if (lat == null || lng == null) {
@@ -180,7 +182,7 @@ sealed interface CreatePlaceScreenUiEvent {
     data class OnMapPositionChanged(val position: LatLng) : CreatePlaceScreenUiEvent
     data class OnNameChanged(val name: String) : CreatePlaceScreenUiEvent
     data class OnRadiusChanged(val radiusMeters: Int) : CreatePlaceScreenUiEvent
-    data class OnImageChanged(val image: ImageModel) : CreatePlaceScreenUiEvent
+    data class OnImageChanged(val image: ImageSelection) : CreatePlaceScreenUiEvent
     data class OnAddressChanged(val address: TextFieldValue) : CreatePlaceScreenUiEvent
     data class OnNameSuggestionSelected(val suggestion: SuggestionSectionChipData) : CreatePlaceScreenUiEvent
     data class OnAddressSuggestionSelected(val suggestion: PlaceAddressSuggestion) : CreatePlaceScreenUiEvent
@@ -204,7 +206,8 @@ fun CreatePlaceScreenState.makeMapPin(): MapPinData {
         obsolete = false,
         hidden = false,
         title = state.name,
-        image = state.image,
+        // TODO map markers can't show new photos yet
+        image = state.image.existingModel ?: ImageModel.placeholder(),
         lat = state.lat ?: 0.0,
         lng = state.lng ?: 0.0,
         accuracy = state.radiusMeters.toFloat(),

@@ -24,6 +24,7 @@ import app.paralino.core.presentation.map.MapMarkerStyle
 import app.paralino.core.presentation.map.MapPinData
 import app.paralino.core.presentation.map.MapPinType
 import app.paralino.core.ui.components.MapMarkerContent
+import app.paralino.core.ui.components.rememberEncryptedImage
 import app.paralino.core.ui.theme.AppColors
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.image
@@ -186,11 +187,14 @@ fun MapLibreMapCircle(
 private fun mapMarkerIcon(
     state: MapPinData,
 ): ImageBitmap {
+    // the marker is drawn into a bitmap once, so it has to be redrawn when the photo is loaded
+    val photo = state.image?.let { rememberEncryptedImage(it) }
     val keys = listOfNotNull(
         state.active,
         state.focused,
         state.image,
-        state.markerStyle
+        state.markerStyle,
+        photo
     ).toTypedArray()
 
     return rememberComposeImageBitmap(*keys) {

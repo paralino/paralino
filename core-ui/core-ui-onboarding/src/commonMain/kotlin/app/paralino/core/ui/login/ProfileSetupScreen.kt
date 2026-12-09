@@ -10,11 +10,9 @@ import app.paralino.core.resources.moko.*
 import app.paralino.core.presentation.settings.editprofile.EditProfileScreenState
 import app.paralino.core.presentation.settings.editprofile.EditProfileViewModel
 import app.paralino.core.ui.CoreUiState
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.settings.profile.EditProfileScreen
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
@@ -22,7 +20,7 @@ fun ProfileSetupScreenCore(
     modifier: Modifier = Modifier,
     appState: CoreUiState,
     vm: EditProfileViewModel,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: () -> Unit,
 ) {
 
     MessageDispatcherEffect(vm, appState)
@@ -40,8 +38,12 @@ fun ProfileSetupScreenCore(
         EditProfileScreen(
             state = uiState,
             canShakeImage = true,
-            onImageClick = { onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.userEmojis)) },
+            showOtherGroups = false,
+            onImageClick = { onPickImage() },
             onNameChange = { vm.onNameChange(it) },
+            onOtherGroupClick = {},
+            onGroupToggle = {},
+            onAllGroupsToggle = {},
             onConfirm = { vm.proceed() }
         )
     }

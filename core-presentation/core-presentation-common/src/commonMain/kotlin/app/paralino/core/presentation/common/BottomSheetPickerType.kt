@@ -3,7 +3,6 @@ package app.paralino.core.presentation.common
 import app.paralino.core.models.base.PlanConfig
 
 sealed interface BottomSheetPickerType {
-    data class EmojiPickerBottomSheet(val emojis: List<String>) : BottomSheetPickerType
     data class GroupPickerBottomSheet(
         val onlyShowGroups: Boolean,
         val showPersonalSpace: Boolean,

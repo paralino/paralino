@@ -30,7 +30,6 @@ import app.paralino.core.resources.moko.*
 import app.paralino.core.models.Payload
 import app.paralino.core.models.data
 import app.paralino.core.presentation.common.AlertDialogAction
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.presentation.places.create.CreatePlaceScreenEvent
 import app.paralino.core.presentation.places.create.CreatePlaceScreenState
 import app.paralino.core.presentation.places.create.CreatePlaceScreenStep
@@ -47,7 +46,6 @@ import app.paralino.core.ui.components.dialogs.LoadingDialog
 import app.paralino.core.ui.components.dialogs.Show
 import app.paralino.core.ui.groups.components.InitialGroupContentCreationComponent
 import app.paralino.core.ui.theme.LocalScreenDimensionType
-import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -58,7 +56,7 @@ fun CreatePlaceScreenCore(
     appState: CoreUiState,
     vm: CreatePlaceViewModel,
     onNavigateBack: () -> Unit,
-    onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+    onPickImage: () -> Unit,
     mapContent: @Composable (CreatePlaceScreenState) -> Unit,
 ) {
 
@@ -178,7 +176,7 @@ fun CreatePlaceScreenCore(
                     focusRequester = focusRequester,
                     state = finalState.data,
                     onImageClick = {
-                        onBottomSheetAction(BottomSheetPickerType.EmojiPickerBottomSheet(Emojis.groupEmojis))
+                        onPickImage()
                     },
                     onEvent = vm::onEvent,
                     mapContent = mapContent

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,7 @@ import app.paralino.core.ui.components.AppButtonState
 import app.paralino.core.ui.components.BaseOnboardingScreen
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.FilledButton
-import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.NoticeInfoChip
@@ -278,9 +279,10 @@ private fun MemberInviteScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ImageModelImage(
-                        imageModel = loadedState.userImage,
-                        modifier = Modifier.size(70.dp)
+                    ImageSelectionImage(
+                        image = loadedState.userImage,
+                        modifier = Modifier.size(70.dp),
+                        clipShape = RoundedCornerShape(8.dp)
                     )
                     Spacer(modifier = Modifier.size(10.dp))
                     Text(text = loadedState.userName, style = MaterialTheme.typography.h5)

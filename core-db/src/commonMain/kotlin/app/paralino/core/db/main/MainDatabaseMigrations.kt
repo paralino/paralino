@@ -362,6 +362,35 @@ object MainDatabaseMigrations {
         }
     }
 
+    private val MIGRATION_32_33 = object : Migration(32, 33) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE groupEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE memberEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE placeEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE personalCodeEntity ADD COLUMN imagePath TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE userEntity ADD COLUMN user_data_imagePath TEXT DEFAULT NULL")
+        }
+    }
+
+    private val MIGRATION_33_34 = object : Migration(33, 34) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `contactEntity` (
+                    `id` TEXT NOT NULL,
+                    `ownerUserId` TEXT NOT NULL,
+                    `contactUserId` TEXT NOT NULL,
+                    `groupId` TEXT NOT NULL,
+                    `data` TEXT NOT NULL,
+                    `userKeyVersion` INTEGER NOT NULL,
+                    `imagePath` TEXT,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     val migrations: List<Migration> = listOf(
         MIGRATION_1_2,
         MIGRATION_2_3,
@@ -394,5 +423,7 @@ object MainDatabaseMigrations {
         MIGRATION_29_30,
         MIGRATION_30_31,
         MIGRATION_31_32,
+        MIGRATION_32_33,
+        MIGRATION_33_34,
     )
 }

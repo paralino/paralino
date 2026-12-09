@@ -14,7 +14,6 @@ struct PlaceCreateScreen: View {
     @EnvironmentObject var appDelegate: AppDelegate
     @Binding var path: [NavigationGraph]
     @StateObject var appState: PlaceCreateState
-    @State var bottomSheet: BottomSheetPickerTypeEmojiPickerBottomSheet? = nil
     
     var body: some View {
         ZStack {
@@ -25,8 +24,8 @@ struct PlaceCreateScreen: View {
                     onNavigateBack: {
                         path.removeLast()
                     },
-                    onBottomSheetAction: { screen in
-                        bottomSheet = screen
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     mapUIView: {
                         let controller = MapComponentVC()
@@ -48,10 +47,6 @@ struct PlaceCreateScreen: View {
                     .onChanged { _ in /* no-op, just to claim */ }
                     .onEnded { _ in }
             )
-        }
-        .photoPickerSheet($bottomSheet) { image in
-            appState.vm.onEvent(event: CreatePlaceScreenUiEventOnImageChanged(image: image))
-            bottomSheet = nil
         }
     }
     

@@ -2,28 +2,93 @@ package app.paralino.core.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.base.ImageType
+import app.paralino.core.presentation.imagepicker.ImageProcessor
+import app.paralino.core.resources.CoreAppIcons
+import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.icons.Res
 import app.paralino.core.resources.icons.ic_person
 import app.paralino.core.resources.mokoPainterResource
 import app.paralino.core.utils.Emojis
-import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.DrawableResource
 
-@OptIn(ExperimentalResourceApi::class)
+@Composable
+fun ImageSelectionImage(
+    image: ImageSelection,
+    modifier: Modifier = Modifier,
+    clipShape: Shape = RoundedCornerShape(16.dp),
+    useBackgroundForEmoji: Boolean = true,
+    colorFilter: ColorFilter? = null,
+    photoBorder: Boolean = false,
+) {
+    val borderModifier = if (photoBorder) {
+        Modifier
+            .border(
+                width = 4.dp,
+                color = MaterialTheme.colors.surface,
+                shape = clipShape
+            )
+            .padding(2.dp)
+            .clip(clipShape)
+    } else {
+        Modifier
+    }
+
+    when (image) {
+        is ImageSelection.Existing -> ImageModelImage(
+            imageModel = image.model,
+            modifier = if (image.model.getImageType() == ImageType.fileWithKey) {
+                borderModifier.then(modifier)
+            } else {
+                modifier
+            },
+            clipShape = clipShape,
+            useBackgroundForEmoji = useBackgroundForEmoji,
+            colorFilter = colorFilter
+        )
+
+        is ImageSelection.NewPhoto -> {
+            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = 256) }
+            if (bitmap != null) {
+                Image(
+                    modifier = borderModifier
+                        .clip(clipShape)
+                        .then(modifier),
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    colorFilter = colorFilter
+                )
+            } else {
+                ImageModelImage(
+                    imageModel = ImageModel.placeholder(),
+                    modifier = modifier,
+                    clipShape = clipShape,
+                    colorFilter = colorFilter
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun ImageModelImage(
     imageModel: ImageModel,
@@ -39,9 +104,11 @@ fun ImageModelImage(
                 modifier = Modifier
                     .clip(clipShape)
                     .run {
-                        if (useBackgroundForEmoji)
+                        if (useBackgroundForEmoji) {
                             this.background(MaterialTheme.colors.surface)
-                        else this
+                        } else {
+                            this
+                        }
                     }.then(modifier),
                 contentAlignment = Alignment.Center
             ) {
@@ -53,28 +120,74 @@ fun ImageModelImage(
                 )
             }
         }
-        ImageType.placeholder -> {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .clip(clipShape)
-                    .background(MaterialTheme.colors.surface)
-                    .run {
-                        if (useBackgroundForEmoji)
-                            this.background(MaterialTheme.colors.surface)
-                        else this
-                    }.then(modifier),
-                contentAlignment = Alignment.Center
-            ) {
+
+        ImageType.fileWithKey -> {
+            val bitmap = rememberEncryptedImage(imageModel)
+            if (bitmap != null) {
                 Image(
-                    modifier = Modifier.padding(min(minHeight, minWidth).times(0.15f)),
-                    painter = org.jetbrains.compose.resources.painterResource(resource = Res.drawable.ic_person),
+                    modifier = Modifier
+                        .clip(clipShape)
+                        .then(modifier),
+                    bitmap = bitmap,
                     contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     colorFilter = colorFilter
+                )
+            } else {
+                PersonPlaceholderImage(
+                    modifier = modifier,
+                    clipShape = clipShape,
+                    useBackgroundForEmoji = useBackgroundForEmoji,
+                    icon = CoreAppIcons.Warning
                 )
             }
         }
-        null -> {
-            Box(modifier = modifier)
+
+        ImageType.placeholder -> {
+            PersonPlaceholderImage(
+                modifier = modifier,
+                clipShape = clipShape,
+                useBackgroundForEmoji = useBackgroundForEmoji,
+                icon = CoreAppIcons.LauncherLogo
+            )
         }
+
+        null -> {
+            PersonPlaceholderImage(
+                modifier = modifier,
+                clipShape = clipShape,
+                useBackgroundForEmoji = useBackgroundForEmoji,
+                icon = CoreAppIcons.LauncherLogo
+            )
+        }
+    }
+}
+
+@Composable
+private fun PersonPlaceholderImage(
+    modifier: Modifier,
+    clipShape: Shape,
+    useBackgroundForEmoji: Boolean,
+    icon: DrawableResource
+) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .clip(clipShape)
+            .background(MaterialTheme.colors.surface)
+            .run {
+                if (useBackgroundForEmoji) {
+                    this.background(MaterialTheme.colors.surface)
+                } else {
+                    this
+                }
+            }.then(modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            modifier = Modifier.padding(min(minHeight, minWidth).times(0.15f)),
+            painter = icon.asPainterResource(),
+            contentDescription = null,
+            tint = MaterialTheme.colors.onSurface.copy(alpha = 0.5f)
+        )
     }
 }

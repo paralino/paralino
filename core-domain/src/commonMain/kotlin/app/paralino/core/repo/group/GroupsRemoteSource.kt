@@ -2,6 +2,10 @@ package app.paralino.core.repo.group
 
 import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
+import app.paralino.core.models.CryptoResource
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.models.base.BackendDatabaseType
 import app.paralino.core.models.base.ImageModel
@@ -15,7 +19,9 @@ import app.paralino.core.models.raw.BlockGroupMemberFunctionData
 import app.paralino.core.models.raw.DeleteGroupMemberPayload
 import app.paralino.core.models.raw.GroupBatteryNotificationsUpdatePayload
 import app.paralino.core.models.raw.GroupDocumentRaw
+import app.paralino.core.models.raw.ContactRaw
 import app.paralino.core.models.raw.GroupSettingsRaw
+import app.paralino.core.models.raw.forMember
 import app.paralino.core.models.raw.GroupWithMembersAndPlacesRaw
 import app.paralino.core.models.raw.GroupWithMembersRaw
 import app.paralino.core.models.raw.MemberDocumentRaw
@@ -37,6 +43,7 @@ import app.paralino.core.repo.places.PlacesRemoteSource
 import app.paralino.core.repo.privacyzones.PrivacyZonesGetRemoteSource
 import app.paralino.core.utils.BaseRemoteModule
 import app.paralino.core.utils.Emojis
+import app.paralino.core.utils.exceptions.CryptoException
 import app.paralino.core.utils.exceptions.NotFoundException
 import app.paralino.core.utils.exceptions.PermissionDeniedException
 import app.paralino.core.utils.exceptions.UnsupportedGroupEncryptionSchemeException
@@ -53,16 +60,31 @@ class GroupsRemoteSource constructor(
     private val mapper: GroupMapperCore,
     private val cryptoCore: CryptoCore,
     private val cryptoUserKeyRepo: CryptoUserKeysLocalSource,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) {
 
-    suspend fun updateGroup(group: UserGroup): GroupDocumentRaw {
+    /**
+     * @param image new image, null keeps the group's current one
+     */
+    suspend fun updateGroup(group: UserGroup, image: ImageSelection?): GroupDocumentRaw {
         return blocking {
-            val mapped = mapper.core2Remote(group)
+            val groupData = (group.data as? CryptoResource.Ready)?.data
+                ?: throw CryptoException("Group data is missing: ${group.id}")
+
+            val encryptedImage = encryptImage.encryptIfNeededWithNewKey(
+                image = image ?: groupData.image.asSelection(),
+                currentImage = groupData.image
+            )
+            val mapped = mapper.core2Remote(
+                group.copy(data = CryptoResource.Ready(groupData.copy(image = encryptedImage.imageModel)))
+            )
 
             val payload = UpdateGroupPayload(
                 groupId = group.id,
-                groupData = mapped.data
+                groupData = mapped.data,
+                imagePath = encryptedImage.imagePath,
+                groupImageData = encryptedImage.encryptedImageData
             )
 
             val response = functionsApi.runAndWait(
@@ -233,9 +255,17 @@ class GroupsRemoteSource constructor(
                     ).map { it.parseMemberLocation() }
                 }
 
+                val contactsAsync = async {
+                    api.listAllDocuments(
+                        databaseType = BackendDatabaseType.DATA,
+                        collectionId = appConfig.resourceIds.collectionContactsID,
+                    ).map { ContactRaw.from(it) }
+                }
+
                 val members = membersAsync.await()
                 val settings = settingsAsync.await()
                 val locations = locationsAsync.await()
+                val contacts = contactsAsync.await()
 
                 groups.map { group ->
                     GroupWithMembersAndPlacesRaw(
@@ -245,7 +275,10 @@ class GroupsRemoteSource constructor(
                                 .filter { it.groupId == group.id }
                                 .map { member ->
                                     MemberWithLocationsRaw(
-                                        member = member.copy(settingsRaw = settings.firstOrNull { it.id == member.id && it.groupId == group.id }),
+                                        member = member.copy(
+                                            settingsRaw = settings.firstOrNull { it.id == member.id && it.groupId == group.id },
+                                            contactRaw = contacts.forMember(groupId = group.id, userId = member.ownerUserId),
+                                        ),
                                         locations = locations.filter { location ->
                                             member.locationIds.contains(location.id)
                                         }
@@ -356,6 +389,13 @@ class GroupsRemoteSource constructor(
                 ).map { it.parseMemberLocation() }
             }
 
+            val contactsAsync = async {
+                api.listAllDocuments(
+                    databaseType = BackendDatabaseType.DATA,
+                    collectionId = appConfig.resourceIds.collectionContactsID,
+                ).map { ContactRaw.from(it) }
+            }
+
             val placesAsync = async {
                 placesRemote.getPlacesForGroup(groupId = groupId)
             }
@@ -367,6 +407,7 @@ class GroupsRemoteSource constructor(
             val members = membersAsync.await()
             val settings = settingsAsync.await()
             val locations = locationsAsync.await()
+            val contacts = contactsAsync.await()
             val places = placesAsync.await()
             val privacyZones = privacyZonesAsync.await()
 
@@ -375,7 +416,10 @@ class GroupsRemoteSource constructor(
                     group = group,
                     members = members.map { member ->
                         MemberWithLocationsRaw(
-                            member = member.copy(settingsRaw = settings?.takeIf { it.id == member.id }),
+                            member = member.copy(
+                                settingsRaw = settings?.takeIf { it.id == member.id },
+                                contactRaw = contacts.forMember(groupId = groupId, userId = member.ownerUserId),
+                            ),
                             locations = locations.filter { location ->
                                 member.locationIds.contains(location.id)
                             }

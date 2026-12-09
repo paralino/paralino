@@ -20,6 +20,8 @@ struct MapRootScreen: View {
                 .navigationDestination(for: NavigationGraph.self) { route in
                     ZStack {
                         switch route {
+                        case let .imagePicker(request):
+                            ImagePickerScreen(path: $mainAppState.userReadyGraph, appState: ImagePickerScreen.createState(request: request))
                         case let .settings(settingsGraph):
                             switch settingsGraph {
                             case .account: AccountScreen(path: $mainAppState.userReadyGraph)
@@ -59,7 +61,8 @@ struct MapRootScreen: View {
                         case let .home(homeGraph):
                             switch homeGraph {
                             case .groupCreate(let groupId): GroupCreateScreen(path: $mainAppState.userReadyGraph, appState: GroupCreateScreen.createState(groupId: groupId))
-                            case .groupDetail(let groupId): GroupDetailScreen(path: $mainAppState.userReadyGraph, appState: GroupDetailScreen.createState(groupId: groupId))
+                            case .groupDetail(let groupId, let focusedMemberId): GroupDetailScreen(path: $mainAppState.userReadyGraph, appState: GroupDetailScreen.createState(groupId: groupId, focusedMemberId: focusedMemberId))
+                            case .editMemberProfile(let groupId, let userId): EditMemberProfileScreen(path: $mainAppState.userReadyGraph, appState: EditMemberProfileScreen.createState(groupId: groupId, userId: userId))
                             case .groupSettings(let groupId): GroupSettingsScreen(path: $mainAppState.userReadyGraph, appState: GroupSettingsScreen.createState(groupId: groupId))
                             case .batteryNotificationsSettings(let groupId): BatteryNotificationsSettingsScreen(path: $mainAppState.userReadyGraph, appState: BatteryNotificationsSettingsScreen.createState(groupId: groupId))
                             case .sharingStart(let groupId, let presentation):

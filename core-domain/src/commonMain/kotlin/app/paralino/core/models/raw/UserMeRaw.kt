@@ -25,7 +25,9 @@ data class UserMeRaw constructor(
 data class UserMeDataRaw constructor(
     var userImage: String?,
     var userName: String?,
-    var userKeyVersion: Long?
+    var userKeyVersion: Long?,
+    // only the user_settings row has an image id, account prefs don't
+    var imagePath: String?,
 ) {
     companion object {
         fun parseProfile(prefs: Map<String, Any>): UserMeDataRaw {
@@ -33,6 +35,7 @@ data class UserMeDataRaw constructor(
                 userImage = prefs["userImage"] as? String,
                 userName = prefs["userName"] as? String,
                 userKeyVersion = (prefs["profileUserKeyVersion"] as? Number?)?.toLong(),
+                imagePath = prefs["imagePath"] as? String,
             )
         }
 
@@ -41,6 +44,7 @@ data class UserMeDataRaw constructor(
                 userImage = prefs["userImage"] as? String,
                 userName = prefs["userName"] as? String,
                 userKeyVersion = (prefs["userKeyVersion"] as? Number?)?.toLong(),
+                imagePath = null
             )
         }
     }

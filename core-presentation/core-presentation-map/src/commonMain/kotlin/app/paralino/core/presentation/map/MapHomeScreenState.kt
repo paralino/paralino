@@ -240,7 +240,7 @@ sealed class MapHomeScreenEvent {
     data class OpenMemberInviteScreen(val groupId: String) : MapHomeScreenEvent()
     data class OpenPlaces(val groupId: String) : MapHomeScreenEvent()
     data class OpenCreatePlace(val groupId: String, val location: LatLng?) : MapHomeScreenEvent()
-    data class OpenGroupDetails(val groupId: String) : MapHomeScreenEvent()
+    data class OpenGroupDetails(val groupId: String, val focusedMemberId: String? = null) : MapHomeScreenEvent()
     data class OpenPlaceDetails(val groupId: String, val placeId: String) : MapHomeScreenEvent()
     data class OpenPrivacyZones(val groupId: String) : MapHomeScreenEvent()
     data class OpenCreatePrivacyZone(val groupId: String, val location: LatLng?) : MapHomeScreenEvent()
@@ -283,6 +283,7 @@ sealed interface MapHomeScreenUiEvent {
     data class OnMapClick(val location: LatLng) : MapHomeScreenUiEvent
     data class OnMapAttributionExpanded(val expanded: Boolean) : MapHomeScreenUiEvent
     data object OnRefocusSelectedDeviceItem : MapHomeScreenUiEvent
+    data object OnEditFocusedMemberClick : MapHomeScreenUiEvent
     data object OnGroupPickerClick : MapHomeScreenUiEvent
     data object OnGroupDetailsClick : MapHomeScreenUiEvent
     data object OnSharingStartClick : MapHomeScreenUiEvent

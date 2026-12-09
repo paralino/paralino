@@ -34,7 +34,8 @@ class GroupsMapperLocal(
                 } catch (e: Exception) {
                     null
                 }
-            }
+            },
+            imagePath = model.imagePath,
         )
     }
 
@@ -51,7 +52,8 @@ class GroupsMapperLocal(
             planExpiresAt = model.planExpiresAt?.toString(),
             provider = model.provider,
             fallbackPlanType = model.fallbackPlanType,
-            groupPlans = model.groupPlans?.let { BaseRemoteModule.formatter.encodeToString(it) }
+            groupPlans = model.groupPlans?.let { BaseRemoteModule.formatter.encodeToString(it) },
+            imagePath = model.imagePath,
         )
     }
 }

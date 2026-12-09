@@ -9,6 +9,13 @@ import app.paralino.core.crypto.SimpleKeyPairData
 import app.paralino.core.logg
 import app.paralino.core.models.Payload
 import app.paralino.core.models.getOrThrow
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
+import platform.Foundation.dataWithBytes
+import platform.posix.memcpy
 
 class CryptoServiceWrapperIOS(
     private val cryptoIOS: ICryptoServiceProviderIOS
@@ -49,6 +56,14 @@ class CryptoServiceWrapperIOS(
 
     override fun encryptDataWithSymmetricKey(data: String, key: String): String {
         return cryptoIOS.encryptDataWithSymmetricKey(data, key).getOrThrow()
+    }
+
+    override fun encryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        return cryptoIOS.encryptBytesWithSymmetricKey(bytes = data.toNSData(), key = key).getOrThrow().toByteArray()
+    }
+
+    override fun decryptBytesWithSymmetricKey(data: ByteArray, key: String): ByteArray {
+        return cryptoIOS.decryptBytesWithSymmetricKey(bytes = data.toNSData(), key = key).getOrThrow().toByteArray()
     }
 
     override fun decryptDataWithSymmetricKey(data: String, key: String): String {
@@ -93,6 +108,21 @@ class CryptoServiceWrapperIOS(
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
+internal fun ByteArray.toNSData(): NSData {
+    if (isEmpty()) return NSData()
+    return usePinned { NSData.dataWithBytes(it.addressOf(0), size.convert()) }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+internal fun NSData.toByteArray(): ByteArray {
+    val bytes = ByteArray(length.toInt())
+    if (bytes.isNotEmpty()) {
+        bytes.usePinned { memcpy(it.addressOf(0), this.bytes, length) }
+    }
+    return bytes
+}
+
 interface ICryptoServiceProviderIOS {
     fun createRandomId(length: Int, alphabet: AlphabetType): Payload<String>
     fun createNewSymmetricKey(): Payload<String>
@@ -101,6 +131,8 @@ interface ICryptoServiceProviderIOS {
     fun createNewSignatureKeyPair(): Payload<SimpleKeyPairData>
     fun encryptDataWithSymmetricKey(data: String, key: String): Payload<String>
     fun decryptDataWithSymmetricKey(data: String, key: String): Payload<String>
+    fun encryptBytesWithSymmetricKey(bytes: NSData, key: String): Payload<NSData>
+    fun decryptBytesWithSymmetricKey(bytes: NSData, key: String): Payload<NSData>
 
     fun deriveSymmetricKey(key: String, derivedKeyId: Long, context: String): Payload<String>
     suspend fun deriveKeyFromPassword(password: String, salt: String, alg: KDFAlg): Payload<String>

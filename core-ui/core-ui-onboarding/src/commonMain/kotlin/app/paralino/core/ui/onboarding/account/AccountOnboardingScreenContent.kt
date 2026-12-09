@@ -97,6 +97,10 @@ fun AccountOnboardingScreenContent(
                             AccountOnboardingContent.PrivacyZonesIntro -> {
                                 AccountOnboardingPrivacyZones()
                             }
+
+                            AccountOnboardingContent.ProfileImagesIntro -> {
+                                AccountOnboardingProfileImages()
+                            }
                         }
                     }
                 )

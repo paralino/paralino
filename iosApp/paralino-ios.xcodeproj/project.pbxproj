@@ -79,8 +79,9 @@
 		25C03A6F29CCE77200646364 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25C03A6E29CCE77200646364 /* Preview Assets.xcassets */; };
 		25C6E4FC2F63729600641E3C /* LicenceCodeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C6E4FB2F63729600641E3C /* LicenceCodeScreen.swift */; };
 		25C7DD722BEC16BC00D16BC9 /* AppStatusDebugScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */; };
-		25C91A2F2A57EFC600A49F06 /* PhotoPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A2E2A57EFC600A49F06 /* PhotoPickerSheet.swift */; };
+		25C91A2F2A57EFC600A49F06 /* ImagePickerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */; };
 		25C91A322A57F38A00A49F06 /* GroupCreateScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */; };
+		A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */; };
 		25C91A342A580CBA00A49F06 /* GroupDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */; };
 		25C91A362A5890B400A49F06 /* MemberInviteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */; };
 		25C9E5672CCB75C200C3C58A /* LocationPermissionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */; };
@@ -274,8 +275,9 @@
 		25C03A6E29CCE77200646364 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		25C6E4FB2F63729600641E3C /* LicenceCodeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenceCodeScreen.swift; sourceTree = "<group>"; };
 		25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStatusDebugScreen.swift; sourceTree = "<group>"; };
-		25C91A2E2A57EFC600A49F06 /* PhotoPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPickerSheet.swift; sourceTree = "<group>"; };
+		25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePickerScreen.swift; sourceTree = "<group>"; };
 		25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCreateScreen.swift; sourceTree = "<group>"; };
+		A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMemberProfileScreen.swift; sourceTree = "<group>"; };
 		25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDetailScreen.swift; sourceTree = "<group>"; };
 		25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberInviteScreen.swift; sourceTree = "<group>"; };
 		25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionHandler.swift; sourceTree = "<group>"; };
@@ -360,6 +362,7 @@
 				Remote/DocumentsApi.swift,
 				Remote/FunctionsApi.swift,
 				Remote/RealtimeApi.swift,
+				Remote/StorageApi.swift,
 				Remote/UserApi.swift,
 				Utils/DeviceUtil.swift,
 			);
@@ -391,10 +394,54 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		2505E6472CBD69B50088D146 /* paralino-lse */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2505E6512CBD69B50088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-lse"; sourceTree = "<group>"; };
-		2549EAE32F9B722C00D79B1B /* paralino-apple-tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "paralino-apple-tests"; sourceTree = "<group>"; };
-		254EFF6C2CB5457800818618 /* paralino-nse */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (254EFF742CB5457800818618 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-nse"; sourceTree = "<group>"; };
-		257DCAD42CB4407700402562 /* paralino-apple-core */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2520B61C2CB56A2F0004EF87 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 257DCADE2CB4407700402562 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2580EF8D2CB6957800C9431D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2505E6622CC11B880088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-apple-core"; sourceTree = "<group>"; };
+		2505E6472CBD69B50088D146 /* paralino-lse */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				2505E6512CBD69B50088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = "paralino-lse";
+			sourceTree = "<group>";
+		};
+		2549EAE32F9B722C00D79B1B /* paralino-apple-tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = "paralino-apple-tests";
+			sourceTree = "<group>";
+		};
+		254EFF6C2CB5457800818618 /* paralino-nse */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				254EFF742CB5457800818618 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = "paralino-nse";
+			sourceTree = "<group>";
+		};
+		257DCAD42CB4407700402562 /* paralino-apple-core */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				2520B61C2CB56A2F0004EF87 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				257DCADE2CB4407700402562 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				2580EF8D2CB6957800C9431D /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				2505E6622CC11B880088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = "paralino-apple-core";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -565,7 +612,7 @@
 				25F234C82CE0E773007208CD /* SmallActionButtonView.swift */,
 				258E9BF629EBDEBF006BD46C /* AlertDialog.swift */,
 				259AEFA32A3E19740083FF4B /* Sharing.swift */,
-				25C91A2E2A57EFC600A49F06 /* PhotoPickerSheet.swift */,
+				25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */,
 				25F37E332A5AC6EE00317D85 /* ImageModelImage.swift */,
 				25EFDE2B2A5B250600522293 /* GroupPickerSheet.swift */,
 				25C9E5682CD0300E00C3C58A /* LoadingOverlay.swift */,
@@ -677,6 +724,7 @@
 			isa = PBXGroup;
 			children = (
 				25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */,
+				A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */,
 				25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */,
 				253D77622E38B002006E38C6 /* PersonalSpaceScreen.swift */,
 				25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */,
@@ -1157,6 +1205,7 @@
 				255B0CA52E20568C001426C3 /* SwiftUIHistoryClusterAnnotationView.swift in Sources */,
 				25FC5CA62A4580930006E796 /* ChangePasswordScreen.swift in Sources */,
 				25C91A322A57F38A00A49F06 /* GroupCreateScreen.swift in Sources */,
+				A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */,
 				259AEFA02A3E0D0A0083FF4B /* RecoverKeysScreen.swift in Sources */,
 				2507A9722B5D704B008E9FF0 /* PlaceDetailScreen.swift in Sources */,
 				25F234C92CE0E77A007208CD /* SmallActionButtonView.swift in Sources */,
@@ -1180,7 +1229,7 @@
 				25C03A6829CCE77100646364 /* MainApp.swift in Sources */,
 				253D77632E38B002006E38C6 /* PersonalSpaceScreen.swift in Sources */,
 				259AEF9C2A3DB1C70083FF4B /* MapRootScreen.swift in Sources */,
-				25C91A2F2A57EFC600A49F06 /* PhotoPickerSheet.swift in Sources */,
+				25C91A2F2A57EFC600A49F06 /* ImagePickerScreen.swift in Sources */,
 				259AEFA62A3E2EF30083FF4B /* MapHomeScreen.swift in Sources */,
 				2529CAA92B10BFD200D88042 /* SharingStartScreen.swift in Sources */,
 				254B6F2B29EC7F6A008B1458 /* LoginScreenObject.swift in Sources */,
@@ -1466,6 +1515,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "paralino-nse/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "paralino-nse";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is needed to take a photo for your profile, groups and places.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Always on and when in use location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Always on location permission is required to post updates";
@@ -1513,6 +1563,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "paralino-nse/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "paralino-nse";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is needed to take a photo for your profile, groups and places.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Always on and when in use location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Always on location permission is required to post updates";
@@ -1806,6 +1857,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = YES;
 				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = "$(encryptionExportCompliance)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is needed to take a photo for your profile, groups and places.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Always on and when in use location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Always on location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "When in use location permission is required to post updates";
@@ -1863,6 +1915,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = YES;
 				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = "$(encryptionExportCompliance)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is needed to take a photo for your profile, groups and places.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Always on and when in use location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Always on location permission is required to post updates";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "When in use location permission is required to post updates";

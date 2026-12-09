@@ -11,7 +11,8 @@ data class PersonalCodeRaw constructor(
     val ownerUserId: String,
     val encryptedCode: String,
     val encryptedCodeUserData: String?,
-    val userKeyVersion: Long?
+    val userKeyVersion: Long?,
+    val imagePath: String? = null,
 ) {
     companion object {
         fun from(map: Map<String, Any>): PersonalCodeRaw {
@@ -21,7 +22,8 @@ data class PersonalCodeRaw constructor(
                 ownerUserId = map["ownerUserId"] as String,
                 encryptedCode = map["encryptedCode"] as String,
                 encryptedCodeUserData = map["encryptedCodeUserData"] as? String?,
-                userKeyVersion = (map["userKeyVersion"] as? Number?)?.toLong()
+                userKeyVersion = (map["userKeyVersion"] as? Number?)?.toLong(),
+                imagePath = map["imagePath"] as? String,
             )
         }
     }

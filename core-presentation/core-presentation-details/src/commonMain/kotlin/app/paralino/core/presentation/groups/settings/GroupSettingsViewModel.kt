@@ -207,7 +207,7 @@ class GroupSettingsViewModel(
         }
         val newGroup = group.copy(data = newData)
 
-        createGroup.updateGroup(newGroup)
+        createGroup.updateGroup(newGroup, newImage = null)
             .mapToPayload { it }
             .onEach { data ->
                 _uiState.update {

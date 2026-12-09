@@ -5,6 +5,9 @@ import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.crypto.GroupMasterKey
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.location.GetMemberWithLocationsUseCase
 import app.paralino.core.models.CryptoResource
@@ -37,7 +40,8 @@ class PlacesRemoteSource(
     private val groupLocal: GetMemberWithLocationsUseCase,
     private val userKeyRepo: CryptoUserKeysLocalSource,
     private val placesGet: PlacesGetRemoteSource,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) {
 
     suspend fun createPlace(
@@ -45,11 +49,14 @@ class PlacesRemoteSource(
         private: Boolean,
         isInPersonalSpace: Boolean,
         data: GroupPlaceData,
+        image: ImageSelection,
     ): GroupPlaceWithSettingsRaw {
 
         val eventSeed = cryptoCore.randomId(length = 32, AlphabetType.EXTENDED)
+        val encryptedImage = encryptImage.encryptIfNeededWithNewKey(image = image, currentImage = null)
 
         val mappedData = data.copy(
+            image = encryptedImage.imageModel,
             eventSeed = eventSeed
         )
 
@@ -81,7 +88,8 @@ class PlacesRemoteSource(
             private = private,
             data = encryptedData.first,
             isInPersonalSpace = isInPersonalSpace,
-            eventKeys = listOf(enterEvent, exitEvent)
+            eventKeys = listOf(enterEvent, exitEvent),
+            imageData = encryptedImage.encryptedImageData
         )
 
         val response = functionsApi.runAndWait(
@@ -114,15 +122,25 @@ class PlacesRemoteSource(
         return placesGet.getAllPlaces()
     }
 
+    /**
+     * @param newImage new image, null keeps the place's current one
+     */
     suspend fun updatePlace(
-        place: GroupPlace
+        place: GroupPlace,
+        newImage: ImageSelection?
     ): GroupPlaceRaw {
         return blocking {
 
-            val placeData = when (place.data) {
+            val currentPlaceData = when (place.data) {
                 is CryptoResource.Ready -> place.data.data
                 else -> throw CryptoException("Place data is missing: ${place.id}")
             }
+
+            val encryptedImage = encryptImage.encryptIfNeededWithNewKey(
+                image = newImage ?: currentPlaceData.image.asSelection(),
+                currentImage = currentPlaceData.image
+            )
+            val placeData = currentPlaceData.copy(image = encryptedImage.imageModel)
 
             val key = if (place.isInPersonalSpace) {
                 userKeyRepo.activePersonalKeyWithVersion()
@@ -165,7 +183,9 @@ class PlacesRemoteSource(
                         placeData = encryptedPlaceData,
                         groupKeyVersion = if (place.isInPersonalSpace) null else key.version,
                         userKeyVersion = if (place.isInPersonalSpace) key.version else null,
-                        eventKeys = listOf(enterEvent, exitEvent)
+                        eventKeys = listOf(enterEvent, exitEvent),
+                        imagePath = encryptedImage.imagePath,
+                        imageData = encryptedImage.encryptedImageData
                     )
                 } else {
                     val encryptedPlaceData = cryptoCore.encryptDataWithKey(
@@ -177,7 +197,9 @@ class PlacesRemoteSource(
                         placeData = encryptedPlaceData,
                         groupKeyVersion = if (place.isInPersonalSpace) null else key.version,
                         userKeyVersion = if (place.isInPersonalSpace) key.version else null,
-                        eventKeys = null
+                        eventKeys = null,
+                        imagePath = encryptedImage.imagePath,
+                        imageData = encryptedImage.encryptedImageData
                     )
                 }
 

@@ -53,7 +53,7 @@ class UserRemoteSource constructor(
             return user
         }
 
-        if (settings.userName.isNullOrBlank() || settings.userImage.isNullOrBlank()) {
+        if (settings.userName.isNullOrBlank() || settings.userImage.isNullOrBlank() || settings.userKeyVersion == null) {
             // not migrated yet, keep data from prefs
             return user
         }
@@ -93,7 +93,11 @@ class UserRemoteSource constructor(
         api.confirmEmail(userId, secret)
     }
 
-    suspend fun updateUserData(data: UserMeData): UserMeRaw {
+    suspend fun updateUserData(
+        data: UserMeData,
+        imagePath: String?,
+        imageData: String?
+    ): UserMeRaw {
         val mappedUserData = userMapper.core2Remote(data)
 
         if (mappedUserData.userName.isNullOrBlank() || mappedUserData.userImage.isNullOrBlank() || mappedUserData.userKeyVersion == null) {
@@ -103,7 +107,9 @@ class UserRemoteSource constructor(
         val payload = UserProfileUpdatePayload(
             userName = mappedUserData.userName!!,
             userImage = mappedUserData.userImage!!,
-            profileUserKeyVersion = mappedUserData.userKeyVersion!!
+            profileUserKeyVersion = mappedUserData.userKeyVersion!!,
+            imagePath = imagePath,
+            imageData = imageData
         )
 
         val response = functionsApi.runAndWait(

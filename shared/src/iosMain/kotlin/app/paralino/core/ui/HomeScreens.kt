@@ -24,8 +24,10 @@ import app.paralino.core.presentation.groups.detail.GroupDetailViewModel
 import app.paralino.core.presentation.groups.detail.GroupSpaceFocusedFeatureChildItem
 import app.paralino.core.presentation.groups.edit.CreateGroupViewModel
 import app.paralino.core.presentation.groups.settings.BatteryNotificationsViewModel
+import app.paralino.core.presentation.groups.member_profile.EditMemberProfileViewModel
 import app.paralino.core.presentation.groups.settings.GroupSettingsViewModel
 import app.paralino.core.presentation.history.LocationHistoryDeleteViewModel
+import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
 import app.paralino.core.presentation.onboarding.AccountOnboardingViewModel
 import app.paralino.core.presentation.onboarding.GroupJoinWelcomeViewModel
 import app.paralino.core.presentation.personal_space.PersonalSpaceViewModel
@@ -44,9 +46,11 @@ import app.paralino.core.presentation.settings.billing.PlanInfoViewModel
 import app.paralino.core.presentation.share.SharingStartViewModel
 import app.paralino.core.ui.groups.BatteryNotificationsScreenCore
 import app.paralino.core.ui.groups.GroupCreateScreenCore
+import app.paralino.core.ui.groups.EditMemberProfileScreenCore
 import app.paralino.core.ui.groups.GroupDetailScreenCore
 import app.paralino.core.ui.groups.GroupSettingsScreenCore
 import app.paralino.core.ui.history.LocationHistoryDeleteScreenCore
+import app.paralino.core.ui.imagepicker.ImagePickerScreenCore
 import app.paralino.core.ui.invite.MemberInviteScreenCore
 import app.paralino.core.ui.onboarding.FreePlanInfoScreenCore
 import app.paralino.core.ui.onboarding.GroupJoinWelcomeScreenCore
@@ -75,6 +79,7 @@ object HomeScreens {
         openSharingScreen: (GroupOrSpaceId) -> Unit,
         askNotificationPermission: () -> Unit,
         openGroupJoinWelcome: (String) -> Unit,
+        openEditProfile: () -> Unit,
     ) = ComposeUIViewController {
         RootScreenIOS {
             AccountOnboardingScreenCore(
@@ -88,13 +93,14 @@ object HomeScreens {
                 openSharingScreen = openSharingScreen,
                 askNotificationPermission = askNotificationPermission,
                 openGroupJoinWelcome = openGroupJoinWelcome,
+                openEditProfile = openEditProfile,
             )
         }
     }
 
     fun GroupCreateScreenVC(
         vm: CreateGroupViewModel,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: () -> Unit,
         groupUpdated: (String) -> Unit
     ) = ComposeUIViewController(
         configure = {
@@ -106,7 +112,22 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 groupUpdated = groupUpdated,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
+            )
+        }
+    }
+
+    fun ImagePickerScreenVC(
+        vm: ImagePickerViewModel,
+        paddingValues: AppleScreenPaddingValues,
+        onExit: () -> Unit,
+    ) = ComposeUIViewController {
+        RootScreenIOS {
+            ImagePickerScreenCore(
+                appState = it,
+                vm = vm,
+                contentPadding = paddingValues.toComposePaddingValues(),
+                onExit = onExit
             )
         }
     }
@@ -123,6 +144,7 @@ object HomeScreens {
         openPrivacyZone: (GroupSpaceFocusedFeatureChildItem) -> Unit,
         openGroupSettings: () -> Unit,
         openMemberRawData: (String) -> Unit,
+        openEditMemberProfile: (userId: String) -> Unit,
         openSharing: () -> Unit,
         openPaywall: () -> Unit,
         onNavigateBack: () -> Unit,
@@ -145,6 +167,7 @@ object HomeScreens {
                 openPrivacyZone = openPrivacyZone,
                 openGroupSettings = openGroupSettings,
                 openMemberRawData = openMemberRawData,
+                openEditMemberProfile = openEditMemberProfile,
                 openSharing = openSharing,
                 openPaywall = openPaywall,
                 onNavigateBack = onNavigateBack,
@@ -152,6 +175,25 @@ object HomeScreens {
                 askLocationService = askLocationService,
                 askLocationPermission = askLocationPermission,
                 askBackgroundLocationPermission = askBackgroundLocationPermission
+            )
+        }
+    }
+
+    fun EditMemberProfileScreenVC(
+        vm: EditMemberProfileViewModel,
+        onPickImage: () -> Unit,
+        onExit: () -> Unit
+    ) = ComposeUIViewController(
+        configure = {
+            onFocusBehavior = OnFocusBehavior.DoNothing
+        }
+    ) {
+        RootScreenIOS {
+            EditMemberProfileScreenCore(
+                appState = it,
+                vm = vm,
+                onPickImage = onPickImage,
+                onExit = onExit,
             )
         }
     }
@@ -457,7 +499,7 @@ object HomeScreens {
     fun PlaceCreateScreenVC(
         vm: CreatePlaceViewModel,
         onNavigateBack: () -> Unit,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: () -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {
@@ -469,7 +511,7 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 onNavigateBack = onNavigateBack,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
                 mapContent = {
                     Box(
                         modifier = Modifier.fillMaxSize()
@@ -536,7 +578,7 @@ object HomeScreens {
     fun PrivacyZoneCreateScreenVC(
         vm: CreatePrivacyZoneViewModel,
         onNavigateBack: () -> Unit,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: () -> Unit,
         mapUIView: () -> UIViewController,
     ) = ComposeUIViewController(
         configure = {
@@ -548,7 +590,7 @@ object HomeScreens {
                 appState = it,
                 vm = vm,
                 onNavigateBack = onNavigateBack,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
                 mapContent = {
                     Box(
                         modifier = Modifier.fillMaxSize()

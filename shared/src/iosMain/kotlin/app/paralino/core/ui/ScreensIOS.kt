@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.paralino.core.provider.KoinIOS
 import app.paralino.core.ui.components.AppSnackbar
+import app.paralino.core.ui.components.LocalEncryptedImageLoader
 import app.paralino.core.ui.theme.AppTheme
 
 object ScreensIOS {
@@ -20,18 +23,20 @@ object ScreensIOS {
 @Composable
 fun RootScreenIOS(content: @Composable (CoreUiState) -> Unit) {
     val coreUiState = rememberCoreUiState()
-    AppTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            scaffoldState = coreUiState.scaffoldState,
-            snackbarHost = {
-                AppSnackbar(
-                    drawingPaddingValues = remember { PaddingValues() },
-                    snackbarHostState = it
-                )
+    CompositionLocalProvider(LocalEncryptedImageLoader provides KoinIOS.Instances.encryptedImageLoader) {
+        AppTheme {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                scaffoldState = coreUiState.scaffoldState,
+                snackbarHost = {
+                    AppSnackbar(
+                        drawingPaddingValues = remember { PaddingValues() },
+                        snackbarHostState = it
+                    )
+                }
+            ) { innerPadding ->
+                content(coreUiState)
             }
-        ) { innerPadding ->
-            content(coreUiState)
         }
     }
 }

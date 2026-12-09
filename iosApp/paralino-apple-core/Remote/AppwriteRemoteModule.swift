@@ -39,6 +39,7 @@ class AppwriteRemoteModule: IRemoteModule {
     lazy var tablesDB: TablesDB = { return TablesDB(client) }()
     lazy var functions: Functions = { return Functions(client) }()
     lazy var realtime: Realtime = { return Realtime(client) }()
+    lazy var storage: Storage = { return Storage(client) }()
     
     func execute<T>(
         userApi: Bool = false,
@@ -97,7 +98,7 @@ class AppwriteRemoteModule: IRemoteModule {
         case let error as HTTPClientError where error.isTimeout:
             return TimeoutException(message: error.description, cause: nil)
         case let error as HTTPClientError:
-            return RemoteConnectionException(message: error.description, code: nil, cause: nil)
+            return RemoteConnectionException(message: error.description, code: nil, cause: nil, type: nil)
         default: return KotlinException(message: String(describing: error))
         }
     }

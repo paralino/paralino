@@ -64,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.resources.moko.*
 import app.paralino.core.presentation.common.MemberActionType
 import app.paralino.core.presentation.history.LocationHistoryDataViewType
@@ -284,10 +285,17 @@ fun LocationHistoryDetailCard(
                                                 color = if (uiState.isCurrentUser) {
                                                     MaterialTheme.colors.primary
                                                 } else {
-                                                    MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled)
+                                                    MaterialTheme.colors.secondary.copy(
+                                                        alpha = when (uiState.userImage?.getImageType()) {
+                                                            ImageType.fileWithKey -> 1f
+                                                            else -> ContentAlpha.disabled
+                                                        }
+                                                    )
                                                 },
                                                 shape = RoundedCornerShape(8.dp)
                                             )
+                                            .padding(0.5.dp)
+                                            .clip(RoundedCornerShape(8.dp))
                                     )
                                 }
                             }
