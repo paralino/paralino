@@ -146,6 +146,13 @@ sealed interface GenericSettingListItem {
         val placeholder: String?,
         val hasError: Boolean,
     ): GenericSettingListItem
+
+    data class Tabs(
+        override val keyId: String,
+        val tabs: List<Tab>,
+    ): GenericSettingListItem {
+        data class Tab(val id: String, val title: String, val isSelected: Boolean)
+    }
 }
 
 data class GroupOptionItem(
@@ -187,5 +194,6 @@ sealed interface GenericSettingsScreenUiEvent {
     data object GlobalEmptyStateActionClick : GenericSettingsScreenUiEvent
     data class OnMapInteraction(val isTouchingMap: Boolean) : GenericSettingsScreenUiEvent
     data class SubmitTextInput(val item: GenericSettingListItem.TextInput, val text: String) : GenericSettingsScreenUiEvent
+    data class SelectTab(val item: GenericSettingListItem.Tabs, val tab: GenericSettingListItem.Tabs.Tab) : GenericSettingsScreenUiEvent
     data class EmbeddedEmptyStateActionClick(val item: GenericSettingListItem.EmptyState) : GenericSettingsScreenUiEvent
 }

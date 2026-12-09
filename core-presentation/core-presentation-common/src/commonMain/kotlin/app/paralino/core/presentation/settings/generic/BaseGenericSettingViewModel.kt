@@ -58,6 +58,7 @@ abstract class BaseGenericSettingViewModel(
             is GenericSettingsScreenUiEvent.ConditionErrorItemClick -> handleUiEvent(event)
             is GenericSettingsScreenUiEvent.OnMapInteraction -> handleUiEvent(event)
             is GenericSettingsScreenUiEvent.SubmitTextInput -> handleUiEvent(event)
+            is GenericSettingsScreenUiEvent.SelectTab -> handleUiEvent(event)
         }
     }
 

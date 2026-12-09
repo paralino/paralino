@@ -37,6 +37,7 @@ class MapsProviderViewModel(
 ) {
 
     private var configRefreshJob: Job? = null
+    private var selectedStyleTab = TAB_LIGHT
 
     init {
         _uiState.update { createInitialState() }
@@ -106,72 +107,96 @@ class MapsProviderViewModel(
                 )
 
                 if (currentOption is MapsSDKProvider.MAPLIBRE) {
-                    add(GenericSettingListItem.Spacer(20.dp, keyId = "light_space"))
-                    addStyleSection(
-                        prefix = "light",
-                        title = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
-                        styles = MapStyle.Light.allLightStyles,
-                        selectedStyle = currentOption.lightStyle,
-                        isCustomSelected = currentOption.lightStyle == MapStyle.Light.CUSTOM,
-                        customUrl = currentOption.customLightStyleUrl,
-                        canUsePremium = canUserHavePremiumMaps()
-                    )
+                    add(GenericSettingListItem.Spacer(30.dp, keyId = "style_tabs_space"))
                     add(
-                        previewMap(
-                            keyId = "lightMap_${currentOption.lightStyleUri(isSatelliteMaps = false).hashCode()}",
-                            provider = currentOption,
-                            isDarkMode = false,
-                            isSatelliteMode = false
+                        GenericSettingListItem.Tabs(
+                            keyId = "style_tabs",
+                            tabs = listOf(
+                                TAB_LIGHT to MR.strings.setting_mapsProvider_tab_light,
+                                TAB_DARK to MR.strings.setting_mapsProvider_tab_dark,
+                                TAB_SATELLITE to MR.strings.setting_mapsProvider_tab_satellite,
+                            ).map { (id, title) ->
+                                GenericSettingListItem.Tabs.Tab(
+                                    id = id,
+                                    title = title.localizedString(),
+                                    isSelected = id == selectedStyleTab
+                                )
+                            }
                         )
                     )
+                    add(GenericSettingListItem.Spacer(20.dp, keyId = "style_tab_content_space"))
 
-                    add(GenericSettingListItem.Spacer(30.dp, keyId = "dark_space"))
-                    addStyleSection(
-                        prefix = "dark",
-                        title = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
-                        styles = MapStyle.Dark.allDarkStyles,
-                        selectedStyle = currentOption.darkStyle,
-                        isCustomSelected = currentOption.darkStyle == MapStyle.Dark.CUSTOM,
-                        customUrl = currentOption.customDarkStyleUrl,
-                        canUsePremium = canUserHavePremiumMaps()
-                    )
-                    add(
-                        previewMap(
-                            keyId = "darkMap_${currentOption.darkStyleUri(isSatelliteMaps = false).hashCode()}",
-                            provider = currentOption,
-                            isDarkMode = true,
-                            isSatelliteMode = false
-                        )
-                    )
+                    when (selectedStyleTab) {
+                        TAB_LIGHT -> {
+                            addStyleSection(
+                                prefix = "light",
+                                title = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
+                                styles = MapStyle.Light.allLightStyles,
+                                selectedStyle = currentOption.lightStyle,
+                                isCustomSelected = currentOption.lightStyle == MapStyle.Light.CUSTOM,
+                                customUrl = currentOption.customLightStyleUrl,
+                                canUsePremium = canUserHavePremiumMaps()
+                            )
+                            add(
+                                previewMap(
+                                    keyId = "lightMap_${currentOption.lightStyleUri(isSatelliteMaps = false).hashCode()}",
+                                    provider = currentOption,
+                                    isDarkMode = false,
+                                    isSatelliteMode = false
+                                )
+                            )
+                        }
 
-                    add(GenericSettingListItem.Spacer(30.dp, keyId = "satellite_space"))
-                    addStyleSection(
-                        prefix = "satellite",
-                        title = MR.strings.setting_mapsProvider_style_satellite_title.localizedString(),
-                        styles = MapStyle.Satellite.allSatelliteStyles,
-                        selectedStyle = currentOption.satelliteStyle,
-                        isCustomSelected = currentOption.satelliteStyle == MapStyle.Satellite.CUSTOM,
-                        customUrl = currentOption.customSatelliteStyleUrl,
-                        canUsePremium = userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles
-                    )
-                    if (currentOption.hasSatelliteMaps) {
-                        add(
-                            previewMap(
-                                keyId = "satelliteMap_${currentOption.lightStyleUri(isSatelliteMaps = true).hashCode()}",
-                                provider = currentOption,
-                                isDarkMode = false,
-                                isSatelliteMode = true
+                        TAB_DARK -> {
+                            addStyleSection(
+                                prefix = "dark",
+                                title = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
+                                styles = MapStyle.Dark.allDarkStyles,
+                                selectedStyle = currentOption.darkStyle,
+                                isCustomSelected = currentOption.darkStyle == MapStyle.Dark.CUSTOM,
+                                customUrl = currentOption.customDarkStyleUrl,
+                                canUsePremium = canUserHavePremiumMaps()
                             )
-                        )
-                    } else {
-                        add(GenericSettingListItem.Spacer(10.dp, keyId = "satellite_unavailable_space"))
-                        add(
-                            GenericSettingListItem.Notice(
-                                content = MR.strings.setting_mapsProvider_style_satellite_unavailable.localizedString(),
-                                icon = CoreAppIcons.InfoCircle,
-                                keyId = "satellite_unavailable"
+                            add(
+                                previewMap(
+                                    keyId = "darkMap_${currentOption.darkStyleUri(isSatelliteMaps = false).hashCode()}",
+                                    provider = currentOption,
+                                    isDarkMode = true,
+                                    isSatelliteMode = false
+                                )
                             )
-                        )
+                        }
+
+                        TAB_SATELLITE -> {
+                            addStyleSection(
+                                prefix = "satellite",
+                                title = MR.strings.setting_mapsProvider_style_satellite_title.localizedString(),
+                                styles = MapStyle.Satellite.allSatelliteStyles,
+                                selectedStyle = currentOption.satelliteStyle,
+                                isCustomSelected = currentOption.satelliteStyle == MapStyle.Satellite.CUSTOM,
+                                customUrl = currentOption.customSatelliteStyleUrl,
+                                canUsePremium = userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles
+                            )
+                            if (currentOption.hasSatelliteMaps) {
+                                add(
+                                    previewMap(
+                                        keyId = "satelliteMap_${currentOption.lightStyleUri(isSatelliteMaps = true).hashCode()}",
+                                        provider = currentOption,
+                                        isDarkMode = false,
+                                        isSatelliteMode = true
+                                    )
+                                )
+                            } else {
+                                add(GenericSettingListItem.Spacer(10.dp, keyId = "satellite_unavailable_space"))
+                                add(
+                                    GenericSettingListItem.Notice(
+                                        content = MR.strings.setting_mapsProvider_style_satellite_unavailable.localizedString(),
+                                        icon = CoreAppIcons.InfoCircle,
+                                        keyId = "satellite_unavailable"
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -229,6 +254,11 @@ class MapsProviderViewModel(
                         refreshUserConfig()
                     }
                 }
+            }
+
+            is GenericSettingsScreenUiEvent.SelectTab -> {
+                selectedStyleTab = event.tab.id
+                _uiState.update { createInitialState() }
             }
 
             is GenericSettingsScreenUiEvent.SubmitTextInput -> {
@@ -350,5 +380,11 @@ class MapsProviderViewModel(
 
     private fun canUserHavePremiumMaps(): Boolean {
         return userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles && !(appPrefs.mapTilerStylesToken ?: appPrefs.mapTilerTokenV1).isNullOrBlank()
+    }
+
+    companion object {
+        private const val TAB_LIGHT = "light"
+        private const val TAB_DARK = "dark"
+        private const val TAB_SATELLITE = "satellite"
     }
 }

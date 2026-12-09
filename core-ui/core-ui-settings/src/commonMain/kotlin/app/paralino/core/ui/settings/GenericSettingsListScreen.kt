@@ -1,20 +1,26 @@
 package app.paralino.core.ui.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ContentAlpha
@@ -25,6 +31,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -275,6 +284,21 @@ fun GenericSettingsListScreen(
                         )
                     }
                 }
+
+                is GenericSettingListItem.Tabs -> {
+                    this.item(key = item.keyId) {
+                        GenericSettingTabs(
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .fillMaxWidth()
+                                .animateItem(),
+                            item = item,
+                            onSelect = { tab ->
+                                onEvent(GenericSettingsScreenUiEvent.SelectTab(item = item, tab = tab))
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -363,6 +387,63 @@ private fun GenericSettingDeletableItem(
             contentColor = AppColors.redMain,
             onClick = onDelete
         )
+    }
+}
+
+@Composable
+private fun GenericSettingTabs(
+    modifier: Modifier,
+    item: GenericSettingListItem.Tabs,
+    onSelect: (GenericSettingListItem.Tabs.Tab) -> Unit
+) {
+    val density = LocalDensity.current
+    var containerWidth by remember { mutableFloatStateOf(0f) }
+    val selectedIndex = item.tabs.indexOfFirst { it.isSelected }.coerceAtLeast(0)
+    val segmentWidth = with(density) { (containerWidth / item.tabs.size).toDp() }
+    val pillOffset by animateDpAsState(segmentWidth * selectedIndex)
+
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colors.surface)
+            .padding(4.dp)
+            .onSizeChanged { containerWidth = it.width.toFloat() }
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = pillOffset)
+                .width(segmentWidth)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colors.primary)
+        )
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            item.tabs.forEach { tab ->
+                val contentColor by animateColorAsState(
+                    if (tab.isSelected) MaterialTheme.colors.onPrimary
+                    else MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelect(tab) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = tab.title,
+                        fontSize = 15.sp,
+                        color = contentColor,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
 }
 
