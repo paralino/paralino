@@ -188,6 +188,10 @@
     <string name="onboarding_step_privacyZonesIntro_title">Privacy zones are here</string>
     <string name="onboarding_step_privacyZonesIntro_title_tag">Privacy zones</string>
     <string name="onboarding_step_privacyZonesIntro_info">Privacy zone **protects** your actual location in places where you need a little privacy.\nVisible only to you.</string>
+    <string name="onboarding_step_profileImagesIntro_title">Profile photos are here</string>
+    <string name="onboarding_step_profileImagesIntro_title_tag">Profile photos</string>
+    <string name="onboarding_step_profileImagesIntro_info">Swap your icon for **your own photo**, so everyone in your group can spot you on the map at a glance.</string>
+    <string name="onboarding_step_profileImagesIntro_encryption_info">Your photo stays **end-to-end encrypted**, just like your location.</string>
     <string name="onboarding_step_personalSpace_title_currentUsers">Paralino + You</string>
     <string name="onboarding_step_personalSpace_title_newUsers">Connect your devices</string>
     <string name="onboarding_step_personalSpace_info_currentUsers">Now you have a special place to manage and keep track of your own devices.</string>

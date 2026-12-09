@@ -100,6 +100,7 @@ class AppPrefs(
         const val keyAccountWelcomeOnboardingNotifications = "prefs.device.onboarding.notifications"
         const val keyLocationHistoryFeatureOnboarding = "prefs.device.onboarding.locationHistory"
         const val keyPrivacyZonesFeatureOnboarding = "prefs.device.onboarding.privacyZones"
+        const val keyProfileImagesFeatureOnboarding = "prefs.device.onboarding.profileImages"
         const val keyPersonalSpaceFeatureOnboarding = "prefs.device.onboarding.personalSpace"
         const val keyLoggedInAppLaunchCount = "prefs.device.appLaunchCount.account"
         const val keyShowedAppRatingTime = "prefs.user.appRating.shownTime"
@@ -522,6 +523,12 @@ class AppPrefs(
         get() = provider.userSettings.getBoolean(keyPrivacyZonesFeatureOnboarding, false)
         set(value) {
             provider.userSettings.putBoolean(keyPrivacyZonesFeatureOnboarding, value)
+        }
+
+    var didHaveProfileImagesIntroOnboarding: Boolean
+        get() = provider.userSettings.getBoolean(keyProfileImagesFeatureOnboarding, false)
+        set(value) {
+            provider.userSettings.putBoolean(keyProfileImagesFeatureOnboarding, value)
         }
 
     var didHavePersonalSpaceIntroOnboarding: Boolean

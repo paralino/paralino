@@ -10,6 +10,7 @@ object Emojis {
     val robot = "emoji_u1f916"
     val star = "emoji_u2b50"
     val cow = "emoji_u1f42e"
+    val cat = "emoji_u1f431"
     val alien = "emoji_u1f47d"
     val goat = "emoji_u1f410"
     val home = "emoji_u1f3e0"
@@ -66,7 +67,7 @@ object Emojis {
         "emoji_u1f427" to MR.images.emoji_u1f427,
         "emoji_u1f428" to MR.images.emoji_u1f428,
         "emoji_u1f430" to MR.images.emoji_u1f430,
-        "emoji_u1f431" to MR.images.emoji_u1f431,
+        cat to MR.images.emoji_u1f431,
         "emoji_u1f433" to MR.images.emoji_u1f433,
         "emoji_u1f434" to MR.images.emoji_u1f434,
         "emoji_u1f435" to MR.images.emoji_u1f435,

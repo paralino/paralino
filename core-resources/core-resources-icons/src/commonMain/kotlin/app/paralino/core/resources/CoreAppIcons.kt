@@ -127,6 +127,9 @@ import app.paralino.core.resources.icons.ic_zoom_focus_large
 import app.paralino.core.resources.icons.ic_zoom_focus_small
 import app.paralino.core.resources.icons.ic_zoom_in_map
 import app.paralino.core.resources.icons.ic_zoom_out_map
+import app.paralino.core.resources.icons.image_demo_image_cat
+import app.paralino.core.resources.icons.image_demo_image_cow
+import app.paralino.core.resources.icons.image_demo_image_person
 import app.paralino.core.resources.icons.image_map_mockup_dark
 import app.paralino.core.resources.icons.image_map_mockup_light
 import app.paralino.core.resources.icons.image_map_satellite_lawn
@@ -273,6 +276,10 @@ object CoreAppIcons {
     val MapMockupDark get() = Res.drawable.image_map_mockup_dark
     val MapMockupLight get() = Res.drawable.image_map_mockup_light
     val MapMockupSatelliteLawn get() = Res.drawable.image_map_satellite_lawn
+
+    val DemoImageCat get() = Res.drawable.image_demo_image_cat
+    val DemoImageCow get() = Res.drawable.image_demo_image_cow
+    val DemoImagePerson get() = Res.drawable.image_demo_image_person
 
     val StartBackground get() = Res.drawable.paralino_start_background
 

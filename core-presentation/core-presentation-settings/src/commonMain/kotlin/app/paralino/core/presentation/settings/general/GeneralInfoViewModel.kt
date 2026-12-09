@@ -39,6 +39,7 @@ class GeneralInfoViewModel(
                 appPrefs.didHaveAccountWelcomeOnboarding = false
                 appPrefs.didHaveLocationHistoryIntroOnboarding = false
                 appPrefs.didHavePrivacyZonesIntroOnboarding = false
+                appPrefs.didHaveProfileImagesIntroOnboarding = false
                 appPrefs.didHavePersonalSpaceIntroOnboarding = false
                 appPrefs.wasAppReviewOpened = false
             }
@@ -47,6 +48,7 @@ class GeneralInfoViewModel(
                 appPrefs.didHavePersonalSpaceIntroOnboarding = false
                 appPrefs.didHaveLocationHistoryIntroOnboarding = false
                 appPrefs.didHavePrivacyZonesIntroOnboarding = false
+                appPrefs.didHaveProfileImagesIntroOnboarding = false
             }
 
             GeneralInfoScreenStateUiEvent.OnVersionInfoTap -> {

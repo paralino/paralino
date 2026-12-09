@@ -79,6 +79,7 @@ object HomeScreens {
         openSharingScreen: (GroupOrSpaceId) -> Unit,
         askNotificationPermission: () -> Unit,
         openGroupJoinWelcome: (String) -> Unit,
+        openEditProfile: () -> Unit,
     ) = ComposeUIViewController {
         RootScreenIOS {
             AccountOnboardingScreenCore(
@@ -92,6 +93,7 @@ object HomeScreens {
                 openSharingScreen = openSharingScreen,
                 askNotificationPermission = askNotificationPermission,
                 openGroupJoinWelcome = openGroupJoinWelcome,
+                openEditProfile = openEditProfile,
             )
         }
     }

@@ -35,7 +35,8 @@ import app.paralino.core.utils.Emojis
 @Composable
 fun MapMarkerContent(
     modifier: Modifier = Modifier,
-    state: MapPinData
+    state: MapPinData,
+    imageContent: (@Composable () -> Unit)? = null
 ) {
     val pinSize = remember(state) {
         state.getPinSize().dp
@@ -79,18 +80,22 @@ fun MapMarkerContent(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                // when rendering on iOS size is not the same, probably because of bubble image from moko
-                ImageModelImage(
-                    modifier = Modifier.matchParentSize(),
-                    imageModel = state.image ?: ImageModel.emoji(Emojis.lock),
-                    clipShape = CircleShape,
-                    useBackgroundForEmoji = false,
-                    colorFilter = if (!state.active) {
-                        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
-                    } else {
-                        null
-                    }
-                )
+                if (imageContent != null) {
+                    imageContent()
+                } else {
+                    // when rendering on iOS size is not the same, probably because of bubble image from moko
+                    ImageModelImage(
+                        modifier = Modifier.matchParentSize(),
+                        imageModel = state.image ?: ImageModel.emoji(Emojis.lock),
+                        clipShape = CircleShape,
+                        useBackgroundForEmoji = false,
+                        colorFilter = if (!state.active) {
+                            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+                        } else {
+                            null
+                        }
+                    )
+                }
             }
         }
 

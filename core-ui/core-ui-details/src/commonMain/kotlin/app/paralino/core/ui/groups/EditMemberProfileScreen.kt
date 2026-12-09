@@ -145,7 +145,6 @@ private fun EditMemberProfileScreen(
                 NoticeInfoChip(
                     modifier = Modifier
                         .padding(top = 20.dp)
-                        .fillMaxWidth()
                         .wrapContentHeight(unbounded = true),
                     icon = CoreAppIcons.VisibilityOff.asPainterResource(),
                     text = stringResource(MR.strings.member_contact_info)
