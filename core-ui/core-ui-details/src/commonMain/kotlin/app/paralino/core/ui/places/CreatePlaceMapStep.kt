@@ -80,9 +80,9 @@ fun CreatePlaceMapStep(
                     image = state.image,
                     modifier = Modifier
                         .size(56.dp)
-                        .clickable { onImageClick() }
                         .align(Alignment.Bottom),
                     photoBorder = true,
+                    onClick = onImageClick,
                 )
 
                 Spacer(modifier = Modifier.size(8.dp))

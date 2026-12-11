@@ -3,6 +3,7 @@ package app.paralino.core.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ import app.paralino.core.resources.icons.Res
 import app.paralino.core.resources.icons.ic_person
 import app.paralino.core.resources.mokoPainterResource
 import app.paralino.core.utils.Emojis
+import app.paralino.core.utils.extensions.conditional
 import org.jetbrains.compose.resources.DrawableResource
 
 @Composable
@@ -38,9 +40,16 @@ fun ImageSelectionImage(
     useBackgroundForEmoji: Boolean = true,
     colorFilter: ColorFilter? = null,
     photoBorder: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
-    val borderModifier = if (photoBorder) {
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(onClick = onClick)
+    } else {
         Modifier
+    }
+
+    val borderModifier = if (photoBorder) {
+        clickModifier
             .border(
                 width = 4.dp,
                 color = MaterialTheme.colors.surface,
@@ -49,7 +58,7 @@ fun ImageSelectionImage(
             .padding(2.dp)
             .clip(clipShape)
     } else {
-        Modifier
+        clickModifier
     }
 
     when (image) {
@@ -58,7 +67,7 @@ fun ImageSelectionImage(
             modifier = if (image.model.getImageType() == ImageType.fileWithKey) {
                 borderModifier.then(modifier)
             } else {
-                modifier
+                clickModifier.then(modifier)
             },
             clipShape = clipShape,
             useBackgroundForEmoji = useBackgroundForEmoji,
@@ -80,7 +89,7 @@ fun ImageSelectionImage(
             } else {
                 ImageModelImage(
                     imageModel = ImageModel.placeholder(),
-                    modifier = modifier,
+                    modifier = clickModifier.then(modifier),
                     clipShape = clipShape,
                     colorFilter = colorFilter
                 )
