@@ -532,7 +532,15 @@ class PlacesActivityProcessor(
             }
 
             if (isLocationInaccurate) {
-                placeActivityRepo.updatePlaceActivity(placeId = placeId, state = null)
+                // roll back to state before this change, so next fix in this direction schedules again
+                placeActivityRepo.updatePlaceActivity(
+                    placeId = placeId,
+                    state = currentState.copy(
+                        isEnter = !currentState.isEnter,
+                        isScheduledStateEnter = null,
+                        scheduleTrigger = null
+                    )
+                )
                 logg.tag("place_activity")
                     .d("Cancel place $activityTag notify (location not accurate) - $placeId")
                 return
