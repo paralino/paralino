@@ -17,6 +17,12 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +39,8 @@ import app.paralino.core.presentation.common.PlaceListItemData
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.utils.extensions.annotatedBoldCompose
 import app.paralino.core.utils.extensions.conditional
@@ -44,8 +52,15 @@ fun PlaceListItem(
     shadow: Dp? = null,
     state: PlaceListItemData,
     hasEndArrow: Boolean = true,
+    enlargeImageOnClick: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+    val selection = state.image.asSelection()
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -72,6 +87,9 @@ fun PlaceListItem(
             imageModel = state.image,
             modifier = Modifier
                 .size(46.dp)
+                .conditional(enlargeImageOnClick && selection.canEnlarge) {
+                    clickable { enlargedImage = selection }
+                }
                 .border(
                     width = 0.5.dp,
                     color = MaterialTheme.colors.secondary.copy(

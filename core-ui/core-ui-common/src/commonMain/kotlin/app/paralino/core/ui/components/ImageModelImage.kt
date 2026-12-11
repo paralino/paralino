@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,9 +41,13 @@ fun ImageSelectionImage(
     useBackgroundForEmoji: Boolean = true,
     colorFilter: ColorFilter? = null,
     photoBorder: Boolean = false,
-    onClick: (() -> Unit)? = null
+    decodeMaxSize: Int = 256,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
-    val clickModifier = if (onClick != null) {
+    val clickModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+    } else if (onClick != null) {
         Modifier.clickable(onClick = onClick)
     } else {
         Modifier
@@ -75,7 +80,7 @@ fun ImageSelectionImage(
         )
 
         is ImageSelection.NewPhoto -> {
-            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = 256) }
+            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = decodeMaxSize) }
             if (bitmap != null) {
                 Image(
                     modifier = borderModifier

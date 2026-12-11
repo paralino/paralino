@@ -69,6 +69,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.paralino.core.logg
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.base.ImageType
 import app.paralino.core.models.location.MemberDeviceOnlineStatusType
@@ -113,6 +115,8 @@ import app.paralino.core.resources.moko.settings_account_edit_profile
 import app.paralino.core.resources.moko.settings_section_personal_code_title
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.groups.toStatusTagType
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.utils.Emojis
@@ -133,8 +137,13 @@ fun BoxScope.GroupMemberWithLocations(
     forceDevicesExpandAction: Boolean = false,
     collapseOnActionClick: Boolean = true,
     canShowOldLocation: Boolean = false,
+    enlargeImageOnClick: Boolean = false,
     onEvent: ((GroupMemberItemEvent) -> Unit)? = null
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
 
     var expanded by rememberSaveable(state.keyId, forceFullExpandAction, forceDevicesExpandAction) {
         mutableStateOf(forceFullExpandAction)
@@ -156,18 +165,22 @@ fun BoxScope.GroupMemberWithLocations(
         ) {
             // image
             Box(modifier = Modifier.width(IntrinsicSize.Min)) {
-                val imageWidth = animateDpAsState(
+                val imageSize = animateDpAsState(
                     if (state.compactMultiDeviceMode) 32.dp else if (expanded && state.memberState.canHaveExpandButton) 64.dp else 50.dp
                 ).value
                 Column(
                     modifier = Modifier
-                        .width(width = imageWidth)
+                        .width(width = imageSize)
                 ) {
                     val finalImage = state.memberState.image ?: ImageModel.emoji(Emojis.robot)
+                    val selection = finalImage.asSelection()
                     ImageModelImage(
                         imageModel = finalImage,
                         modifier = Modifier
-                            .size(size = imageWidth)
+                            .size(size = imageSize)
+                            .conditional(enlargeImageOnClick && selection.canEnlarge) {
+                                clickable { enlargedImage = selection }
+                            }
                             .border(
                                 width = if (state.isHighlighted) 2.dp else 0.5.dp,
                                 color = if (state.isHighlighted) {

@@ -40,6 +40,8 @@ import app.paralino.core.presentation.SuggestionSectionChipData
 import app.paralino.core.ui.components.EditImageIcon
 import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.theme.LocalScreenDimensionType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -73,6 +75,16 @@ fun InitialGroupContentCreationComponent(
 
     val scope = rememberCoroutineScope()
 
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+    val onImageLongClick: (() -> Unit)? = if (image.canEnlarge) {
+        { enlargedImage = image }
+    } else {
+        null
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -95,7 +107,8 @@ fun InitialGroupContentCreationComponent(
                         .size(if (isSmallScreen) 70.dp else 100.dp)
                         .rotate(rotation),
                     photoBorder = true,
-                    onClick = onImageClick
+                    onClick = onImageClick,
+                    onLongClick = onImageLongClick
                 )
                 EditImageIcon(
                     modifier = Modifier
@@ -125,7 +138,8 @@ fun InitialGroupContentCreationComponent(
                             .size(56.dp)
                             .rotate(rotation),
                         photoBorder = true,
-                        onClick = onImageClick
+                        onClick = onImageClick,
+                        onLongClick = onImageLongClick
                     )
                     EditImageIcon(
                         modifier = Modifier

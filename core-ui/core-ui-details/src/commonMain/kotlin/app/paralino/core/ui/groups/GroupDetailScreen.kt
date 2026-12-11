@@ -342,6 +342,7 @@ fun GroupDetailScreenCore(
                             forceFullExpandAction = item.memberState.memberId == state.data.focusedMemberId,
                             forceDevicesExpandAction = item.memberState.isCurrentUser,
                             collapseOnActionClick = false,
+                            enlargeImageOnClick = state.data.isMemberFocused,
                             onEvent = { event ->
                                 vm.onEvent(GroupDetailScreenUiEvent.OnMemberItemEvent(event))
                             }

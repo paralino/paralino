@@ -43,6 +43,7 @@ fun GroupMember(
     forceDevicesExpandAction: Boolean = false,
     collapseOnActionClick: Boolean = true,
     canShowOldLocation: Boolean = false,
+    enlargeImageOnClick: Boolean = false,
     onEvent: (GroupMemberItemEvent) -> Unit
 ) {
     Box(
@@ -73,6 +74,7 @@ fun GroupMember(
             forceDevicesExpandAction = forceDevicesExpandAction,
             collapseOnActionClick = collapseOnActionClick,
             canShowOldLocation = canShowOldLocation,
+            enlargeImageOnClick = enlargeImageOnClick,
             onEvent = onEvent
         )
 //        when (state) {
