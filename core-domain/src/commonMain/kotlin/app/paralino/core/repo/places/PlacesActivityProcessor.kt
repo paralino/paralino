@@ -31,7 +31,6 @@ import app.paralino.core.utils.extensions.isOlderThan
 import app.paralino.core.utils.extensions.nowUTC
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -419,7 +418,17 @@ class PlacesActivityProcessor(
             val delay = placeActivityDelay(
                 place = place,
                 trigger = trigger
-            )
+            ).let { delay ->
+                // if change is reverting event in last 3 minutes, wait for longer
+                val isQuickFlip = place.alertSensitivity.sensitivityDelay != PlaceSensitivityDelayType.NONE &&
+                        oldState.isLastNotifyStateEnter == !enter &&
+                        nowUTC().toEpochMilliseconds() - (oldState.notifyTimeMillis ?: 0) < 3.minutes.inWholeMilliseconds
+                if (isQuickFlip) {
+                    maxOf(delay ?: Duration.ZERO, 40.seconds)
+                } else {
+                    delay
+                }
+            }
 
             logg.tag("place_activity")
                 .i("Delay place notify $activityTag - $placeId for ${delay?.inWholeSeconds}")
@@ -472,24 +481,6 @@ class PlacesActivityProcessor(
         if (currentState.isEnter != currentState.isScheduledStateEnter) {
             logg.tag("place_activity")
                 .d("Cancel place $activityTag notify - state does not match - $placeId (state: ${currentState.isEnter}, scheduled: ${currentState.isScheduledStateEnter})")
-            placeActivityRepo.updatePlaceActivity(
-                placeId = placeId,
-                state = currentState.copy(
-                    isScheduledStateEnter = null,
-                    scheduleTrigger = null
-                )
-            )
-            return
-        }
-
-        val notifyTimeDiff = (currentState.notifyTimeMillis ?: 0)
-            .minus(nowUTC().toEpochMilliseconds()).absoluteValue
-
-        // already notified this place in last period - this will filter frequent updates
-        // but if user stays more than certain period inside the space, it will trigger notification
-        if (notifyTimeDiff < 10.seconds.inWholeMilliseconds) {
-            logg.tag("place_activity")
-                .d("Cancel place $activityTag notify (notify diff) - $placeId")
             placeActivityRepo.updatePlaceActivity(
                 placeId = placeId,
                 state = currentState.copy(
