@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,16 +37,18 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.paralino.core.presentation.imagepicker.ImageCropConfig
+import app.paralino.core.resources.CoreAppIcons
+import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.resources.moko.MR
 import app.paralino.core.resources.moko.button_confirm
 import app.paralino.core.resources.moko.image_picker_crop_hint
 import app.paralino.core.ui.components.ActionScaffold
 import app.paralino.core.ui.components.AppButtonState
+import app.paralino.core.ui.components.NoticeInfoChip
 import dev.icerock.moko.resources.compose.stringResource
 import kotlin.math.PI
 import kotlin.math.abs
@@ -150,12 +152,13 @@ fun ImagePickerCropStep(
                 }
             }
 
-            Text(
-                modifier = Modifier.padding(top = 16.dp),
+            NoticeInfoChip(
+                modifier = Modifier
+                    .wrapContentHeight(unbounded = true)
+                    .fillMaxWidth()
+                    .padding(top = 20.dp),
                 text = stringResource(MR.strings.image_picker_crop_hint),
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onBackground.copy(alpha = 0.5f),
-                textAlign = TextAlign.Center
+                icon = CoreAppIcons.HandSwipeTouch.asPainterResource()
             )
         }
     }
