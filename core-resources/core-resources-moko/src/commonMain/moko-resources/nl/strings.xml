@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Camera</string>
     <string name="image_picker_camera_permission_denied">Cameratoegang staat uit. Sta deze toe in de instellingen om een foto te maken.</string>
     <string name="image_picker_icons_header">Pictogrammen</string>
+    <string name="image_picker_crop_title">Bijsnijden</string>
     <string name="image_picker_crop_hint">Knijp om te zoomen en te draaien, sleep om te verplaatsen</string>
     <string name="image_picker_too_large">De afbeelding is te groot, kies er een kleiner dan %d MB.</string>
     <string name="group_create_suggestion_family">Familie</string>

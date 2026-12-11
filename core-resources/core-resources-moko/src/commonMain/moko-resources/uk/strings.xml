@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Камера</string>
     <string name="image_picker_camera_permission_denied">Доступ до камери вимкнено. Дозвольте його в налаштуваннях, щоб зробити фото.</string>
     <string name="image_picker_icons_header">Іконки</string>
+    <string name="image_picker_crop_title">Кадрування</string>
     <string name="image_picker_crop_hint">Зведіть або розведіть пальці для масштабування й повороту, перетягніть для переміщення</string>
     <string name="image_picker_too_large">Зображення завелике, виберіть файл менше %d МБ.</string>
     <string name="group_create_suggestion_family">Сім\'я</string>

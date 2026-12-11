@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Appareil photo</string>
     <string name="image_picker_camera_permission_denied">L\'accès à l\'appareil photo est désactivé. Autorisez-le dans les paramètres pour prendre une photo.</string>
     <string name="image_picker_icons_header">Icônes</string>
+    <string name="image_picker_crop_title">Recadrer</string>
     <string name="image_picker_crop_hint">Pincez pour zoomer et pivoter, faites glisser pour déplacer</string>
     <string name="image_picker_too_large">L\'image est trop volumineuse, veuillez en choisir une de moins de %d Mo.</string>
     <string name="group_create_suggestion_family">Famille</string>

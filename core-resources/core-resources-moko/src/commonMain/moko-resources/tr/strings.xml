@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Kamera erişimi kapalı. Fotoğraf çekmek için ayarlardan izin verin.</string>
     <string name="image_picker_icons_header">Simgeler</string>
+    <string name="image_picker_crop_title">Kırp ve hizala</string>
     <string name="image_picker_crop_hint">Yakınlaştırmak ve döndürmek için iki parmakla sıkıştırın, taşımak için sürükleyin</string>
     <string name="image_picker_too_large">Görsel çok büyük, lütfen %d MB altında bir görsel seçin.</string>
     <string name="group_create_suggestion_family">Aile</string>

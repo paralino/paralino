@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Câmera</string>
     <string name="image_picker_camera_permission_denied">O acesso à câmera está desativado. Permita-o nas configurações para tirar uma foto.</string>
     <string name="image_picker_icons_header">Ícones</string>
+    <string name="image_picker_crop_title">Cortar e enquadrar</string>
     <string name="image_picker_crop_hint">Faça pinça para ampliar e girar, arraste para mover</string>
     <string name="image_picker_too_large">A imagem é grande demais, escolha uma com menos de %d MB.</string>
     <string name="group_create_suggestion_family">Família</string>

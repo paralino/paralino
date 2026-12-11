@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Aparat</string>
     <string name="image_picker_camera_permission_denied">Dostęp do aparatu jest wyłączony. Zezwól na niego w ustawieniach, aby zrobić zdjęcie.</string>
     <string name="image_picker_icons_header">Ikony</string>
+    <string name="image_picker_crop_title">Kadrowanie</string>
     <string name="image_picker_crop_hint">Rozsuń palce, aby przybliżyć i obrócić, przeciągnij, aby przesunąć</string>
     <string name="image_picker_too_large">Obraz jest za duży, wybierz taki poniżej %d MB.</string>
     <string name="group_create_suggestion_family">Rodzina</string>

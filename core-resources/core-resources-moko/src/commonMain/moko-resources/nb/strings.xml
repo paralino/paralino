@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Kameratilgang er slått av. Tillat det i innstillingene for å ta et bilde.</string>
     <string name="image_picker_icons_header">Ikoner</string>
+    <string name="image_picker_crop_title">Beskjær og tilpass</string>
     <string name="image_picker_crop_hint">Knip for å zoome og rotere, dra for å flytte</string>
     <string name="image_picker_too_large">Bildet er for stort, velg et under %d MB.</string>
     <string name="group_create_suggestion_family">Familie</string>

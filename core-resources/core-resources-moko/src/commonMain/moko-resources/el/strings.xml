@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Κάμερα</string>
     <string name="image_picker_camera_permission_denied">Η πρόσβαση στην κάμερα είναι απενεργοποιημένη. Επιτρέψτε την στις ρυθμίσεις για να τραβήξετε φωτογραφία.</string>
     <string name="image_picker_icons_header">Εικονίδια</string>
+    <string name="image_picker_crop_title">Περικοπή</string>
     <string name="image_picker_crop_hint">Τσιμπήστε για ζουμ και περιστροφή, σύρετε για μετακίνηση</string>
     <string name="image_picker_too_large">Η εικόνα είναι πολύ μεγάλη, επιλέξτε μία κάτω από %d MB.</string>
     <string name="group_create_suggestion_family">Οικογένεια</string>

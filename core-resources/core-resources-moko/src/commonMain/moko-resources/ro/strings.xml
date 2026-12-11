@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Cameră</string>
     <string name="image_picker_camera_permission_denied">Accesul la cameră este dezactivat. Permiteți-l în setări pentru a face o fotografie.</string>
     <string name="image_picker_icons_header">Pictograme</string>
+    <string name="image_picker_crop_title">Decupare și încadrare</string>
     <string name="image_picker_crop_hint">Ciupiți pentru zoom și rotire, trageți pentru mutare</string>
     <string name="image_picker_too_large">Imaginea este prea mare, alegeți una sub %d MB.</string>
     <string name="group_create_suggestion_family">Familie</string>

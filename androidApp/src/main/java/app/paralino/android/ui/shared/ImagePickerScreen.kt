@@ -14,9 +14,12 @@ import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.imagepicker.ImagePickerScreenState
 import app.paralino.core.presentation.imagepicker.ImagePickerScreenUiEvent
 import app.paralino.core.presentation.imagepicker.ImagePickerViewModel
+import app.paralino.core.resources.moko.MR
+import app.paralino.core.resources.moko.image_picker_crop_title
 import app.paralino.core.ui.components.DefaultToolbar
 import app.paralino.core.ui.components.ToolbarButtons
 import app.paralino.core.ui.imagepicker.ImagePickerScreenCore
+import dev.icerock.moko.resources.compose.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -44,7 +47,7 @@ fun ImagePickerScreen(
         modifier = Modifier.safeDrawingPadding(),
         topBar = {
             DefaultToolbar(
-                title = null,
+                title = if (uiState.isCropping) stringResource(MR.strings.image_picker_crop_title) else null,
                 navigationIcon = {
                     ToolbarButtons.Back {
                         if (uiState.isCropping) {

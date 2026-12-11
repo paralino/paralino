@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Kameraadgang er slået fra. Tillad den i indstillingerne for at tage et billede.</string>
     <string name="image_picker_icons_header">Ikoner</string>
+    <string name="image_picker_crop_title">Beskær og tilpas</string>
     <string name="image_picker_crop_hint">Knib for at zoome og rotere, træk for at flytte</string>
     <string name="image_picker_too_large">Billedet er for stort, vælg et under %d MB.</string>
     <string name="group_create_suggestion_family">Familie</string>

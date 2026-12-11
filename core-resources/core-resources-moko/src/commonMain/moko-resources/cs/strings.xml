@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Fotoaparát</string>
     <string name="image_picker_camera_permission_denied">Přístup k fotoaparátu je vypnutý. Povolte ho v nastavení, abyste mohli pořídit fotku.</string>
     <string name="image_picker_icons_header">Ikony</string>
+    <string name="image_picker_crop_title">Úprava výřezu</string>
     <string name="image_picker_crop_hint">Roztažením prstů přibližte a otočte, tažením posuňte</string>
     <string name="image_picker_too_large">Obrázek je příliš velký, vyberte prosím menší než %d MB.</string>
     <string name="group_create_suggestion_family">Rodina</string>

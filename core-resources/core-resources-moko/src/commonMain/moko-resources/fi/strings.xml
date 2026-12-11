@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Kameran käyttö on estetty. Salli se asetuksista ottaaksesi kuvan.</string>
     <string name="image_picker_icons_header">Kuvakkeet</string>
+    <string name="image_picker_crop_title">Rajaus</string>
     <string name="image_picker_crop_hint">Nipistä zoomataksesi ja kiertääksesi, vedä siirtääksesi</string>
     <string name="image_picker_too_large">Kuva on liian suuri, valitse alle %d Mt:n kuva.</string>
     <string name="group_create_suggestion_family">Perhe</string>

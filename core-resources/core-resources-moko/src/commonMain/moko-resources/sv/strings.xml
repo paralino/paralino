@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Kameraåtkomst är avstängd. Tillåt den i inställningarna för att ta ett foto.</string>
     <string name="image_picker_icons_header">Ikoner</string>
+    <string name="image_picker_crop_title">Beskär och justera</string>
     <string name="image_picker_crop_hint">Nyp för att zooma och rotera, dra för att flytta</string>
     <string name="image_picker_too_large">Bilden är för stor, välj en under %d MB.</string>
     <string name="group_create_suggestion_family">Familj</string>

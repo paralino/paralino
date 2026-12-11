@@ -819,6 +819,7 @@
     <string name="image_picker_camera_button">Kamera</string>
     <string name="image_picker_camera_permission_denied">Pristup kameri je isključen. Dozvolite ga u postavkama da biste snimili fotografiju.</string>
     <string name="image_picker_icons_header">Ikone</string>
+    <string name="image_picker_crop_title">Izreži</string>
     <string name="image_picker_crop_hint">Raširite prste za zumiranje i rotaciju, prevucite za pomjeranje</string>
     <string name="image_picker_too_large">Slika je prevelika, odaberite onu manju od %d MB.</string>
     <string name="group_create_suggestion_family">Porodica</string>
