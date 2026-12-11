@@ -26,37 +26,41 @@ class EncryptedImageLoader(
     monitor: ImageDownloadMonitor,
     scopeProvider: ICoroutineScopeProvider,
 ) {
-    private val cache = LinkedHashMap<String, ImageBitmap>()
+    private data class CacheKey(val path: String, val maxSize: Int)
+
+    private val cache = LinkedHashMap<CacheKey, ImageBitmap>()
 
     init {
         scopeProvider.defaultScope.launch(Dispatchers.Main) {
-            monitor.downloadedImages.collect { downloaded -> cache.keys.retainAll(downloaded.keys) }
-        }
-    }
-
-    fun cached(image: ImageModel): ImageBitmap? {
-        val path = image.path ?: return null
-        val bitmap = cache.remove(path) ?: return null
-        cache[path] = bitmap
-        return bitmap
-    }
-
-    fun observe(image: ImageModel): Flow<ImageBitmap?> {
-        val path = image.path ?: return flowOf(null)
-        return resolveImage.observe(image).map { bytes ->
-            if (bytes == null) {
-                cache.remove(path)
-                null
-            } else {
-                cached(image) ?: decode(bytes)?.also { put(path, it) }
+            monitor.downloadedImages.collect { downloaded ->
+                cache.keys.removeAll { it.path !in downloaded.keys }
             }
         }
     }
 
-    private suspend fun decode(bytes: ByteArray): ImageBitmap? {
+    fun cached(image: ImageModel, maxSize: Int): ImageBitmap? {
+        val key = CacheKey(image.path ?: return null, maxSize)
+        val bitmap = cache.remove(key) ?: return null
+        cache[key] = bitmap
+        return bitmap
+    }
+
+    fun observe(image: ImageModel, maxSize: Int): Flow<ImageBitmap?> {
+        val key = CacheKey(image.path ?: return flowOf(null), maxSize)
+        return resolveImage.observe(image).map { bytes ->
+            if (bytes == null) {
+                cache.remove(key)
+                null
+            } else {
+                cached(image, maxSize) ?: decode(bytes, maxSize)?.also { put(key, it) }
+            }
+        }
+    }
+
+    private suspend fun decode(bytes: ByteArray, maxSize: Int): ImageBitmap? {
         return withContext(Dispatchers.Default) {
             try {
-                ImageProcessor.decode(bytes, maxSize = 256)
+                ImageProcessor.decode(bytes, maxSize = maxSize)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -65,8 +69,8 @@ class EncryptedImageLoader(
         }
     }
 
-    private fun put(path: String, bitmap: ImageBitmap) {
-        cache[path] = bitmap
+    private fun put(key: CacheKey, bitmap: ImageBitmap) {
+        cache[key] = bitmap
         while (cache.size > 50) {
             cache.remove(cache.keys.first())
         }
@@ -74,11 +78,14 @@ class EncryptedImageLoader(
 }
 
 @Composable
-fun rememberEncryptedImage(image: ImageModel): ImageBitmap? {
+fun rememberEncryptedImage(image: ImageModel, maxSize: Int = 256): ImageBitmap? {
     val loader = LocalEncryptedImageLoader.current ?: return null
-    val state = remember(loader, image) { mutableStateOf(loader.cached(image)) }
-    LaunchedEffect(loader, image) {
-        loader.observe(image).collect { state.value = it }
+    // show the default-size bitmap, if cached, while the requested size decodes
+    val state = remember(loader, image, maxSize) {
+        mutableStateOf(loader.cached(image, maxSize) ?: loader.cached(image, 256))
+    }
+    LaunchedEffect(loader, image, maxSize) {
+        loader.observe(image, maxSize).collect { state.value = it }
     }
     return state.value
 }

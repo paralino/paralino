@@ -76,11 +76,12 @@ fun ImageSelectionImage(
             },
             clipShape = clipShape,
             useBackgroundForEmoji = useBackgroundForEmoji,
-            colorFilter = colorFilter
+            colorFilter = colorFilter,
+            decodeMaxSize = decodeMaxSize
         )
 
         is ImageSelection.NewPhoto -> {
-            val bitmap = remember(image) { ImageProcessor.decode(image.jpegBytes, maxSize = decodeMaxSize) }
+            val bitmap = remember(image, decodeMaxSize) { ImageProcessor.decode(image.jpegBytes, maxSize = decodeMaxSize) }
             if (bitmap != null) {
                 Image(
                     modifier = borderModifier
@@ -109,7 +110,8 @@ fun ImageModelImage(
     modifier: Modifier = Modifier,
     clipShape: Shape = RoundedCornerShape(8.dp),
     useBackgroundForEmoji: Boolean = true,
-    colorFilter: ColorFilter? = null
+    colorFilter: ColorFilter? = null,
+    decodeMaxSize: Int = 256
 ) {
     when (imageModel.getImageType()) {
         ImageType.emoji -> {
@@ -136,7 +138,7 @@ fun ImageModelImage(
         }
 
         ImageType.fileWithKey -> {
-            val bitmap = rememberEncryptedImage(imageModel)
+            val bitmap = rememberEncryptedImage(imageModel, decodeMaxSize)
             if (bitmap != null) {
                 Image(
                     modifier = Modifier
