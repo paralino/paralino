@@ -435,9 +435,8 @@ class PlacesActivityProcessor(
 
             if (delay != null) {
                 if (place.alertSensitivity.sensitivityRefresh == PlaceSensitivityLocationRefreshType.BEFORE) {
-                    updateDeviceStatusAndLocation(
+                    updateLocation(
                         activityTag = activityTag,
-                        trigger = trigger,
                         place = place
                     )
                 }
@@ -566,11 +565,9 @@ class PlacesActivityProcessor(
                 timeMillis = currentState.stateChangeTimeMillis
             )
 
-            // update device status with last location if place activity came from geofence
             if (place.alertSensitivity.sensitivityRefresh == PlaceSensitivityLocationRefreshType.AFTER) {
-                updateDeviceStatusAndLocation(
+                updateLocation(
                     activityTag = activityTag,
-                    trigger = currentState.scheduleTrigger,
                     place = place
                 )
             }
@@ -578,25 +575,57 @@ class PlacesActivityProcessor(
             placeActivityRepo.updatePlaceActivity(placeId = placeId, state = null)
             throw e
         }
+
+        try {
+            pushAlertLocation(place = place, isEnter = currentState.isEnter)
+        } catch (e: Exception) {
+            logg.tag("place_activity")
+                .w("Error pushing location for place $activityTag - $placeId: ${e.message}")
+        }
     }
 
-    private suspend fun updateDeviceStatusAndLocation(
-        activityTag: String,
-        trigger: PlaceActivityTriggerType?,
-        place: GroupPlace
-    ) {
-        if (trigger == PlaceActivityTriggerType.GOEFENCE) {
-            scopeProvider.userSessionIOScope.launch {
-                // update device status with last location if place activity came from geofence
-                try {
-                    deviceStatusProcessor.pushDeviceStatus(groupId = place.groupOrSpaceId)
-                } catch (e: Exception) {
-                    logg.tag("place_activity")
-                        .w("Error updating member status in ${place.groupOrSpaceId} from $activityTag - ${place.id}: ${e.message}")
-                }
-            }
+    private suspend fun pushAlertLocation(place: GroupPlace, isEnter: Boolean) {
+        val placeData = place.data.data ?: return
+        val location = oneTimeLocation.getLastLocation(
+            requestType = IOneTimeLocationProvider.RequestType.CacheOnly
+        ) ?: return
+
+        if (location.adjustedHorizontalAccuracy.isLocationInaccurate() || location.timeUTCInstant?.isOlderThan(5.minutes) != false) {
+            return
         }
 
+        val isFarFromWifi = wifiAnchorMemory.isFarFromWifi(
+            wifi = connectionStatus.getConnectedWifi(),
+            location = LatLng(lat = location.lat, lng = location.lng),
+            accuracyMeters = location.adjustedHorizontalAccuracy
+        )
+        if (isFarFromWifi) {
+            return
+        }
+
+        val movementType = getMovementType(
+            locationLat = location.lat,
+            locationLng = location.lng,
+            locationAccuracy = location.adjustedHorizontalAccuracy,
+            place = place,
+            placeData = placeData
+        )
+        val contradictsAlert = when (movementType) {
+            PlaceActivityMovementType.ENTER -> !isEnter
+            PlaceActivityMovementType.EXIT -> isEnter
+            PlaceActivityMovementType.UNKNOWN -> false
+        }
+        if (contradictsAlert) {
+            return
+        }
+
+        deviceStatusProcessor.pushDeviceStatus(groupId = place.groupOrSpaceId, location = location)
+    }
+
+    private suspend fun updateLocation(
+        activityTag: String,
+        place: GroupPlace
+    ) {
         val shouldRefresh = if (place.alertSensitivity.refreshOnlyInaccurate) {
             val location = oneTimeLocation.getLastLocation(
                 requestType = IOneTimeLocationProvider.RequestType.CacheOnly
