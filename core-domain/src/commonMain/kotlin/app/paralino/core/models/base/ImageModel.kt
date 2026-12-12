@@ -41,6 +41,13 @@ data class ImageModel(val image: String = "", val path: String? = null) {
         }
     }
 
+    override fun toString(): String {
+        val image = when (val type = getImageType()) {
+            ImageType.fileWithKey -> "${type.name}:***"
+            else -> image
+        }
+        return "ImageModel(image=$image, path=$path)"
+    }
 
     companion object {
         fun emoji(emoji: String): ImageModel {
@@ -66,6 +73,8 @@ data class ImageFileData(
     val v: Int,
     val key: String,
 ) {
+    override fun toString(): String = "ImageFileData(v=$v, key=***)"
+
     companion object {
         const val VERSION = 1
     }
