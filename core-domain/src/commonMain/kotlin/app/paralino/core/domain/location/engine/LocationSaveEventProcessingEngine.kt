@@ -3,6 +3,7 @@ package app.paralino.core.domain.location.engine
 import app.paralino.core.domain.location.IBatteryAlertUploadEngine
 import app.paralino.core.domain.location.LocationCacheRepository
 import app.paralino.core.domain.location.history.SavePendingLocationUseCase
+import app.paralino.core.logg
 import app.paralino.core.models.AppHost
 import app.paralino.core.models.location.LocationPerformanceType
 import app.paralino.core.models.location.LocationUpdateDataFromDevice
@@ -86,12 +87,11 @@ class LocationSaveEventProcessingEngine(
         }
 
         // extra processing - not gonna run for iOS LSE
+        // no triggerRemoteOnly wrap so it can run offline
         try {
-            triggerRemoteOnly {
-                placesActivityProcessor.processLocation(payloads)
-            }
+            placesActivityProcessor.processLocation(payloads)
         } catch (e: Exception) {
-            // Ignore errors here
+            logg.w("place_activity", "Error processing location for places: ${e.message}")
         }
 
         try {
