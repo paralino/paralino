@@ -81,7 +81,6 @@
 		25C7DD722BEC16BC00D16BC9 /* AppStatusDebugScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */; };
 		25C91A2F2A57EFC600A49F06 /* ImagePickerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */; };
 		25C91A322A57F38A00A49F06 /* GroupCreateScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */; };
-		A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */; };
 		25C91A342A580CBA00A49F06 /* GroupDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */; };
 		25C91A362A5890B400A49F06 /* MemberInviteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */; };
 		25C9E5672CCB75C200C3C58A /* LocationPermissionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */; };
@@ -115,6 +114,7 @@
 		25FC5CB02A460A510006E796 /* RawDataScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FC5CAF2A460A510006E796 /* RawDataScreen.swift */; };
 		25FC5CB22A4612A40006E796 /* EditProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FC5CB12A4612A40006E796 /* EditProfileScreen.swift */; };
 		A7C3E9202E9C4B6100D16BC9 /* AppStatusScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C3E91F2E9C4B6100D16BC9 /* AppStatusScreen.swift */; };
+		A7E41C8B2F1D3A5200EDB002 /* EditMemberProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -277,7 +277,6 @@
 		25C7DD712BEC16BC00D16BC9 /* AppStatusDebugScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStatusDebugScreen.swift; sourceTree = "<group>"; };
 		25C91A2E2A57EFC600A49F06 /* ImagePickerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePickerScreen.swift; sourceTree = "<group>"; };
 		25C91A312A57F38A00A49F06 /* GroupCreateScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCreateScreen.swift; sourceTree = "<group>"; };
-		A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMemberProfileScreen.swift; sourceTree = "<group>"; };
 		25C91A332A580CBA00A49F06 /* GroupDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDetailScreen.swift; sourceTree = "<group>"; };
 		25C91A352A5890B400A49F06 /* MemberInviteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberInviteScreen.swift; sourceTree = "<group>"; };
 		25C9E5662CCB75BA00C3C58A /* LocationPermissionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionHandler.swift; sourceTree = "<group>"; };
@@ -317,6 +316,7 @@
 		25FC5CAF2A460A510006E796 /* RawDataScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawDataScreen.swift; sourceTree = "<group>"; };
 		25FC5CB12A4612A40006E796 /* EditProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileScreen.swift; sourceTree = "<group>"; };
 		A7C3E91F2E9C4B6100D16BC9 /* AppStatusScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStatusScreen.swift; sourceTree = "<group>"; };
+		A7E41C8B2F1D3A5200EDB001 /* EditMemberProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMemberProfileScreen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -394,54 +394,10 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		2505E6472CBD69B50088D146 /* paralino-lse */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				2505E6512CBD69B50088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "paralino-lse";
-			sourceTree = "<group>";
-		};
-		2549EAE32F9B722C00D79B1B /* paralino-apple-tests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "paralino-apple-tests";
-			sourceTree = "<group>";
-		};
-		254EFF6C2CB5457800818618 /* paralino-nse */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				254EFF742CB5457800818618 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "paralino-nse";
-			sourceTree = "<group>";
-		};
-		257DCAD42CB4407700402562 /* paralino-apple-core */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				2520B61C2CB56A2F0004EF87 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-				257DCADE2CB4407700402562 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-				2580EF8D2CB6957800C9431D /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-				2505E6622CC11B880088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "paralino-apple-core";
-			sourceTree = "<group>";
-		};
+		2505E6472CBD69B50088D146 /* paralino-lse */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2505E6512CBD69B50088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-lse"; sourceTree = "<group>"; };
+		2549EAE32F9B722C00D79B1B /* paralino-apple-tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "paralino-apple-tests"; sourceTree = "<group>"; };
+		254EFF6C2CB5457800818618 /* paralino-nse */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (254EFF742CB5457800818618 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-nse"; sourceTree = "<group>"; };
+		257DCAD42CB4407700402562 /* paralino-apple-core */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2520B61C2CB56A2F0004EF87 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 257DCADE2CB4407700402562 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2580EF8D2CB6957800C9431D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2505E6622CC11B880088D146 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "paralino-apple-core"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
