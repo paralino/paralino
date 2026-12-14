@@ -32,6 +32,12 @@ object Emojis {
     val blackDot = "emoji_u26ab"
 
     private val userSpecificEntries = listOf(
+        "emoji_u1f385" to MR.images.emoji_u1f385,
+        "emoji_u1f936" to MR.images.emoji_u1f936,
+        "emoji_u1f9d1_200d_1f384" to MR.images.emoji_u1f9d1_200d_1f384,
+        "emoji_u26c4" to MR.images.emoji_u26c4,
+        "emoji_u1f98c" to MR.images.emoji_u1f98c,
+        "emoji_u1f3c2" to MR.images.emoji_u1f3c2,
         "emoji_u1f9a2" to MR.images.emoji_u1f9a2,
         "emoji_u1f9a5" to MR.images.emoji_u1f9a5,
         "emoji_u1f9a6" to MR.images.emoji_u1f9a6,
@@ -91,10 +97,16 @@ object Emojis {
         "emoji_u1f994" to MR.images.emoji_u1f994,
         "emoji_u1f995" to MR.images.emoji_u1f995,
         "emoji_u1f998" to MR.images.emoji_u1f998,
-        "emoji_u26c4" to MR.images.emoji_u26c4
+        "emoji_u1face" to MR.images.emoji_u1face
     )
 
     private val groupSpecificEntries = listOf(
+        "emoji_u1f384" to MR.images.emoji_u1f384,
+        "emoji_u1f381" to MR.images.emoji_u1f381,
+        "emoji_u2744" to MR.images.emoji_u2744,
+        home to MR.images.emoji_u1f3e0,
+        heart to MR.images.emoji_u2764,
+        coffee to MR.images.emoji_u2615,
         "emoji_u1f3a1" to MR.images.emoji_u1f3a1,
         "emoji_u1f3a3" to MR.images.emoji_u1f3a3,
         "emoji_u1f3a4" to MR.images.emoji_u1f3a4,
@@ -115,7 +127,6 @@ object Emojis {
         "emoji_u1f3db" to MR.images.emoji_u1f3db,
         scenery to MR.images.emoji_u1f3de,
         "emoji_u1f3df" to MR.images.emoji_u1f3df,
-        home to MR.images.emoji_u1f3e0,
         "emoji_u1f3e2" to MR.images.emoji_u1f3e2,
         "emoji_u1f3e5" to MR.images.emoji_u1f3e5,
         "emoji_u1f3eb" to MR.images.emoji_u1f3eb,
@@ -159,8 +170,9 @@ object Emojis {
         "emoji_u26f8" to MR.images.emoji_u26f8,
         "emoji_u26fa" to MR.images.emoji_u26fa,
         "emoji_u2600" to MR.images.emoji_u2600,
-        coffee to MR.images.emoji_u2615,
-        heart to MR.images.emoji_u2764,
+        "emoji_u1f333" to MR.images.emoji_u1f333,
+        "emoji_u1f43e" to MR.images.emoji_u1f43e,
+        "emoji_u1f9f8" to MR.images.emoji_u1f9f8,
     )
 
     private val circleEntries = listOf(
