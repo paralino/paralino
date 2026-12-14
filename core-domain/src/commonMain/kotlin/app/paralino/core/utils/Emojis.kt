@@ -200,6 +200,31 @@ object Emojis {
         "emoji_u1f4a9" to MR.images.emoji_u1f4a9,
     )
 
+    // Skin tone variants, keyed by the default (yellow) emoji shown in pickers
+    private val variantEntries = mapOf(
+        "emoji_u1f385" to listOf(
+            "emoji_u1f385_1f3fb" to MR.images.emoji_u1f385_1f3fb,
+            "emoji_u1f385_1f3fc" to MR.images.emoji_u1f385_1f3fc,
+            "emoji_u1f385_1f3fd" to MR.images.emoji_u1f385_1f3fd,
+            "emoji_u1f385_1f3fe" to MR.images.emoji_u1f385_1f3fe,
+            "emoji_u1f385_1f3ff" to MR.images.emoji_u1f385_1f3ff,
+        ),
+        "emoji_u1f936" to listOf(
+            "emoji_u1f936_1f3fb" to MR.images.emoji_u1f936_1f3fb,
+            "emoji_u1f936_1f3fc" to MR.images.emoji_u1f936_1f3fc,
+            "emoji_u1f936_1f3fd" to MR.images.emoji_u1f936_1f3fd,
+            "emoji_u1f936_1f3fe" to MR.images.emoji_u1f936_1f3fe,
+            "emoji_u1f936_1f3ff" to MR.images.emoji_u1f936_1f3ff,
+        ),
+        "emoji_u1f9d1_200d_1f384" to listOf(
+            "emoji_u1f9d1_1f3fb_200d_1f384" to MR.images.emoji_u1f9d1_1f3fb_200d_1f384,
+            "emoji_u1f9d1_1f3fc_200d_1f384" to MR.images.emoji_u1f9d1_1f3fc_200d_1f384,
+            "emoji_u1f9d1_1f3fd_200d_1f384" to MR.images.emoji_u1f9d1_1f3fd_200d_1f384,
+            "emoji_u1f9d1_1f3fe_200d_1f384" to MR.images.emoji_u1f9d1_1f3fe_200d_1f384,
+            "emoji_u1f9d1_1f3ff_200d_1f384" to MR.images.emoji_u1f9d1_1f3ff_200d_1f384,
+        ),
+    )
+
     val groupSpecific = groupSpecificEntries.map { it.first }
     val circles = circleEntries.map { it.first }
 
@@ -207,8 +232,11 @@ object Emojis {
     val userEmojis = (userSpecificEntries + transportEntries).map { it.first }
 
     private val resources: Map<String, ImageResource> = (
-        userSpecificEntries + groupSpecificEntries + circleEntries + transportEntries + otherEntries
+        userSpecificEntries + groupSpecificEntries + circleEntries + transportEntries + otherEntries +
+            variantEntries.values.flatten()
     ).toMap()
+
+    fun variantsOf(icon: String): List<String> = variantEntries[icon]?.map { it.first }.orEmpty()
 
     fun getResourceFromIcon(icon: String): ImageResource {
         return resources[icon] ?: resources.getValue(lock)

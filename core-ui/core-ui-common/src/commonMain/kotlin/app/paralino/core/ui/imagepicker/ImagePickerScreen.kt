@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Divider
@@ -29,14 +30,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.imagepicker.ImagePickerScreenEvent
 import app.paralino.core.presentation.imagepicker.ImagePickerScreenState
 import app.paralino.core.presentation.imagepicker.ImagePickerScreenUiEvent
@@ -53,6 +66,7 @@ import app.paralino.core.ui.CoreUiState
 import app.paralino.core.ui.components.ImageModelImage
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.SettingsSectionHeader
+import app.paralino.core.utils.Emojis
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.DrawableResource
@@ -153,17 +167,97 @@ private fun ImagePickerScreen(
         }
 
         items(state.icons.size) {
-            val image = state.icons[it]
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp)) {
-                ImageModelImage(
-                    imageModel = image,
-                    useBackgroundForEmoji = false,
+            IconItem(image = state.icons[it], onIconClick = onIconClick)
+        }
+    }
+}
+
+@Composable
+private fun IconItem(
+    image: ImageModel,
+    onIconClick: (ImageModel) -> Unit,
+) {
+    val variants = remember(image) {
+        image.getImageValue(ImageType.emoji)?.let { Emojis.variantsOf(it) }.orEmpty()
+    }
+    var showVariants by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp)) {
+        ImageModelImage(
+            imageModel = image,
+            useBackgroundForEmoji = false,
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable {
+                    if (variants.isEmpty()) {
+                        onIconClick(image)
+                    } else {
+                        showVariants = true
+                    }
+                }
+        )
+        if (variants.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(3.dp)
+                    .size(7.dp)
+                    .background(
+                        color = MaterialTheme.colors.onBackground.copy(alpha = 0.4f),
+                        shape = CornerTriangleShape
+                    )
+            )
+        }
+        if (showVariants) {
+            Popup(
+                popupPositionProvider = AboveAnchorPositionProvider,
+                onDismissRequest = { showVariants = false },
+                properties = PopupProperties(focusable = true)
+            ) {
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .clickable { onIconClick(image) }
-                )
+                        .shadow(8.dp, RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colors.surface, RoundedCornerShape(16.dp))
+                        .padding(4.dp)
+                ) {
+                    (listOf(image) + variants.map { ImageModel.emoji(it) }).forEach { variant ->
+                        ImageModelImage(
+                            imageModel = variant,
+                            useBackgroundForEmoji = false,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clickable {
+                                    showVariants = false
+                                    onIconClick(variant)
+                                }
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+private val CornerTriangleShape = GenericShape { size, _ ->
+    moveTo(size.width, 0f)
+    lineTo(size.width, size.height)
+    lineTo(0f, size.height)
+    close()
+}
+
+// Centered above the anchor, or below if there is no room above
+private object AboveAnchorPositionProvider : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val x = (anchorBounds.center.x - popupContentSize.width / 2)
+            .coerceIn(0, maxOf(0, windowSize.width - popupContentSize.width))
+        val above = anchorBounds.top - popupContentSize.height
+        val y = if (above >= 0) above else anchorBounds.bottom
+        return IntOffset(x, y)
     }
 }
 
