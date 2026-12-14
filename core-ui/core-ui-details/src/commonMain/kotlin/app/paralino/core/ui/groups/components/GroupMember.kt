@@ -118,7 +118,8 @@ val dummyMemberState = GroupMemberState(
     isCurrentUser = true,
     isVerified = true,
     canHaveExpandButton = false,
-    role = GroupMemberRole.MEMBER
+    role = GroupMemberRole.MEMBER,
+    original = null
 )
 
 val dummyLocations = listOf(

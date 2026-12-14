@@ -150,6 +150,7 @@ class GroupDetailViewModel(
                         member = member.member,
                         isCurrentUser = member.member.userId == appPrefs.userId,
                         canHaveExpandButton = true,
+                        showOriginalContact = true,
                         role = if (member.member.userId == group.ownerUserId) {
                             GroupMemberRole.ADMIN
                         } else {

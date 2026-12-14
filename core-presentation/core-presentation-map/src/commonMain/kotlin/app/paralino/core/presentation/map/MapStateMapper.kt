@@ -309,6 +309,7 @@ class MapStateMapper(
                 member = member.member,
                 isCurrentUser = member.member.userId == appPrefs.userId,
                 canHaveExpandButton = false,
+                showOriginalContact = false,
                 role = if (member.member.userId == ownerUserId) {
                     GroupMemberRole.ADMIN
                 } else {
@@ -402,6 +403,7 @@ class MapStateMapper(
                 isVerified = true,
                 canHaveExpandButton = false,
                 role = GroupMemberRole.MEMBER,
+                original = null
             )
 
             val location = device.location

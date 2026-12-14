@@ -504,7 +504,8 @@ class CreatePrivacyZoneViewModel(
                 isCurrentUser = true,
                 isVerified = true,
                 canHaveExpandButton = false,
-                role = GroupMemberRole.MEMBER
+                role = GroupMemberRole.MEMBER,
+                original = null
             ),
             singleLocation = GroupMemberItemLocationState(
                 locationId = "",
