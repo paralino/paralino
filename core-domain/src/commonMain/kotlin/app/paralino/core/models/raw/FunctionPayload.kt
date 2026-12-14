@@ -156,6 +156,7 @@ data class UpdateMemberData constructor(
 @Serializable
 data class SetContactPayload(
     val contactUserId: String,
+    val groupId: String?,
     val contactData: String,
     val userKeyVersion: Long,
     // current image to keep it, null = no image; ignored when imageData is set

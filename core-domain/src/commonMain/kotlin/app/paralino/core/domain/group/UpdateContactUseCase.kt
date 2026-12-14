@@ -29,7 +29,11 @@ class UpdateContactUseCase(
     private val encryptImage: EncryptImageModelFileUseCase,
 ) : LimitedExecutionRepository() {
 
-    fun setContact(member: MemberModel, name: String, image: ImageSelection): Flow<Unit> {
+    fun setContact(
+        member: MemberModel,
+        name: String,
+        image: ImageSelection
+    ): Flow<Unit> {
         return getDataOnce(
             remote = {
                 // the member's own photo is not copied, the contact keeps following it
@@ -49,6 +53,7 @@ class UpdateContactUseCase(
                 val userKey = userKeyRepo.personalKey()
                 val payload = SetContactPayload(
                     contactUserId = member.userId,
+                    groupId = member.groupId,
                     contactData = cryptoCore.encryptDataWithKey(
                         data = BaseRemoteModule.formatter.encodeToString(
                             MemberContactData(name = name, image = contactImage?.imageModel)
