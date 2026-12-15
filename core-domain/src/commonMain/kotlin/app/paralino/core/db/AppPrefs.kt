@@ -100,6 +100,7 @@ class AppPrefs(
         const val keyAccountWelcomeOnboardingNotifications = "prefs.device.onboarding.notifications"
         const val keyLocationHistoryFeatureOnboarding = "prefs.device.onboarding.locationHistory"
         const val keyPrivacyZonesFeatureOnboarding = "prefs.device.onboarding.privacyZones"
+        const val keyProfileImagesFeatureOnboarding = "prefs.device.onboarding.profileImages"
         const val keyPersonalSpaceFeatureOnboarding = "prefs.device.onboarding.personalSpace"
         const val keyLoggedInAppLaunchCount = "prefs.device.appLaunchCount.account"
         const val keyShowedAppRatingTime = "prefs.user.appRating.shownTime"
@@ -127,6 +128,10 @@ class AppPrefs(
         const val keyMapSDKProviderLocation = "prefs.device.mapsSDK"
         const val keyMapSDKProviderLightStyle = "prefs.device.mapsSDK.lightStyle"
         const val keyMapSDKProviderDarkStyle = "prefs.device.mapsSDK.darkStyle"
+        const val keyMapSDKProviderSatelliteStyle = "prefs.device.mapsSDK.satelliteStyle"
+        const val keyMapSDKCustomLightStyleUrl = "prefs.device.mapsSDK.customLightStyleUrl"
+        const val keyMapSDKCustomDarkStyleUrl = "prefs.device.mapsSDK.customDarkStyleUrl"
+        const val keyMapSDKCustomSatelliteStyleUrl = "prefs.device.mapsSDK.customSatelliteStyleUrl"
         const val keyDeviceWasEverSynced = "prefs.device.isSynced"
         const val keySelectedUnifiedPushDistributor = "prefs.device.unifiedPushDistributor"
         const val keyParalinoSocketConnectionType = "prefs.device.paralinoSocketConnectionType"
@@ -524,6 +529,12 @@ class AppPrefs(
             provider.userSettings.putBoolean(keyPrivacyZonesFeatureOnboarding, value)
         }
 
+    var didHaveProfileImagesIntroOnboarding: Boolean
+        get() = provider.userSettings.getBoolean(keyProfileImagesFeatureOnboarding, false)
+        set(value) {
+            provider.userSettings.putBoolean(keyProfileImagesFeatureOnboarding, value)
+        }
+
     var didHavePersonalSpaceIntroOnboarding: Boolean
         get() = provider.userSettings.getBoolean(keyPersonalSpaceFeatureOnboarding, false)
         set(value) {
@@ -731,56 +742,39 @@ class AppPrefs(
         val settingKey = provider.userSettings.getString(keyMapSDKProviderLocation, "")
         val lightStyleKey = provider.userSettings.getString(keyMapSDKProviderLightStyle, "")
         val darkStyleKey = provider.userSettings.getString(keyMapSDKProviderDarkStyle, "")
+        val storedSatelliteStyle = MapStyle.satelliteStyleFromKey(mapSatelliteStyleKey)
 
-        val lightStyle = MapStyle.lightStyleFromKey(lightStyleKey)
-        val darkStyle = MapStyle.darkStyleFromKey(darkStyleKey)
+        val canUsePremium = hasPremiumMapStyles && !mapTilerStyleToken.isNullOrBlank()
+
+        val mapLibre = MapsSDKProvider.MAPLIBRE(
+            lightStyle = MapStyle.lightStyleFromKey(lightStyleKey)
+                .takeIf { canUsePremium || !it.isPremium }
+                ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
+            darkStyle = MapStyle.darkStyleFromKey(darkStyleKey)
+                .takeIf { canUsePremium || !it.isPremium }
+                ?: MapStyle.Dark.OPEN_FREE_MAP_DARK,
+            satelliteStyle = when {
+                storedSatelliteStyle == null -> if (hasPremiumMapStyles) MapStyle.Satellite.MAPTILER_HYBRID else MapStyle.Satellite.OFF
+                storedSatelliteStyle.isPremium && !hasPremiumMapStyles -> MapStyle.Satellite.OFF
+                else -> storedSatelliteStyle
+            },
+            customLightStyleUrl = mapCustomLightStyleUrl,
+            customDarkStyleUrl = mapCustomDarkStyleUrl,
+            customSatelliteStyleUrl = mapCustomSatelliteStyleUrl,
+            mapTilerStyleToken = if (canUsePremium) mapTilerStyleToken.orEmpty() else "",
+            mapTilerSatelliteToken = if (hasPremiumMapStyles) mapTilerSatelliteToken.orEmpty() else ""
+        )
 
         val default = when {
             hasGoogleMaps -> MapsSDKProvider.GOOGLE
-            canUseMapLibre && hasPremiumMapStyles && !mapTilerStyleToken.isNullOrBlank() -> {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM(
-                    mapTilerStyleToken = mapTilerStyleToken,
-                    mapTilerSatelliteToken = mapTilerSatelliteToken ?: ""
-                )
-            }
-            canUseMapLibre -> MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE()
+            canUseMapLibre -> mapLibre
             else -> MapsSDKProvider.NONE
         }
 
-        val setting = MapsSDKProvider.fromKey(
-            key = settingKey,
-            mapTilerStyleToken = mapTilerStyleToken ?: "",
-            mapTilerSatelliteToken = mapTilerSatelliteToken ?: "",
-            lightStyle = lightStyle,
-            darkStyle = darkStyle
-        ) ?: default
-
-        return if (setting is MapsSDKProvider.MAPLIBRE && !canUseMapLibre) {
-            default
-        } else if (!hasPremiumMapStyles && setting.isPremium) {
-            if (canUseMapLibre) {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE(
-                    lightStyle = lightStyle,
-                    darkStyle = darkStyle
-                )
-            } else {
-                default
-            }
-        } else if (setting is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM && mapTilerStyleToken.isNullOrBlank()) {
-            if (canUseMapLibre) {
-                MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE(
-                    lightStyle = lightStyle,
-                    darkStyle = darkStyle
-                )
-            } else {
-                default
-            }
-        } else if (!hasGoogleMaps && setting == MapsSDKProvider.GOOGLE) {
-            default
-        } else if (setting is MapsSDKProvider.NONE) {
-            default
-        } else {
-            setting
+        return when (settingKey) {
+            MapsSDKProvider.GOOGLE.key -> if (hasGoogleMaps) MapsSDKProvider.GOOGLE else default
+            in MapsSDKProvider.MAPLIBRE.allKeys -> if (canUseMapLibre) mapLibre else default
+            else -> default
         }
     }
 
@@ -791,6 +785,22 @@ class AppPrefs(
             provider.userSettings.putString(keyMapSDKProviderDarkStyle, maps.darkStyle.key)
         }
     }
+
+    var mapSatelliteStyleKey: String
+        get() = provider.userSettings.getString(keyMapSDKProviderSatelliteStyle, "")
+        set(value) = provider.userSettings.putString(keyMapSDKProviderSatelliteStyle, value)
+
+    var mapCustomLightStyleUrl: String
+        get() = provider.userSettings.getString(keyMapSDKCustomLightStyleUrl, "")
+        set(value) = provider.userSettings.putString(keyMapSDKCustomLightStyleUrl, value)
+
+    var mapCustomDarkStyleUrl: String
+        get() = provider.userSettings.getString(keyMapSDKCustomDarkStyleUrl, "")
+        set(value) = provider.userSettings.putString(keyMapSDKCustomDarkStyleUrl, value)
+
+    var mapCustomSatelliteStyleUrl: String
+        get() = provider.userSettings.getString(keyMapSDKCustomSatelliteStyleUrl, "")
+        set(value) = provider.userSettings.putString(keyMapSDKCustomSatelliteStyleUrl, value)
 
     var mapTilerTokenV1: String?
         get() = provider.userSettings.getStringOrNull(keyMapTilerToken)

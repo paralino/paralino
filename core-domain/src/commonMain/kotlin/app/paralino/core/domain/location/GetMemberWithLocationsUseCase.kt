@@ -17,6 +17,7 @@ class GetMemberWithLocationsUseCase(
     suspend fun getMemberModelsWithLocationForUser(userId: String): List<MemberModelWithLocations> {
         val members = database.groupRelatedDao.getAllMembersForUserOnce(userId = userId)
         val locations = database.groupRelatedDao.getMemberLocationsForUserOnce(userId = userId)
+        val contacts = database.contactDao.getForUserOnce(contactUserId = userId)
 
         return members.mapNotNull { member ->
             val group = getGroupOnce(member.groupId)
@@ -28,6 +29,7 @@ class GetMemberWithLocationsUseCase(
             memberMapper.local2Core(
                 member = member,
                 memberLocations = memberLocations,
+                memberRelatedContacts = contacts,
                 group = group
             )
         }
@@ -47,6 +49,7 @@ class GetMemberWithLocationsUseCase(
         return memberMapper.local2Core(
             member = member,
             memberLocations = locations,
+            memberRelatedContacts = database.contactDao.getForUserOnce(contactUserId = userId),
             group = group
         )
     }

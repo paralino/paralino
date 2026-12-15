@@ -1,5 +1,6 @@
 package app.paralino.core.presentation.groups.add_member
 
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.domain.user.PremiumStatusLimitState
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.location.MemberModel
@@ -33,8 +34,8 @@ data class MemberInviteScreenLoadedState constructor(
     val code: String get() = codeReadData.keyData.formattedCode
     val userId: String get() = codeReadData.userData.ownerUserId
     val userName: String get() = codeReadData.userData.ownerName
-    val userImage: ImageModel
-        get() = codeReadData.userData.ownerImage ?: ImageModel.emoji(Emojis.robot)
+    val userImage: ImageSelection
+        get() = codeReadData.ownerImage ?: ImageSelection.Existing(ImageModel.emoji(Emojis.robot))
 }
 
 sealed interface MemberInviteScreenUiEvent {

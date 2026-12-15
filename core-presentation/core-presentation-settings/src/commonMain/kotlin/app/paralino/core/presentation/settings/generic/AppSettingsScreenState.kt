@@ -2,6 +2,7 @@ package app.paralino.core.presentation.settings.generic
 
 data class AppSettingsScreenState(
     val showMapsProvider: Boolean = false,
+    val showSystemNotificationSettings: Boolean = false,
     val showNavigationApps: Boolean = false,
     val showNotificationSocket: Boolean = false
 )

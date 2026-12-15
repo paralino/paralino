@@ -46,11 +46,11 @@ class AppRatingManager(
             else -> {
                 when (deviceApiProvider.deviceType) {
                     DeviceType.Android -> {
-                        appPrefs.lastShowedAppRatingDialogAppVersion < 101
+                        appPrefs.lastShowedAppRatingDialogAppVersion < 114
                     }
 
                     DeviceType.iOS -> {
-                        appPrefs.lastShowedAppRatingDialogAppVersion < 82
+                        appPrefs.lastShowedAppRatingDialogAppVersion < 96
                     }
                 }
             }

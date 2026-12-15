@@ -82,6 +82,7 @@ fun GroupDetailScreenCore(
     openPrivacyZone: (GroupSpaceFocusedFeatureChildItem) -> Unit,
     openGroupSettings: () -> Unit,
     openMemberRawData: (String) -> Unit,
+    openEditMemberProfile: (userId: String) -> Unit,
     openSharing: () -> Unit,
     openPaywall: () -> Unit,
     onNavigateBack: () -> Unit,
@@ -107,6 +108,7 @@ fun GroupDetailScreenCore(
                 GroupDetailScreenEvent.GroupMemberAdd -> openMemberAdd()
                 GroupDetailScreenEvent.OpenPaywall -> openPaywall()
                 GroupDetailScreenEvent.OpenMap -> openMap()
+                is GroupDetailScreenEvent.OpenEditMemberProfile -> openEditMemberProfile(event.userId)
 
                 is GroupDetailScreenEvent.OpenRawMemberData -> {
                     openMemberRawData(event.memberId)
@@ -340,6 +342,7 @@ fun GroupDetailScreenCore(
                             forceFullExpandAction = item.memberState.memberId == state.data.focusedMemberId,
                             forceDevicesExpandAction = item.memberState.isCurrentUser,
                             collapseOnActionClick = false,
+                            enlargeImageOnClick = state.data.isMemberFocused,
                             onEvent = { event ->
                                 vm.onEvent(GroupDetailScreenUiEvent.OnMemberItemEvent(event))
                             }

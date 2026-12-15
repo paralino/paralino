@@ -13,7 +13,6 @@ struct PrivacyZoneCreateScreen: View {
 
     @Binding var path: [NavigationGraph]
     @StateObject var appState: CreatePrivacyZoneState
-    @State var bottomSheet: BottomSheetPickerTypeEmojiPickerBottomSheet? = nil
 
     var body: some View {
         ZStack {
@@ -24,8 +23,8 @@ struct PrivacyZoneCreateScreen: View {
                     onNavigateBack: {
                         path.removeLast()
                     },
-                    onBottomSheetAction: { screen in
-                        bottomSheet = screen
+                    onPickImage: {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
                     },
                     mapUIView: {
                         let controller = MapComponentVC()
@@ -47,10 +46,6 @@ struct PrivacyZoneCreateScreen: View {
                     .onChanged { _ in }
                     .onEnded { _ in }
             )
-        }
-        .photoPickerSheet($bottomSheet) { image in
-            appState.vm.onEvent(event: CreatePrivacyZoneScreenUiEventOnImageChanged(image: image))
-            bottomSheet = nil
         }
     }
 

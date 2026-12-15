@@ -1,8 +1,13 @@
 package app.paralino.core.presentation.places.create
 
 import androidx.compose.ui.text.input.TextFieldValue
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.PlaceAddressSearchUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.domain.location.LocationCacheRepository
 import app.paralino.core.domain.user.PremiumStatusLimitState
 import app.paralino.core.domain.user.PremiumStatusManager
@@ -50,7 +55,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class CreatePlaceViewModel(
     val groupId: String,
-    placeId: String?,
+    private val placeId: String?,
     editStep: CreatePlaceScreenStep?,
     lat: Double? = null,
     lng: Double? = null,
@@ -60,7 +65,8 @@ class CreatePlaceViewModel(
     private val refreshEverythingUseCase: RefreshEverythingUseCase,
     private val valueFormatter: IValueFormatter,
     private val placeAddressSearch: PlaceAddressSearchUseCase,
-    private val cachedLocation: LocationCacheRepository
+    private val cachedLocation: LocationCacheRepository,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val placeFlow = MutableStateFlow<Payload<GroupPlace>>(Payload.Loading)
@@ -69,6 +75,18 @@ class CreatePlaceViewModel(
 
     private val _eventChannel = Channel<CreatePlaceScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { onEvent(CreatePlaceScreenUiEvent.OnImageChanged(it)) }
+        }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.PLACE, placeId, _uiState.value.data?.image?.existingModel)
+    }
 
     private val uiSizeState = MutableStateFlow<ScreenDimensionType?>(null)
     private var addressSearchJob: Job? = null
@@ -122,7 +140,7 @@ class CreatePlaceViewModel(
                             screenStep = editStep ?: CreatePlaceScreenStep.NAME_AND_IMAGE,
                             editOnlyCurrentStep = editStep != null,
                             name = place.data.data?.name ?: "---",
-                            image = place.data.data?.image ?: ImageModel.emoji(Emojis.lock),
+                            image = (place.data.data?.image ?: ImageModel.emoji(Emojis.lock)).asSelection(),
                             nameSuggestions = emptyList(),
                             address = TextFieldValue(text = ""),
                             addressUiMode = PlaceAddressSearchUiMode.HIDDEN,
@@ -186,7 +204,7 @@ class CreatePlaceViewModel(
             is CreatePlaceScreenUiEvent.OnNameSuggestionSelected -> {
                 updateNameAndImage(
                     name = event.suggestion.name,
-                    image = event.suggestion.image
+                    image = event.suggestion.image.asSelection()
                 )
             }
 
@@ -283,7 +301,8 @@ class CreatePlaceViewModel(
         val place = placeFlow.value.data
         val placeData = GroupPlaceData(
             name = data.name,
-            image = data.image,
+            // the image is passed separately and encrypted on save
+            image = place?.data?.data?.image ?: ImageModel.placeholder(),
             lat = data.lat,
             lng = data.lng,
             radiusMeters = data.radiusMeters,
@@ -294,7 +313,7 @@ class CreatePlaceViewModel(
 
         if (place != null) {
             val newPlace = place.copy(data = CryptoResource.Ready(placeData))
-            placesRepo.updatePlace(newPlace)
+            placesRepo.updatePlace(place = newPlace, newImage = data.image)
                 .processPlaceFlow()
         } else {
             coroutineScope.launch {
@@ -303,7 +322,8 @@ class CreatePlaceViewModel(
                         groupId = groupId,
                         private = data.private,
                         isInPersonalSpace = groupId.asGroupOrSpaceId().isPersonalSpace,
-                        data = placeData
+                        data = placeData,
+                        image = data.image
                     ).processPlaceFlow()
                 }
             }
@@ -424,7 +444,7 @@ class CreatePlaceViewModel(
         _eventChannel.trySend(CreatePlaceScreenEvent.RequestKeyboardFocusOnAddressInput)
     }
 
-    private fun updateImage(image: ImageModel) {
+    private fun updateImage(image: ImageSelection) {
         _uiState.update {
             it.mapSuccess { it.copy(image = image) }
         }
@@ -437,7 +457,7 @@ class CreatePlaceViewModel(
 
     private fun updateNameAndImage(
         name: String? = uiState.value.data?.name,
-        image: ImageModel? = uiState.value.data?.image
+        image: ImageSelection? = uiState.value.data?.image
     ) {
         val name = if ((name?.trim()?.length ?: 0) > CreatePlaceScreenState.placeNameLengthLimit) {
             uiState.value.data?.name ?: ""
@@ -445,7 +465,7 @@ class CreatePlaceViewModel(
             name ?: ""
         }
 
-        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random())
+        val image = image ?: uiState.value.data?.image ?: ImageModel.emoji(Emojis.circles.random()).asSelection()
 
         _uiState.update {
             it.mapSuccess {

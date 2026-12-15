@@ -35,11 +35,13 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import app.paralino.core.models.base.ImageModel
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.presentation.SuggestionSectionChipData
 import app.paralino.core.ui.components.EditImageIcon
-import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.theme.LocalScreenDimensionType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -50,7 +52,7 @@ fun InitialGroupContentCreationComponent(
     focusManager: FocusManager,
     shakeImage: Boolean,
     isImageInlineWithName: Boolean,
-    image: ImageModel,
+    image: ImageSelection,
     name: String,
     hint: String,
     namePlaceholder: String?,
@@ -73,6 +75,16 @@ fun InitialGroupContentCreationComponent(
 
     val scope = rememberCoroutineScope()
 
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+    val onImageLongClick: (() -> Unit)? = if (image.canEnlarge) {
+        { enlargedImage = image }
+    } else {
+        null
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -89,12 +101,14 @@ fun InitialGroupContentCreationComponent(
                 modifier = Modifier.size(if (isSmallScreen) 80.dp else 120.dp),
                 contentAlignment = Alignment.Center
             ) {
-                ImageModelImage(
-                    imageModel = image,
+                ImageSelectionImage(
+                    image = image,
                     modifier = Modifier
                         .size(if (isSmallScreen) 70.dp else 100.dp)
-                        .rotate(rotation)
-                        .clickable(onClick = onImageClick)
+                        .rotate(rotation),
+                    photoBorder = true,
+                    onClick = onImageClick,
+                    onLongClick = onImageLongClick
                 )
                 EditImageIcon(
                     modifier = Modifier
@@ -118,12 +132,14 @@ fun InitialGroupContentCreationComponent(
                     modifier = Modifier.size(64.dp),
                     contentAlignment = Alignment.BottomStart
                 ) {
-                    ImageModelImage(
-                        imageModel = image,
+                    ImageSelectionImage(
+                        image = image,
                         modifier = Modifier
                             .size(56.dp)
-                            .rotate(rotation)
-                            .clickable(onClick = onImageClick)
+                            .rotate(rotation),
+                        photoBorder = true,
+                        onClick = onImageClick,
+                        onLongClick = onImageLongClick
                     )
                     EditImageIcon(
                         modifier = Modifier

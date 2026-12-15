@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import app.paralino.android.ui.main.MainAppState
 import app.paralino.android.ui.navigation.AppScreen
+import app.paralino.android.utils.extensions.openAppNotificationSettings
 import app.paralino.core.resources.moko.*
 import app.paralino.core.presentation.settings.generic.AppSettingsViewModel
 import app.paralino.core.ui.components.DefaultToolbar
@@ -20,6 +22,7 @@ fun AppSettingsScreen(
     appState: MainAppState,
     vm: AppSettingsViewModel = koinViewModel()
 ) {
+    val context = LocalContext.current
     Scaffold(
         modifier = Modifier.safeDrawingPadding().fillMaxSize(),
         topBar = {
@@ -57,6 +60,9 @@ fun AppSettingsScreen(
             },
             onMapSourceSettingsClick = {
                 appState.navController.navigate(AppScreen.Settings.MapsProvider)
+            },
+            onSystemNotificationSettingsClick = {
+                context.openAppNotificationSettings()
             }
         )
     }

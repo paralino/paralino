@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.CircularProgressIndicator
@@ -32,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,6 +44,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
@@ -48,7 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import app.paralino.core.resources.moko.*
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.paralinoid.PersonalCodeScreenCodeData
 import app.paralino.core.ui.components.ConditionErrorItem
 import app.paralino.core.resources.CoreAppIcons
@@ -56,6 +64,9 @@ import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.FilledButton
 import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
+import app.paralino.core.utils.extensions.conditional
 import app.paralino.core.utils.DeeplinkType
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.ui.theme.ButtonStyle
@@ -131,6 +142,11 @@ fun PersonalCodeItem(
     onShare: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+
     var animatedInfoText by rememberSaveable { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         delay(hintDelayMillis)
@@ -177,13 +193,38 @@ fun PersonalCodeItem(
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val imageType = userImage.getImageType()
+                    val selection = userImage.asSelection()
                     ImageModelImage(
+                        modifier = Modifier
+                            .size(
+                                size = when (imageType) {
+                                    ImageType.fileWithKey -> 80.dp
+                                    else -> 60.dp
+                                }
+                            )
+                            .conditional(selection.canEnlarge) {
+                                clickable { enlargedImage = selection }
+                            }
+                            .border(
+                                width = 2.dp,
+                                color = when (imageType) {
+                                    ImageType.fileWithKey -> AppColors.accentDark
+                                    else -> Color.Transparent
+                                },
+                                shape = CircleShape
+                            )
+                            .padding(1.dp)
+                            .clip(CircleShape),
                         imageModel = userImage,
-                        modifier = Modifier.size(60.dp),
-                        useBackgroundForEmoji = false
+                        useBackgroundForEmoji = false,
+                        clipShape = CircleShape
                     )
                     Spacer(modifier = Modifier.size(10.dp))
-                    Text(text = userName, style = MaterialTheme.typography.h6)
+                    Text(
+                        text = userName,
+                        style = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.SemiBold)
+                    )
                 }
 
                 Spacer(modifier = Modifier.size(10.dp))

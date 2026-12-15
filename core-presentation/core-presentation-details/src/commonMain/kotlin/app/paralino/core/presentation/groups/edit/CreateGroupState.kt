@@ -1,5 +1,7 @@
 package app.paralino.core.presentation.groups.edit
 
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
 import app.paralino.core.presentation.SuggestionSectionChipData
 import app.paralino.core.presentation.common.AlertDialogAction
@@ -8,7 +10,7 @@ import app.paralino.core.utils.Emojis
 
 data class CreateGroupState(
     val isNewGroup: Boolean,
-    val image: ImageModel,
+    val image: ImageSelection,
     val name: String,
     val hasNameError: Boolean,
     val isLoading: Boolean,
@@ -22,7 +24,7 @@ data class CreateGroupState(
         ): CreateGroupState {
             return CreateGroupState(
                 isNewGroup = true,
-                image = ImageModel.emoji(Emojis.groupSpecific.random()),
+                image = ImageModel.emoji(Emojis.groupSpecific.random()).asSelection(),
                 name = "",
                 hasNameError = false,
                 isLoading = false,

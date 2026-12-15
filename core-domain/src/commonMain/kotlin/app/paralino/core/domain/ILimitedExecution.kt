@@ -44,7 +44,7 @@ interface ILimitedExecution {
         val now = nowUTC().toEpochMilliseconds()
         return executionState.value.any {
             val duration = now - it.value.startTimeMillis
-            return duration < it.value.timeoutMillis
+            duration < it.value.timeoutMillis
         }
     }
 

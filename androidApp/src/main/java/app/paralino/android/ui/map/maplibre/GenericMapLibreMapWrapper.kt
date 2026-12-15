@@ -47,6 +47,11 @@ import app.paralino.android.ui.map.GenericMapLoadingStatePlaceholder
 import app.paralino.core.models.location.LatLng
 import app.paralino.core.models.settings.MapsSDKProvider
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import org.maplibre.compose.camera.CameraMoveReason
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
@@ -74,16 +79,43 @@ fun rememberMapLibreMapState(
 ): MapState {
     val mapProvider = remember(mapsSDKProvider) {
         (mapsSDKProvider as? MapsSDKProvider.MAPLIBRE)
-            ?: MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE()
+            ?: MapsSDKProvider.MAPLIBRE()
     }
 
-    val mapStyle = if (isSystemInDarkTheme) {
-        BaseStyle.Uri(mapProvider.darkStyleUri(isSatelliteMaps = isSatelliteMode))
+    val styleUrl = if (isSystemInDarkTheme) {
+        mapProvider.darkStyleUri(isSatelliteMaps = isSatelliteMode)
     } else {
-        BaseStyle.Uri(mapProvider.lightStyleUri(isSatelliteMaps = isSatelliteMode))
+        mapProvider.lightStyleUri(isSatelliteMaps = isSatelliteMode)
     }
+
+    val mapStyle = remember(styleUrl) { baseStyleFromUrl(styleUrl) }
 
     return rememberMapState(baseStyle = mapStyle, content = content)
+}
+
+private fun baseStyleFromUrl(url: String): BaseStyle {
+    if (!MapsSDKProvider.MAPLIBRE.isRasterTileUrl(url)) {
+        return BaseStyle.Uri(url)
+    }
+
+    return BaseStyle.Json {
+        put("version", 8)
+        putJsonObject("sources") {
+            putJsonObject("custom-raster") {
+                put("type", "raster")
+                putJsonArray("tiles") { add(url) }
+                put("tileSize", 256)
+                put("maxzoom", 19)
+            }
+        }
+        putJsonArray("layers") {
+            addJsonObject {
+                put("id", "custom-raster")
+                put("type", "raster")
+                put("source", "custom-raster")
+            }
+        }
+    }
 }
 
 @Composable

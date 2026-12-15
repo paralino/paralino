@@ -22,9 +22,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.common.GroupItemState
 import app.paralino.core.presentation.common.GroupStatusTagType
 import app.paralino.core.resources.CoreAppIcons
@@ -84,16 +86,30 @@ fun GroupListItem(
                 modifier = Modifier
                     .size(if (data.isLarge) 72.dp else 50.dp)
                     .border(
-                        width = if (data.isPersonalSpace) 2.dp else 0.5.dp,
-                        color = if (data.isPersonalSpace) {
-                            AppColors.accentDark.copy(0.3f)
-                        } else {
-                            MaterialTheme.colors.secondary.copy(
-                                alpha = ContentAlpha.disabled
-                            )
+                        width = if (data.isPersonalSpace || data.isLarge) 2.dp else 0.5.dp,
+                        color = when (data.image.getImageType()) {
+                            ImageType.fileWithKey -> {
+                                if (data.isPersonalSpace) {
+                                    AppColors.accentDark
+                                } else {
+                                    MaterialTheme.colors.surface
+                                }
+                            }
+
+                            else -> {
+                                if (data.isPersonalSpace) {
+                                    AppColors.accentDark.copy(alpha = 0.3f)
+                                } else {
+                                    MaterialTheme.colors.secondary.copy(
+                                        alpha = ContentAlpha.disabled
+                                    )
+                                }
+                            }
                         },
-                        if (data.isPersonalSpace) CircleShape else RoundedCornerShape(10.dp)
-                    ),
+                        shape = if (data.isPersonalSpace) CircleShape else RoundedCornerShape(10.dp)
+                    )
+                    .padding(if (data.isPersonalSpace || data.isLarge) 1.dp else 0.5.dp)
+                    .clip(if (data.isPersonalSpace) CircleShape else RoundedCornerShape(10.dp)),
                 useBackgroundForEmoji = false,
                 clipShape = if (data.isPersonalSpace) CircleShape else RoundedCornerShape(10.dp)
             )

@@ -73,6 +73,22 @@ fun Context.contactSupport() {
     startActivity(chooserIntent)
 }
 
+fun Context.openAppNotificationSettings() {
+    try {
+        val intent = Intent().apply {
+            action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        }
+        startActivity(intent)
+    } catch (e: Exception) {
+        val intent = Intent().apply {
+            action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            data = Uri.fromParts("package", packageName, null)
+        }
+        startActivity(intent)
+    }
+}
+
 fun Context.openNotificationChannelSettings(channel: String) {
     try {
         val notificationManager = this.getSystemService(Service.NOTIFICATION_SERVICE) as? NotificationManager

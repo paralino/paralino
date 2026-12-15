@@ -31,7 +31,6 @@ import app.paralino.core.utils.extensions.isOlderThan
 import app.paralino.core.utils.extensions.nowUTC
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -419,16 +418,25 @@ class PlacesActivityProcessor(
             val delay = placeActivityDelay(
                 place = place,
                 trigger = trigger
-            )
+            ).let { delay ->
+                // if change is reverting event in last 3 minutes, wait for longer
+                val isQuickFlip = place.alertSensitivity.sensitivityDelay != PlaceSensitivityDelayType.NONE &&
+                        oldState.isLastNotifyStateEnter == !enter &&
+                        nowUTC().toEpochMilliseconds() - (oldState.notifyTimeMillis ?: 0) < 3.minutes.inWholeMilliseconds
+                if (isQuickFlip) {
+                    maxOf(delay ?: Duration.ZERO, 40.seconds)
+                } else {
+                    delay
+                }
+            }
 
             logg.tag("place_activity")
                 .i("Delay place notify $activityTag - $placeId for ${delay?.inWholeSeconds}")
 
             if (delay != null) {
                 if (place.alertSensitivity.sensitivityRefresh == PlaceSensitivityLocationRefreshType.BEFORE) {
-                    updateDeviceStatusAndLocation(
+                    updateLocation(
                         activityTag = activityTag,
-                        trigger = trigger,
                         place = place
                     )
                 }
@@ -482,24 +490,6 @@ class PlacesActivityProcessor(
             return
         }
 
-        val notifyTimeDiff = (currentState.notifyTimeMillis ?: 0)
-            .minus(nowUTC().toEpochMilliseconds()).absoluteValue
-
-        // already notified this place in last period - this will filter frequent updates
-        // but if user stays more than certain period inside the space, it will trigger notification
-        if (notifyTimeDiff < 10.seconds.inWholeMilliseconds) {
-            logg.tag("place_activity")
-                .d("Cancel place $activityTag notify (notify diff) - $placeId")
-            placeActivityRepo.updatePlaceActivity(
-                placeId = placeId,
-                state = currentState.copy(
-                    isScheduledStateEnter = null,
-                    scheduleTrigger = null
-                )
-            )
-            return
-        }
-
         if (!locationSharingManager.isSharingActiveForGroup(place.groupOrSpaceId)) {
             // reset place activity if sharing stops
             placeActivityRepo.updatePlaceActivity(placeId = placeId, state = null)
@@ -541,7 +531,15 @@ class PlacesActivityProcessor(
             }
 
             if (isLocationInaccurate) {
-                placeActivityRepo.updatePlaceActivity(placeId = placeId, state = null)
+                // roll back to state before this change, so next fix in this direction schedules again
+                placeActivityRepo.updatePlaceActivity(
+                    placeId = placeId,
+                    state = currentState.copy(
+                        isEnter = !currentState.isEnter,
+                        isScheduledStateEnter = null,
+                        scheduleTrigger = null
+                    )
+                )
                 logg.tag("place_activity")
                     .d("Cancel place $activityTag notify (location not accurate) - $placeId")
                 return
@@ -567,11 +565,9 @@ class PlacesActivityProcessor(
                 timeMillis = currentState.stateChangeTimeMillis
             )
 
-            // update device status with last location if place activity came from geofence
             if (place.alertSensitivity.sensitivityRefresh == PlaceSensitivityLocationRefreshType.AFTER) {
-                updateDeviceStatusAndLocation(
+                updateLocation(
                     activityTag = activityTag,
-                    trigger = currentState.scheduleTrigger,
                     place = place
                 )
             }
@@ -579,25 +575,57 @@ class PlacesActivityProcessor(
             placeActivityRepo.updatePlaceActivity(placeId = placeId, state = null)
             throw e
         }
+
+        try {
+            pushAlertLocation(place = place, isEnter = currentState.isEnter)
+        } catch (e: Exception) {
+            logg.tag("place_activity")
+                .w("Error pushing location for place $activityTag - $placeId: ${e.message}")
+        }
     }
 
-    private suspend fun updateDeviceStatusAndLocation(
-        activityTag: String,
-        trigger: PlaceActivityTriggerType?,
-        place: GroupPlace
-    ) {
-        if (trigger == PlaceActivityTriggerType.GOEFENCE) {
-            scopeProvider.userSessionIOScope.launch {
-                // update device status with last location if place activity came from geofence
-                try {
-                    deviceStatusProcessor.pushDeviceStatus(groupId = place.groupOrSpaceId)
-                } catch (e: Exception) {
-                    logg.tag("place_activity")
-                        .w("Error updating member status in ${place.groupOrSpaceId} from $activityTag - ${place.id}: ${e.message}")
-                }
-            }
+    private suspend fun pushAlertLocation(place: GroupPlace, isEnter: Boolean) {
+        val placeData = place.data.data ?: return
+        val location = oneTimeLocation.getLastLocation(
+            requestType = IOneTimeLocationProvider.RequestType.CacheOnly
+        ) ?: return
+
+        if (location.adjustedHorizontalAccuracy.isLocationInaccurate() || location.timeUTCInstant?.isOlderThan(5.minutes) != false) {
+            return
         }
 
+        val isFarFromWifi = wifiAnchorMemory.isFarFromWifi(
+            wifi = connectionStatus.getConnectedWifi(),
+            location = LatLng(lat = location.lat, lng = location.lng),
+            accuracyMeters = location.adjustedHorizontalAccuracy
+        )
+        if (isFarFromWifi) {
+            return
+        }
+
+        val movementType = getMovementType(
+            locationLat = location.lat,
+            locationLng = location.lng,
+            locationAccuracy = location.adjustedHorizontalAccuracy,
+            place = place,
+            placeData = placeData
+        )
+        val contradictsAlert = when (movementType) {
+            PlaceActivityMovementType.ENTER -> !isEnter
+            PlaceActivityMovementType.EXIT -> isEnter
+            PlaceActivityMovementType.UNKNOWN -> false
+        }
+        if (contradictsAlert) {
+            return
+        }
+
+        deviceStatusProcessor.pushDeviceStatus(groupId = place.groupOrSpaceId, location = location)
+    }
+
+    private suspend fun updateLocation(
+        activityTag: String,
+        place: GroupPlace
+    ) {
         val shouldRefresh = if (place.alertSensitivity.refreshOnlyInaccurate) {
             val location = oneTimeLocation.getLastLocation(
                 requestType = IOneTimeLocationProvider.RequestType.CacheOnly

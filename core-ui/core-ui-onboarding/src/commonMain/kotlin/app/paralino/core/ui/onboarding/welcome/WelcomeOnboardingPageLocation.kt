@@ -172,6 +172,7 @@ private fun MemberItem(modifier: Modifier = Modifier) {
             ),
             lastLocationPing = "16:30",
             lastStatusPing = "16:30",
+            separateActionSection = false
         )
     ) { }
 }
@@ -234,6 +235,7 @@ private fun EncryptedOverlay(
                     ),
                     lastLocationPing = "16:30",
                     lastStatusPing = "16:30",
+                    separateActionSection = false
                 )
             ) { }
             Box(

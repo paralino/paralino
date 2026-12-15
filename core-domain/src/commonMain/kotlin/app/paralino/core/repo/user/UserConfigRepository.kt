@@ -4,6 +4,7 @@ import app.paralino.core.db.AppPrefs
 import app.paralino.core.db.MainDatabaseHelper
 import app.paralino.core.domain.user.GetMapSDKProviderUseCase
 import app.paralino.core.models.raw.UserConfigPayload
+import app.paralino.core.models.settings.MapStyle
 import app.paralino.core.models.settings.MapsSDKProvider
 import app.paralino.core.models.user.UserConfigModel
 import app.paralino.core.provider.ICoroutineScopeProvider
@@ -105,11 +106,11 @@ class UserConfigRepository(
 
     private suspend fun getConfigFromRemote(): UserConfigModel {
         return blocking {
-            val premiumMapProvider = getMapSDKProvider.getProvider() as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM
+            val mapLibre = getMapSDKProvider.getProvider() as? MapsSDKProvider.MAPLIBRE
             val payload = UserConfigPayload(
-                satelliteMaps = premiumMapProvider != null,
-                premiumMapStyles = premiumMapProvider != null &&
-                        (premiumMapProvider.lightStyle.isPremium || premiumMapProvider.darkStyle.isPremium)
+                satelliteMaps = mapLibre?.satelliteStyle == MapStyle.Satellite.MAPTILER_HYBRID,
+                premiumMapStyles = mapLibre != null &&
+                        (mapLibre.lightStyle.isPremium || mapLibre.darkStyle.isPremium)
             )
 
             val execution = functionsApi.runAndWait(

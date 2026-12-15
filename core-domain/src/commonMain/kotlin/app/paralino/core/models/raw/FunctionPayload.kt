@@ -16,13 +16,19 @@ data class CreateGroupPayload constructor(
     val memberVerification: String,
     val groupData: String,
     val memberData: String,
-    val paralinoId: String?
+    val paralinoId: String?,
+    // base64 of the new encrypted image, null = no image
+    val groupImageData: String?,
+    val memberImageData: String?,
 )
 
 @Serializable
 data class UpdateGroupPayload constructor(
     val groupId: String,
-    val groupData: String
+    val groupData: String,
+    // current imagePath to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
+    val groupImageData: String?,
 )
 
 @Serializable
@@ -39,7 +45,8 @@ data class CreateGroupMemberPayload constructor(
     val memberSignedPublicKey: String,
     val memberIdentityKey: String,
     val memberData: String,
-    val paralinoId: String?
+    val paralinoId: String?,
+    val memberImageData: String?,
 )
 
 @Serializable
@@ -141,6 +148,20 @@ data class UpdateMemberData constructor(
     val memberId: String,
     val groupKeyVersion: Long,
     val memberData: String,
+    // current image to keep it, null = no image; ignored when memberImageData is set
+    val imagePath: String?,
+    val memberImageData: String?,
+)
+
+@Serializable
+data class SetContactPayload(
+    val contactUserId: String,
+    val groupId: String?,
+    val contactData: String,
+    val userKeyVersion: Long,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
+    val imageData: String?,
 )
 
 @Serializable
@@ -150,7 +171,8 @@ data class CreatePlacePayload(
     val private: Boolean,
     val data: String,
     val isInPersonalSpace: Boolean,
-    val eventKeys: List<String>
+    val eventKeys: List<String>,
+    val imageData: String?,
 )
 
 @Serializable
@@ -159,7 +181,10 @@ data class UpdatePlacePayload constructor(
     val placeData: String,
     val groupKeyVersion: Long?,
     val userKeyVersion: Long?,
-    val eventKeys: List<String>?
+    val eventKeys: List<String>?,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
+    val imageData: String?,
 )
 
 @Serializable
@@ -277,7 +302,10 @@ data class UpdateUserDeviceFunctionData constructor(
 data class PersonalCodeUpdateData(
     val keyId: String,
     val encryptedCodeUserData: String,
-    val keys: List<PersonalCodePreKeyData>
+    val keys: List<PersonalCodePreKeyData>,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
+    val imageData: String?,
 )
 
 @Serializable
@@ -286,7 +314,8 @@ data class PersonalCodeCreateData(
     val encryptedCode: String,
     val encryptedCodeUserData: String,
     val userKeyVersion: Long,
-    val keys: List<PersonalCodePreKeyData>
+    val keys: List<PersonalCodePreKeyData>,
+    val imageData: String?,
 )
 
 @Serializable
@@ -308,7 +337,8 @@ data class PersonalPreKeyUpdateData(
 data class PersonalCodeResponse constructor(
     val userId: String,
     val encryptedCodeUserData: String,
-    val encryptedCodeKeyData: String
+    val encryptedCodeKeyData: String,
+    val encryptedImage: String? = null,
 )
 
 @Serializable
@@ -617,4 +647,14 @@ data class LocationPatchError(
     val key: String,
     val fallbackToTable: Boolean,
     val error: FunctionErrorBody? = null
+)
+
+@Serializable
+data class UserProfileUpdatePayload constructor(
+    val userName: String,
+    val userImage: String,
+    val profileUserKeyVersion: Long,
+    // current image to keep it, null = no image; ignored when imageData is set
+    val imagePath: String?,
+    val imageData: String?,
 )

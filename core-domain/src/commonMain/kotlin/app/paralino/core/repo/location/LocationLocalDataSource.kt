@@ -40,7 +40,12 @@ class LocationLocalDataSource(
 
     suspend fun getMemberOnce(group: UserGroup, userId: String): MemberModel? {
         return database.groupRelatedDao.getMemberOnce(groupId = group.id, userId = userId)?.let {
-            mapper.local2Core(it, emptyList(), group).member
+            mapper.local2Core(
+                member = it,
+                memberLocations = emptyList(),
+                memberRelatedContacts = database.contactDao.getForUserOnce(contactUserId = userId),
+                group = group
+            ).member
         }
     }
 

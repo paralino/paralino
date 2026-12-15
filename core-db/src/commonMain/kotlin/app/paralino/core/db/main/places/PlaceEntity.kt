@@ -17,7 +17,8 @@ data class PlaceEntity(
     @ColumnInfo(name = "privatePlace") val privatePlace: Boolean,
     @ColumnInfo(name = "isInPersonalSpace") val isInPersonalSpace: Boolean,
     @ColumnInfo(name = "data") val data: String,
-    @ColumnInfo(name = "eventKeys") val eventKeys: String
+    @ColumnInfo(name = "eventKeys") val eventKeys: String,
+    @ColumnInfo(name = "imagePath", defaultValue = "NULL") val imagePath: String?,
 ) {
     @Ignore
     val groupOrSpaceId: GroupOrSpaceId = if (isInPersonalSpace) {

@@ -17,6 +17,12 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,10 +34,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.paralino.core.models.PlaceZoneExpirationStatus
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.common.PlaceListItemData
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
 import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.utils.extensions.annotatedBoldCompose
 import app.paralino.core.utils.extensions.conditional
@@ -43,8 +52,15 @@ fun PlaceListItem(
     shadow: Dp? = null,
     state: PlaceListItemData,
     hasEndArrow: Boolean = true,
+    enlargeImageOnClick: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+    val selection = state.image.asSelection()
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -71,11 +87,21 @@ fun PlaceListItem(
             imageModel = state.image,
             modifier = Modifier
                 .size(46.dp)
+                .conditional(enlargeImageOnClick && selection.canEnlarge) {
+                    clickable { enlargedImage = selection }
+                }
                 .border(
-                    0.5.dp,
-                    MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled),
-                    RoundedCornerShape(10.dp)
+                    width = 0.5.dp,
+                    color = MaterialTheme.colors.secondary.copy(
+                        alpha = when (state.image.getImageType()) {
+                            ImageType.fileWithKey -> 1f
+                            else -> ContentAlpha.disabled
+                        }
+                    ),
+                    shape = RoundedCornerShape(8.dp)
                 )
+                .padding(0.5.dp)
+                .clip(RoundedCornerShape(8.dp))
         )
 
         Spacer(modifier = Modifier.size(16.dp))

@@ -9,25 +9,28 @@ import SwiftUI
 import shared
 
 struct ProfileSetupScreen: View {
-    
+
     @StateObject var appState = ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.editProfileVM)
-    @State var bottomSheet: BottomSheetPickerTypeEmojiPickerBottomSheet? = nil
-    
+    @State var path: [NavigationGraph] = []
+
     var body: some View {
-        ZStack {
-            Color.themebackground.ignoresSafeArea(.all, edges: .vertical)
-            ComposeRepresentable {
-                ScreensIOS.shared.login.CompleteProfileVC(
-                    vm: appState.vm
-                ) { screen in
-                    bottomSheet = screen
+        NavigationStack(path: $path) {
+            ZStack {
+                Color.themebackground.ignoresSafeArea(.all, edges: .vertical)
+                ComposeRepresentable {
+                    ScreensIOS.shared.login.CompleteProfileVC(
+                        vm: appState.vm
+                    ) {
+                        path.append(.imagePicker(request: appState.vm.imagePickerRequest()))
+                    }
+                }
+                .toolbarTitleDisplayMode(.inline)
+            }
+            .navigationDestination(for: NavigationGraph.self) { route in
+                if case let .imagePicker(request) = route {
+                    ImagePickerScreen(path: $path, appState: ImagePickerScreen.createState(request: request))
                 }
             }
-            .toolbarTitleDisplayMode(.inline)
-        }
-        .photoPickerSheet($bottomSheet) { image in
-            appState.vm.onImageChange(image: image)
-            bottomSheet = nil
         }
     }
 }

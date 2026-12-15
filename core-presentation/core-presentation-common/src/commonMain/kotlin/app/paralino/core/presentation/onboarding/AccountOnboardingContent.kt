@@ -128,4 +128,18 @@ sealed class AccountOnboardingContent(
             return stringResource(MR.strings.onboarding_step_privacyZonesIntro_info)
         }
     }
+
+    data object ProfileImagesIntro : AccountOnboardingContent(
+        parentKey = 700,
+        titleKey = 700,
+        titleTag = MR.strings.onboarding_step_profileImagesIntro_title_tag,
+        title = MR.strings.onboarding_step_profileImagesIntro_title,
+        buttonText = MR.strings.settings_account_edit_profile,
+        skipButtonText = MR.strings.button_notNow
+    ) {
+        @Composable
+        override fun infoText(): String {
+            return stringResource(MR.strings.onboarding_step_profileImagesIntro_info)
+        }
+    }
 }

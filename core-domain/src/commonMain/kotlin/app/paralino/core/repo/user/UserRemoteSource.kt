@@ -9,8 +9,10 @@ import app.paralino.core.models.raw.LoginDetailsRaw
 import app.paralino.core.models.raw.PromoCodeRedeemPayload
 import app.paralino.core.models.raw.UserCryptoKeyRaw
 import app.paralino.core.models.raw.UserEmailChangePayload
+import app.paralino.core.models.raw.UserMeDataRaw
 import app.paralino.core.models.raw.UserMeRaw
 import app.paralino.core.models.raw.UserPlanRaw
+import app.paralino.core.models.raw.UserProfileUpdatePayload
 import app.paralino.core.models.user.UserMeData
 import app.paralino.core.models.user.UserSession
 import app.paralino.core.repo.api.IDocumentsApi
@@ -19,6 +21,7 @@ import app.paralino.core.repo.api.IUserApi
 import app.paralino.core.repo.api.ServerFunction
 import app.paralino.core.repo.api.runAndWait
 import app.paralino.core.repo.base.AppConfigRepository
+import app.paralino.core.utils.exceptions.NotFoundException
 import app.paralino.core.utils.extensions.blocking
 
 class UserRemoteSource constructor(
@@ -38,7 +41,24 @@ class UserRemoteSource constructor(
     }
 
     suspend fun getMe(): UserMeRaw {
-        return api.getMe()
+        val user = api.getMe()
+        val settings = try {
+            docApi.getDocument(
+                databaseType = BackendDatabaseType.DATA,
+                collectionId = appConfig.resourceIds.collectionUserSettingsID,
+                documentId = user.id
+            ).let { UserMeDataRaw.parseProfile(it) }
+        } catch (e: NotFoundException) {
+            // not migrated yet, keep data from prefs
+            return user
+        }
+
+        if (settings.userName.isNullOrBlank() || settings.userImage.isNullOrBlank() || settings.userKeyVersion == null) {
+            // not migrated yet, keep data from prefs
+            return user
+        }
+
+        return user.copy(data = settings)
     }
 
     suspend fun getCurrentSession(): UserSession {
@@ -73,9 +93,35 @@ class UserRemoteSource constructor(
         api.confirmEmail(userId, secret)
     }
 
-    suspend fun updateUserData(data: UserMeData): UserMeRaw {
-        val payload = userMapper.core2Remote(data)
-        return api.updateUserData(payload.toPostJson())
+    suspend fun updateUserData(
+        data: UserMeData,
+        imagePath: String?,
+        imageData: String?
+    ): UserMeRaw {
+        val mappedUserData = userMapper.core2Remote(data)
+
+        if (mappedUserData.userName.isNullOrBlank() || mappedUserData.userImage.isNullOrBlank() || mappedUserData.userKeyVersion == null) {
+            throw IllegalArgumentException("Missing user profile data")
+        }
+
+        val payload = UserProfileUpdatePayload(
+            userName = mappedUserData.userName!!,
+            userImage = mappedUserData.userImage!!,
+            profileUserKeyVersion = mappedUserData.userKeyVersion!!,
+            imagePath = imagePath,
+            imageData = imageData
+        )
+
+        val response = functionsApi.runAndWait(
+            function = ServerFunction.USER_PROFILE_UPDATE,
+            data = payload
+        )
+
+        if (!response.isSuccess) {
+            throw response.remoteException
+        }
+
+        return getMe()
     }
 
     suspend fun updateEmail(email: String, password: String): UserMeRaw {

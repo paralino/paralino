@@ -58,6 +58,9 @@ struct GroupDetailScreen: View {
                     openMemberRawData: { memberId in
                         path.append(.settings(.rawData(type: RawPresentationDataType.GroupMemberPresentation(memberId: memberId))))
                     },
+                    openEditMemberProfile: { userId in
+                        path.append(.home(.editMemberProfile(groupId: appState.vm.groupId, userId: userId)))
+                    },
                     openSharing: {
                         path.append(.home(.sharingStart(groupId: appState.vm.groupId, presentation: .full)))
                     },
@@ -99,8 +102,8 @@ struct GroupDetailScreen: View {
         }
     }
     
-    static func createState(groupId: String) -> ViewModelFactoryIOS<GroupDetailViewModel> {
-        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.groupDetailVM(groupId: groupId))
+    static func createState(groupId: String, focusedMemberId: String? = nil) -> ViewModelFactoryIOS<GroupDetailViewModel> {
+        ViewModelFactoryIOS(vm: KoinIOS.ViewModels.shared.groupDetailVM(groupId: groupId, focusedMemberId: focusedMemberId))
     }
 }
 

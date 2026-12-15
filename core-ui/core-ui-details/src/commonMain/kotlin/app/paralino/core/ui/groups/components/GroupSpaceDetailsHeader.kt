@@ -14,12 +14,20 @@ import androidx.compose.material.ContentAlpha
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.paralino.core.resources.moko.*
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.presentation.groups.detail.GroupSpaceFocusedFeatureChildItem
 import app.paralino.core.presentation.groups.detail.LocationSharingState
 import app.paralino.core.resources.CoreAppIcons
@@ -28,6 +36,9 @@ import app.paralino.core.ui.components.ImageModelImage
 import app.paralino.core.ui.components.LargeSeekbarSwitch
 import app.paralino.core.ui.components.LargeSeekbarSwitchState
 import app.paralino.core.ui.components.LargeSwitchSize
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
+import app.paralino.core.utils.extensions.conditional
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
@@ -47,6 +58,11 @@ fun GroupSpaceDetailsHeader(
     onPlaceClick: (GroupSpaceFocusedFeatureChildItem) -> Unit,
     onPrivacyZoneClick: (GroupSpaceFocusedFeatureChildItem) -> Unit,
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
+
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -54,15 +70,31 @@ fun GroupSpaceDetailsHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (groupImage != null) {
+                val selection = groupImage.asSelection()
                 ImageModelImage(
                     imageModel = groupImage,
                     modifier = Modifier
-                        .size(56.dp)
-                        .border(
-                            0.5.dp,
-                            MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled),
-                            RoundedCornerShape(10.dp)
+                        .size(
+                            size = when (groupImage.getImageType()) {
+                                ImageType.fileWithKey -> 72.dp
+                                else -> 56.dp
+                            }
                         )
+                        .conditional(selection.canEnlarge) {
+                            clickable { enlargedImage = selection }
+                        }
+                        .border(
+                            width = 2.dp,
+                            color = MaterialTheme.colors.secondary.copy(
+                                alpha = when (groupImage.getImageType()) {
+                                    ImageType.fileWithKey -> 1f
+                                    else -> ContentAlpha.disabled
+                                }
+                            ),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(0.5.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
                 Spacer(modifier = Modifier.size(16.dp))
             }

@@ -202,6 +202,7 @@ private fun PlaceDetailScreen(
                         )
                     },
                     hasEndArrow = false,
+                    enlargeImageOnClick = true,
                     backgroundColor = Color.Transparent
                 )
 

@@ -5,8 +5,12 @@ import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.crypto.HashType
 import app.paralino.core.crypto.SimpleKeyPairData
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.logg
 import app.paralino.core.models.base.BackendDatabaseType
+import app.paralino.core.models.base.ImageModel
 import app.paralino.core.models.data
 import app.paralino.core.models.group.GroupIntegrity
 import app.paralino.core.models.mappers.PersonalCodeMapperCore
@@ -21,7 +25,6 @@ import app.paralino.core.models.raw.PersonalPreKeyUpdateData
 import app.paralino.core.models.user.PersonalCodeKeyData
 import app.paralino.core.models.user.PersonalCodeUserData
 import app.paralino.core.models.user.UserMe
-import app.paralino.core.models.user.UserMeData
 import app.paralino.core.models.user.UserPersonalCodeData
 import app.paralino.core.repo.api.IDocumentsApi
 import app.paralino.core.repo.api.IFunctionsApi
@@ -38,20 +41,29 @@ class PersonalCodesRemoteSource constructor(
     private val appConfig: AppConfigRepository,
     private val personalCodeMapper: PersonalCodeMapperCore,
     private val cryptoCore: CryptoCore,
-    private val userKeyRepo: CryptoUserKeysLocalSource
+    private val userKeyRepo: CryptoUserKeysLocalSource,
+    private val encryptImage: EncryptImageModelFileUseCase,
 ) {
-
-    suspend fun updateCodeUserData(personalCode: String, userId: String, userMeData: UserMeData) {
+    suspend fun updateCodeUserData(
+        personalCode: String,
+        userId: String,
+        userName: String,
+        image: ImageSelection?,
+        currentImage: ImageModel?,
+    ) {
         val derivedCode = cryptoCore.deriveParalinoIdMasterKeys(
             code = personalCode,
             userId = userId
         )
         val myKey = userKeyRepo.signatureKeyPair()
+        val encryptedImage = image?.let {
+            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = currentImage)
+        }
 
         val codeUserData = PersonalCodeUserData(
             ownerUserId = userId,
-            ownerName = userMeData.userName,
-            ownerImage = userMeData.userImage,
+            ownerName = userName,
+            ownerImage = encryptedImage?.imageModel,
             ownerIdentityKey = myKey.publicKey,
         )
 
@@ -64,7 +76,9 @@ class PersonalCodesRemoteSource constructor(
             keys = createPreKeys(
                 personalCode = personalCode,
                 encryptionKey = derivedCode.backupPassword
-            )
+            ),
+            imagePath = encryptedImage?.imagePath,
+            imageData = encryptedImage?.encryptedImageData
         )
 
         functionsApi.runAndWait(
@@ -82,8 +96,11 @@ class PersonalCodesRemoteSource constructor(
             }
     }
 
-    suspend fun tryCreatingCode(user: UserMe, userMeData: UserMeData?) {
-
+    suspend fun tryCreatingCode(
+        user: UserMe,
+        userName: String?,
+        image: ImageSelection?
+    ) {
         var personalCode: String? = null
         do {
             val newCode = cryptoCore.randomId(length = 8, alphabet = AlphabetType.SAFE)
@@ -101,11 +118,14 @@ class PersonalCodesRemoteSource constructor(
             userId = user.id
         )
         val myKey = userKeyRepo.signatureKeyPair()
+        val encryptedImage = (image ?: user.data.data?.userImage?.asSelection())?.let {
+            encryptImage.encryptIfNeededWithNewKey(image = it, currentImage = null)
+        }
 
         val codeUserData = PersonalCodeUserData(
             ownerUserId = user.id,
-            ownerName = userMeData?.userName ?: user.data.data?.userName ?: "",
-            ownerImage = userMeData?.userImage ?: user.data.data?.userImage,
+            ownerName = userName ?: user.data.data?.userName ?: "",
+            ownerImage = encryptedImage?.imageModel,
             ownerIdentityKey = myKey.publicKey,
         )
 
@@ -126,7 +146,8 @@ class PersonalCodesRemoteSource constructor(
                 key = userKey.key
             ),
             userKeyVersion = userKey.version,
-            keys = keys
+            keys = keys,
+            imageData = encryptedImage?.encryptedImageData
         )
 
         functionsApi.runAndWait(
@@ -268,7 +289,7 @@ class PersonalCodesRemoteSource constructor(
     suspend fun getUserInfoFromCode(code: String): UserPersonalCodeData {
         val keyId = cryptoCore.deriveParalinoIdAuthKey(code = code)
         val response = functionsApi.runAndWait(
-            function = ServerFunction.PERSONAL_CODE_READ_V2,
+            function = ServerFunction.PERSONAL_CODE_READ_V3,
             data = PersonalCodeReadPayload(keyId = keyId)
         )
 
@@ -284,6 +305,7 @@ class PersonalCodesRemoteSource constructor(
                 code = code,
                 encryptedUserData = responseContent.encryptedCodeUserData,
                 encryptedKeyData = responseContent.encryptedCodeKeyData,
+                encryptedImage = responseContent.encryptedImage,
                 userId = responseContent.userId
             )
         }

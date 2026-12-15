@@ -19,6 +19,7 @@ interface LogoutDao {
         clearAllSharingContracts()
         clearAllGroupsObject()
         clearAllMembers()
+        clearAllContacts()
         clearAllPlaces()
         clearAllPlaceSettings()
         clearAllMemberLocations()
@@ -67,6 +68,9 @@ interface LogoutDao {
 
     @Query("DELETE FROM userKeysEntity")
     suspend fun clearAllUserKeys()
+
+    @Query("DELETE FROM contactEntity")
+    suspend fun clearAllContacts()
 
     @Query("DELETE FROM blocklistEntity")
     suspend fun clearAllBlocklist()

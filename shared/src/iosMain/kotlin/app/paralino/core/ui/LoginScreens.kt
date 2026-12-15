@@ -11,7 +11,6 @@ import app.paralino.core.presentation.login.passwordreset.ResetPasswordViewModel
 import app.paralino.core.presentation.login.recover.RecoverKeysViewModel
 import app.paralino.core.presentation.onboarding.WelcomeOnboardingViewModel
 import app.paralino.core.presentation.settings.editprofile.EditProfileViewModel
-import app.paralino.core.presentation.common.BottomSheetPickerType
 import app.paralino.core.ui.login.LoginScreenCore
 import app.paralino.core.ui.login.ProfileSetupScreenCore
 import app.paralino.core.ui.login.RecoverKeysScreenCore
@@ -51,7 +50,7 @@ object LoginScreens {
 
     fun CompleteProfileVC(
         vm: EditProfileViewModel,
-        onBottomSheetAction: (BottomSheetPickerType.EmojiPickerBottomSheet) -> Unit,
+        onPickImage: () -> Unit,
     ) = ComposeUIViewController(
         configure = {
             onFocusBehavior = OnFocusBehavior.DoNothing
@@ -61,7 +60,7 @@ object LoginScreens {
             ProfileSetupScreenCore(
                 appState = it,
                 vm = vm,
-                onBottomSheetAction = onBottomSheetAction,
+                onPickImage = onPickImage,
             )
         }
     }

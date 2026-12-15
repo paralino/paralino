@@ -3,6 +3,7 @@ package app.paralino.android.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import app.paralino.core.models.settings.RawPresentationDataType
 import app.paralino.core.presentation.billing.BillingScreenSourceType
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
 import app.paralino.core.presentation.login.LoginScreenUiType
 import app.paralino.core.presentation.places.create.CreatePlaceScreenStep
 import app.paralino.core.presentation.privacyzones.create.CreatePrivacyZoneScreenStep
@@ -70,10 +71,13 @@ sealed interface AppScreen : NavKey {
         data object PersonalSpaceSettings : AppScreen
 
         @Serializable
-        data class GroupDetails(val groupId: String) : AppScreen
+        data class GroupDetails(val groupId: String, val focusedMemberId: String? = null) : AppScreen
 
         @Serializable
         data class GroupSettings(val groupId: String) : AppScreen
+
+        @Serializable
+        data class EditMemberProfile(val groupId: String, val userId: String) : AppScreen
 
         @Serializable
         data class BatteryNotificationSettings(val groupId: String) : AppScreen
@@ -226,6 +230,9 @@ sealed interface AppScreen : NavKey {
      * Screens opened from both home and settings.
      */
     object Common {
+
+        @Serializable
+        data class ImagePicker(val request: ImagePickerRequest) : AppScreen
 
         @Serializable
         data class RawDataScreen(val type: RawPresentationDataType) : AppScreen

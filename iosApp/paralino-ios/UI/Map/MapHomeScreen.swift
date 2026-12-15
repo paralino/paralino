@@ -44,8 +44,8 @@ struct MapHomeScreen: View {
                     onGroupPickerClick: { showPersonalSpace in
                         groupPicker = mapState.vm.getGroupPickerState(showPersonalSpace: showPersonalSpace.boolValue)
                     },
-                    onGroupDetailsClick: { groupId in
-                        path.append(.home(.groupDetail(groupId: groupId)))
+                    onGroupDetailsClick: { groupId, focusedMemberId in
+                        path.append(.home(.groupDetail(groupId: groupId, focusedMemberId: focusedMemberId)))
                     },
                     onSharingStartClick: { groupId in
                         path.append(.home(.sharingStart(groupId: groupId, presentation: .full)))

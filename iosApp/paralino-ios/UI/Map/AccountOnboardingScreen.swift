@@ -47,6 +47,9 @@ struct AccountOnboardingScreen: View {
                     },
                     openGroupJoinWelcome: { groupId in
                         path.append(.home(.groupJoinWelcome(groupId: groupId)))
+                    },
+                    openEditProfile: {
+                        path.append(.settings(.editProfile))
                     }
                 )
             }

@@ -57,6 +57,9 @@ enum class ServerFunction constructor(
     PRIVACY_ZONE_DELETE(method = "DELETE", path = "/privacy-zones"),
     PRIVACY_ZONE_UPDATE(method = "PATCH", path = "/privacy-zones"),
 
+    CONTACT_SET(method = "PUT", path = "/contacts"),
+    CONTACT_DELETE(method = "DELETE", path = "/contacts"),
+
     KEYS_UPDATE_GROUP(method = "POST", path = "/keys/group"),
     KEYS_UPDATE_MEMBERS(method = "POST", path = "/keys/member"),
     KEYS_UPDATE_LOCATIONS(method = "POST", path = "/keys/location"),
@@ -73,12 +76,13 @@ enum class ServerFunction constructor(
     EVENT_BATTERY_SPACE(method = "POST", path = "/events/battery/space", functionId = "ping"),
 
     PERSONAL_CODE_CREATE(method = "POST", path = "/personal_code"),
-    PERSONAL_CODE_READ_V2(method = "POST", path = "/personal_code/read"),
+    PERSONAL_CODE_READ_V3(method = "POST", path = "/v3/personal_code/read"),
     PERSONAL_CODE_UPDATE(method = "PATCH", path = "/personal_code"),
     PERSONAL_CODE_DELETE(method = "DELETE", path = "/personal_code"),
 
     USER_DEVICE_UPDATE(method = "PUT", path = "/v2/user/devices"),
     USER_DEVICE_DELETE(method = "DELETE", path = "/user/devices"),
+    USER_PROFILE_UPDATE(method = "PUT", path = "/user/profile"),
 
     ACCOUNT_DELETE(method = "DELETE", path = "/user"),
     ACCOUNT_RESET(method = "POST", path = "/user/reset"),

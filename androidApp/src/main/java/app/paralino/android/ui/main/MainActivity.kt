@@ -18,6 +18,7 @@ import androidx.compose.material.Scaffold
 import androidx.compose.material.ScaffoldState
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,6 +46,8 @@ import app.paralino.core.presentation.main.MainActivityUiEvent
 import app.paralino.core.presentation.main.MainViewModel
 import app.paralino.core.ui.CoreUiState
 import app.paralino.core.ui.components.AppSnackbar
+import app.paralino.core.ui.components.EncryptedImageLoader
+import app.paralino.core.ui.components.LocalEncryptedImageLoader
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.presentation.common.AlertDialogAction
 import app.paralino.core.ui.components.dialogs.LoadingDialog
@@ -63,15 +66,18 @@ class MainActivity : AppCompatActivity() {
 
     private val vm: MainViewModel by viewModel()
     private val appRatingPresenter: AppRatingPresenter by inject()
+    private val encryptedImageLoader: EncryptedImageLoader by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            RootApp(
-                vm = vm,
-                onAppClose = { finishAffinity() }
-            )
+            CompositionLocalProvider(LocalEncryptedImageLoader provides encryptedImageLoader) {
+                RootApp(
+                    vm = vm,
+                    onAppClose = { finishAffinity() }
+                )
+            }
         }
         handleExtraDeeplink(intent?.data)
 

@@ -6,6 +6,7 @@ import app.paralino.core.domain.LimitedExecution
 import app.paralino.core.domain.LimitedExecutionParentManager
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.ImageDownloadMonitor
 import app.paralino.core.domain.location.LocationUploadEngine
 import app.paralino.core.logg
 import app.paralino.core.models.raw.UserCryptoKeyRaw
@@ -40,6 +41,7 @@ class LogoutUseCase(
     private val appMainDatabase: MainDatabaseHelper,
     private val falsePlaceAlertMemory: FalsePlaceAlertMemory,
     private val wifiAnchorMemory: WifiAnchorMemory,
+    private val imageDownloadMonitor: ImageDownloadMonitor,
 ) : LimitedExecution(scope = limitedExecutionParentManager) {
 
     private val executionKey = "logout_or_delete"
@@ -109,6 +111,7 @@ class LogoutUseCase(
         scopeProvider.userSessionIOScope.coroutineContext.cancelChildren()
 
         appMainDatabase.logoutDao.logout()
+        imageDownloadMonitor.cancelClearAndRestart()
 
         userKeyRepo.clearAllKeys()
         cryptoKEKRepo.clearCachedKeys()

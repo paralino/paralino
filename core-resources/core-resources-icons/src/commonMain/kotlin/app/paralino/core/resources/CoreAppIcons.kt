@@ -17,6 +17,7 @@ import app.paralino.core.resources.icons.ic_bar_chart_stats
 import app.paralino.core.resources.icons.ic_battery_charging_full
 import app.paralino.core.resources.icons.ic_battery_full
 import app.paralino.core.resources.icons.ic_block
+import app.paralino.core.resources.icons.ic_camera
 import app.paralino.core.resources.icons.ic_chat_bubble_list
 import app.paralino.core.resources.icons.ic_check
 import app.paralino.core.resources.icons.ic_check_circle
@@ -46,6 +47,7 @@ import app.paralino.core.resources.icons.ic_family_star
 import app.paralino.core.resources.icons.ic_filter_tune
 import app.paralino.core.resources.icons.ic_focus_person_off
 import app.paralino.core.resources.icons.ic_focus_person_on
+import app.paralino.core.resources.icons.ic_folder_open
 import app.paralino.core.resources.icons.ic_group
 import app.paralino.core.resources.icons.ic_groups
 import app.paralino.core.resources.icons.ic_hand_swipe_touch
@@ -81,6 +83,7 @@ import app.paralino.core.resources.icons.ic_person_add
 import app.paralino.core.resources.icons.ic_person_remove
 import app.paralino.core.resources.icons.ic_phone_android
 import app.paralino.core.resources.icons.ic_phonelink_setup
+import app.paralino.core.resources.icons.ic_photo
 import app.paralino.core.resources.icons.ic_polyline
 import app.paralino.core.resources.icons.ic_privacy_tip
 import app.paralino.core.resources.icons.ic_privacy_zone
@@ -124,6 +127,9 @@ import app.paralino.core.resources.icons.ic_zoom_focus_large
 import app.paralino.core.resources.icons.ic_zoom_focus_small
 import app.paralino.core.resources.icons.ic_zoom_in_map
 import app.paralino.core.resources.icons.ic_zoom_out_map
+import app.paralino.core.resources.icons.image_demo_image_cat
+import app.paralino.core.resources.icons.image_demo_image_cow
+import app.paralino.core.resources.icons.image_demo_image_person
 import app.paralino.core.resources.icons.image_map_mockup_dark
 import app.paralino.core.resources.icons.image_map_mockup_light
 import app.paralino.core.resources.icons.image_map_satellite_lawn
@@ -142,6 +148,9 @@ object CoreAppIcons {
     val WifiOff get() = Res.drawable.ic_wifi_off
     val Incognito get() = Res.drawable.ic_incognito
     val Person get() = Res.drawable.ic_person
+    val Photo get() = Res.drawable.ic_photo
+    val Camera get() = Res.drawable.ic_camera
+    val FolderOpen get() = Res.drawable.ic_folder_open
     val VisibilityOff get() = Res.drawable.ic_visibility_off
     val Visibility get() = Res.drawable.ic_visibility
     val RadioButtonUnchecked get() = Res.drawable.ic_radio_button_unchecked
@@ -267,6 +276,10 @@ object CoreAppIcons {
     val MapMockupDark get() = Res.drawable.image_map_mockup_dark
     val MapMockupLight get() = Res.drawable.image_map_mockup_light
     val MapMockupSatelliteLawn get() = Res.drawable.image_map_satellite_lawn
+
+    val DemoImageCat get() = Res.drawable.image_demo_image_cat
+    val DemoImageCow get() = Res.drawable.image_demo_image_cow
+    val DemoImagePerson get() = Res.drawable.image_demo_image_person
 
     val StartBackground get() = Res.drawable.paralino_start_background
 

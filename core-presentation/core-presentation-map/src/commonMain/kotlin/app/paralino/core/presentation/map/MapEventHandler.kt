@@ -236,6 +236,18 @@ class MapEventHandler(
                 }
             }
 
+            MapHomeScreenUiEvent.OnEditFocusedMemberClick -> {
+                uiState.value.asReady()?.let {
+                    val member = it.focusedMember ?: return@let
+                    eventChannel.trySend(
+                        OpenGroupDetails(
+                            groupId = it.groupOrSpaceId.id,
+                            focusedMemberId = member.memberState.memberId
+                        )
+                    )
+                }
+            }
+
             MapHomeScreenUiEvent.OnGroupPickerClick -> {
                 eventChannel.trySend(OpenGroupPicker(showPersonalSpace = false))
             }

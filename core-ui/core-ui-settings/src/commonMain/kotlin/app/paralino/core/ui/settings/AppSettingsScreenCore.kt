@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.paralino.core.presentation.settings.SettingsActionItemType
 import app.paralino.core.resources.moko.*
 import app.paralino.core.presentation.settings.generic.AppSettingsViewModel
 import app.paralino.core.ui.CoreUiState
@@ -34,6 +35,7 @@ fun AppSettingsScreenCore(
     onPersonalSpaceSettingsClick: () -> Unit,
     onNotificationSocketSettingsClick: () -> Unit,
     onMapSourceSettingsClick: () -> Unit,
+    onSystemNotificationSettingsClick: () -> Unit,
 ) {
     MessageDispatcherEffect(vm, appState)
     val uiState by vm.uiState.collectAsState()
@@ -61,6 +63,14 @@ fun AppSettingsScreenCore(
             icon = CoreAppIcons.NotificationsActive.asPainterResource(),
             onClick = onNotificationGroupingClick
         )
+        if (uiState.showSystemNotificationSettings) {
+            SettingsActionItem(
+                name = stringResource(MR.strings.setting_systemNotifications_title),
+                icon = CoreAppIcons.NotificationsActive.asPainterResource(),
+                type = SettingsActionItemType.Link,
+                onClick = onSystemNotificationSettingsClick
+            )
+        }
         SettingsActionItem(
             name = stringResource(MR.strings.setting_placeSearch_title),
             icon = CoreAppIcons.Search.asPainterResource(),

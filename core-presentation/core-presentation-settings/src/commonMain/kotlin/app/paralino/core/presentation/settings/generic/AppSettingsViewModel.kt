@@ -27,6 +27,7 @@ class AppSettingsViewModel(
         _uiState.update {
             it.copy(
                 showMapsProvider = DeviceType.current == DeviceType.Android,
+                showSystemNotificationSettings = DeviceType.current == DeviceType.Android,
                 showNavigationApps = DeviceType.current == DeviceType.iOS && IOSNavigationAppType.supportedMaps().size > 1,
                 showNotificationSocket = notificationServiceManager.hasNotificationSocketService()
             )

@@ -1,5 +1,7 @@
 package app.paralino.core
 
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
+import app.paralino.core.ui.components.EncryptedImageLoader
 import app.paralino.core.domain.location.engine.LocationFilterProcessor
 import app.paralino.core.app_rating.AppRatingManager
 import app.paralino.core.crypto.AlphabetType
@@ -7,6 +9,10 @@ import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.domain.LimitedExecutionParentManager
 import app.paralino.core.domain.crypto.RawCryptoPresentation
+import app.paralino.core.domain.image.ImageCleanupUseCase
+import app.paralino.core.domain.image.ImageDownloadMonitor
+import app.paralino.core.domain.image.ImageFilesDataSource
+import app.paralino.core.domain.image.ResolveEncryptedImageFileUseCase
 import app.paralino.core.domain.crypto.group.CryptoKEKLocalRepository
 import app.paralino.core.domain.crypto.group.ArchiveMemberSenderKeyUseCase
 import app.paralino.core.domain.crypto.group.CryptoKEKRefreshUseCase
@@ -39,6 +45,7 @@ import app.paralino.core.domain.privacyzone.DeletePrivacyZoneUseCase
 import app.paralino.core.domain.privacyzone.GetPrivacyZonesUseCase
 import app.paralino.core.domain.privacyzone.UpdatePrivacyZoneUseCase
 import app.paralino.core.domain.group.PlaceAlertsSettingsUpdateUseCase
+import app.paralino.core.domain.image.EncryptImageModelFileUseCase
 import app.paralino.core.domain.location.ActiveSharingEngine
 import app.paralino.core.domain.location.ClearUserLocationUseCase
 import app.paralino.core.domain.location.GeofenceRegistrationMonitor
@@ -110,6 +117,8 @@ import app.paralino.core.domain.user.SessionRenewalHandler
 import app.paralino.core.domain.user.ServerConnectionTestUseCase
 import app.paralino.core.domain.user.StartDirectCheckoutUseCase
 import app.paralino.core.domain.user.UpdateUserDataUseCase
+import app.paralino.core.domain.group.UpdateMemberProfileUseCase
+import app.paralino.core.domain.group.UpdateContactUseCase
 import app.paralino.core.domain.user.UserCryptoKeyRefreshUseCase
 import app.paralino.core.domain.user.UserSessionMonitor
 import app.paralino.core.models.AppBuildConfig
@@ -268,11 +277,11 @@ val mappersModule = module {
     single { GroupsMapperLocal(get()) }
     single { GroupMapperCore(get(), get(), get()) }
     single { GroupWithPlacesMapperCore(get(), get(), get()) }
-    single { MemberMapperCore(get(), get(), get()) }
+    single { MemberMapperCore(get(), get(), get(), get()) }
     single { MemberWithLocationsMapperLocal(get()) }
     single { GroupKeysMapper() }
     single { UserKeyMapperCore(get()) }
-    single { PersonalCodeMapperCore(get(), get(), get()) }
+    single { PersonalCodeMapperCore(get(), get(), get(), get()) }
     single { PersonalCodeMapperLocal(get()) }
     single { PlaceSettingsMapperCore() }
     single { PlaceMapperCore(get(), get(), get(), get()) }
@@ -305,12 +314,12 @@ val dataSourceModule = module {
     single { UserRemoteSource(get(), get(), get(), get(), get()) }
     single { UserDevicesRemoteSource(get(), get(), get(), get(), get(), get()) }
     single { LocationRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
-    single { GroupsRemoteSource(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { PlacesRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
+    single { GroupsRemoteSource(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { PlacesRemoteSource(get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PlacesGetRemoteSource(get(), get(), get()) }
     single { PrivacyZonesGetRemoteSource(get(), get()) }
     single { PrivacyZonesRemoteSource(get(), get(), get()) }
-    single { PersonalCodesRemoteSource(get(), get(), get(), get(), get(), get()) }
+    single { PersonalCodesRemoteSource(get(), get(), get(), get(), get(), get(), get()) }
     single { CryptoKeyRemoteDataSource(get(), get()) }
     single { CryptoUserKeysRemoteSource(get(), get(), get()) }
     single { PlaceActivityDataSource(get(), get()) }
@@ -323,7 +332,13 @@ val dataSourceModule = module {
 }
 
 val coreModule = module {
-    single { CoreAppManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { CoreAppManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { ImageCleanupUseCase() }
+    single { ImageFilesDataSource() }
+    single { ImageDownloadMonitor(get(), get(), get(), get()) }
+    single { ResolveEncryptedImageFileUseCase(get(), get(), get(), get()) }
+    single { EncryptedImageLoader(get(), get(), get()) }
+    factory { EncryptImageModelFileUseCase(get(), get()) }
     single { GeofenceRegistrationMonitor(get(), get(), get(), get(), get()) }
     single { ActiveSharingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { RealtimeSubscriptionManager(get(), get()) }
@@ -344,7 +359,9 @@ val coreModule = module {
     factory { ClearUserLocationUseCase(get(), get(), get(), get(), get(), get()) }
     factory { RealtimeEventsMaker(get(), get()) }
     factory { UserMemberIdUseCase(get(), get(), get(), get()) }
-    single { UpdateUserDataUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { UpdateUserDataUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { UpdateMemberProfileUseCase(get(), get(), get(), get(), get(), get(), get()) }
+    single { UpdateContactUseCase(get(), get(), get(), get(), get(), get()) }
     factory { RawCryptoPresentation(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PlaceActivityUploadEngine(get(), get(), get(), get(), get(), get(), get()) }
     factory { GroupBatterySettingsUpdateUseCase(get(), get(), get()) }
@@ -353,16 +370,16 @@ val coreModule = module {
     single { NotificationSocketServiceManager(get(), get(), get()) }
 
     single { ExpiredSessionHandler(get(), get(), get()) }
-    single { LogoutUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { LogoutUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { RegisterDeviceForSharingUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { RealtimeEventsProcessor(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GroupCryptoKeyRotation(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GroupMemberRemoveUseCase(get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { GroupMemberAddUseCase(get(), get(), get(), get(), get(), get(), get()) }
+    single { GroupMemberAddUseCase(get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GroupRefreshUseCase(get(), get(), get(), get(), get(), get(), get()) }
     single { GroupPreRefreshUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GroupRemoveUseCase(get(), get(), get(), get(), get(), get(), get()) }
-    single { GroupCreateUseCase(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { GroupCreateUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { PendingGroupJoinWelcomeUseCase(get()) }
     single { RefreshEverythingUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { GetMemberWithLocationsUseCase(get(), get(), get(), get()) }
@@ -396,6 +413,7 @@ val coreModule = module {
     single { UserConfigRepository(get(), get(), get(), get(), get()) }
     single { AppConfigRepository(get(), get()) }
     single { PremiumStatusManager(get(), get(), get(), get(), get(), get(), get()) }
+    single { ImagePickerResultsDistributor() }
     factory { GetMapSDKProviderUseCase(get(), get(), get()) }
     factory { ServerConnectionTestUseCase(get(), get(), get(), get()) }
     single { StartDirectCheckoutUseCase(get()) }

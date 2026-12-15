@@ -37,6 +37,7 @@ class MapsProviderViewModel(
 ) {
 
     private var configRefreshJob: Job? = null
+    private var selectedStyleTab = TAB_LIGHT
 
     init {
         _uiState.update { createInitialState() }
@@ -64,13 +65,7 @@ class MapsProviderViewModel(
             }
 
             if (appConfigRepo.canUseMapLibre) {
-                add(MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE())
-                add(
-                    MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM(
-                        mapTilerStyleToken = "",
-                        mapTilerSatelliteToken = ""
-                    )
-                )
+                add(MapsSDKProvider.MAPLIBRE())
             }
         }
 
@@ -102,13 +97,9 @@ class MapsProviderViewModel(
                                 id = it.key,
                                 title = it.title.localizedString(),
                                 description = it.description.localizedString(),
-                                tag = it.tag?.localizedString(),
-                                isTagWarning = true,
-                                isPremiumFeatureEnabled = if (it is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM) {
-                                    canUserHavePremiumMaps()
-                                } else {
-                                    true
-                                },
+                                tag = null,
+                                isTagWarning = false,
+                                isPremiumFeatureEnabled = true,
                                 isSelected = it.key == currentOption.key
                             )
                         }
@@ -116,106 +107,100 @@ class MapsProviderViewModel(
                 )
 
                 if (currentOption is MapsSDKProvider.MAPLIBRE) {
-                    add(GenericSettingListItem.Spacer(20.dp, keyId = "premium_space"))
+                    add(GenericSettingListItem.Spacer(30.dp, keyId = "style_tabs_space"))
                     add(
-                        GenericSettingListItem.Subtitle(
-                            content = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
-                            bottomPadding = 10.dp
+                        GenericSettingListItem.Tabs(
+                            keyId = "style_tabs",
+                            tabs = listOf(
+                                TAB_LIGHT to MR.strings.setting_mapsProvider_tab_light,
+                                TAB_DARK to MR.strings.setting_mapsProvider_tab_dark,
+                                TAB_SATELLITE to MR.strings.setting_mapsProvider_tab_satellite,
+                            ).map { (id, title) ->
+                                GenericSettingListItem.Tabs.Tab(
+                                    id = id,
+                                    title = title.localizedString(),
+                                    isSelected = id == selectedStyleTab
+                                )
+                            }
                         )
                     )
-                    add(
-                        GenericSettingListItem.GroupOptions(
-                            defaultId = currentOption.lightStyle.key,
-                            keyId = "mapStyleLight",
-                            items = MapStyle.Light.allLightStyles
-                                .filter {
-                                    if (canUserHavePremiumMaps()) {
-                                        !it.isPremium || currentOption.isPremium
-                                    } else {
-                                        true
-                                    }
-                                }
-                                .map {
-                                    GroupOptionItem(
-                                        key = it,
-                                        id = "light_${it.key}",
-                                        title = it.title,
-                                        description = null,
-                                        isSelected = it == currentOption.lightStyle,
-                                        tag = null,
-                                        isTagWarning = false,
-                                        isPremiumFeatureEnabled = !it.isPremium || canUserHavePremiumMaps(),
-                                    )
-                                }
-                        )
-                    )
-                    add(
-                        GenericSettingListItem.Map(
-                            keyId = "lightMap_${currentOption.lightStyle.key}",
-                            mapSDKProvider = currentOption,
-                            isDarkMode = false,
-                            height = 150.dp,
-                            // hardcoded to Salzburg, Austria
-                            centerLocation = LatLng(
-                                lat = 47.798478,
-                                lng = 13.046638
-                            ),
-                            zoomLevel = 14f,
-                            isVisible = true
-                        )
-                    )
+                    add(GenericSettingListItem.Spacer(20.dp, keyId = "style_tab_content_space"))
 
-                    add(GenericSettingListItem.Spacer(30.dp, keyId = "premium_space_dark"))
-                    add(
-                        GenericSettingListItem.Subtitle(
-                            content = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
-                            bottomPadding = 10.dp
-                        )
-                    )
-                    add(
-                        GenericSettingListItem.GroupOptions(
-                            defaultId = currentOption.darkStyle.key,
-                            keyId = "mapStyleDark",
-                            items = MapStyle.Dark.allDarkStyles
-                                .filter {
-                                    if (canUserHavePremiumMaps()) {
-                                        !it.isPremium || currentOption.isPremium
-                                    } else {
-                                        true
-                                    }
-                                }
-                                .map {
-                                    GroupOptionItem(
-                                        key = it,
-                                        id = "dark_${it.key}",
-                                        title = it.title,
-                                        description = null,
-                                        isSelected = it == currentOption.darkStyle,
-                                        tag = null,
-                                        isTagWarning = false,
-                                        isPremiumFeatureEnabled = !it.isPremium || canUserHavePremiumMaps(),
+                    when (selectedStyleTab) {
+                        TAB_LIGHT -> {
+                            addStyleSection(
+                                prefix = "light",
+                                title = MR.strings.setting_mapsProvider_style_light_title.localizedString(),
+                                styles = MapStyle.Light.allLightStyles,
+                                selectedStyle = currentOption.lightStyle,
+                                isCustomSelected = currentOption.lightStyle == MapStyle.Light.CUSTOM,
+                                customUrl = currentOption.customLightStyleUrl,
+                                canUsePremium = canUserHavePremiumMaps()
+                            )
+                            add(
+                                previewMap(
+                                    keyId = "lightMap_${currentOption.lightStyleUri(isSatelliteMaps = false).hashCode()}",
+                                    provider = currentOption,
+                                    isDarkMode = false,
+                                    isSatelliteMode = false
+                                )
+                            )
+                        }
+
+                        TAB_DARK -> {
+                            addStyleSection(
+                                prefix = "dark",
+                                title = MR.strings.setting_mapsProvider_style_dark_title.localizedString(),
+                                styles = MapStyle.Dark.allDarkStyles,
+                                selectedStyle = currentOption.darkStyle,
+                                isCustomSelected = currentOption.darkStyle == MapStyle.Dark.CUSTOM,
+                                customUrl = currentOption.customDarkStyleUrl,
+                                canUsePremium = canUserHavePremiumMaps()
+                            )
+                            add(
+                                previewMap(
+                                    keyId = "darkMap_${currentOption.darkStyleUri(isSatelliteMaps = false).hashCode()}",
+                                    provider = currentOption,
+                                    isDarkMode = true,
+                                    isSatelliteMode = false
+                                )
+                            )
+                        }
+
+                        TAB_SATELLITE -> {
+                            addStyleSection(
+                                prefix = "satellite",
+                                title = MR.strings.setting_mapsProvider_style_satellite_title.localizedString(),
+                                styles = MapStyle.Satellite.allSatelliteStyles,
+                                selectedStyle = currentOption.satelliteStyle,
+                                isCustomSelected = currentOption.satelliteStyle == MapStyle.Satellite.CUSTOM,
+                                customUrl = currentOption.customSatelliteStyleUrl,
+                                canUsePremium = userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles
+                            )
+                            if (currentOption.hasSatelliteMaps) {
+                                add(
+                                    previewMap(
+                                        keyId = "satelliteMap_${currentOption.lightStyleUri(isSatelliteMaps = true).hashCode()}",
+                                        provider = currentOption,
+                                        isDarkMode = false,
+                                        isSatelliteMode = true
                                     )
-                                }
-                        )
-                    )
-                    add(
-                        GenericSettingListItem.Map(
-                            keyId = "darkMap_${currentOption.darkStyle.key}",
-                            mapSDKProvider = currentOption,
-                            isDarkMode = true,
-                            height = 150.dp,
-                            // hardcoded to Salzburg, Austria
-                            centerLocation = LatLng(
-                                lat = 47.798478,
-                                lng = 13.046638
-                            ),
-                            zoomLevel = 14f,
-                            isVisible = true
-                        )
-                    )
+                                )
+                            } else {
+                                add(GenericSettingListItem.Spacer(10.dp, keyId = "satellite_unavailable_space"))
+                                add(
+                                    GenericSettingListItem.Notice(
+                                        content = MR.strings.setting_mapsProvider_style_satellite_unavailable.localizedString(),
+                                        icon = CoreAppIcons.InfoCircle,
+                                        keyId = "satellite_unavailable"
+                                    )
+                                )
+                            }
+                        }
+                    }
                 }
 
-                add(GenericSettingListItem.Spacer(spacing = 40.dp, keyId = "bottom_space"))
+                add(GenericSettingListItem.Spacer(spacing = 80.dp, keyId = "bottom_space"))
             }
         }
 
@@ -248,29 +233,9 @@ class MapsProviderViewModel(
                 when (event.option.key) {
                     is MapsSDKProvider -> {
                         val newProvider = event.option.key as MapsSDKProvider
-                        val finalProvider = when (newProvider) {
-                            MapsSDKProvider.GOOGLE,
-                            MapsSDKProvider.NONE -> newProvider
+                        if (newProvider.key == currentOption.key) return
 
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE -> {
-                                newProvider.copy(
-                                    lightStyle = (currentOption as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE)?.lightStyle
-                                        ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
-                                    darkStyle = (currentOption as? MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE)?.darkStyle
-                                        ?: MapStyle.Dark.OPEN_FREE_MAP_DARK
-                                )
-                            }
-
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM -> {
-                                newProvider.copy(
-                                    lightStyle = (currentOption as? MapsSDKProvider.MAPLIBRE)?.lightStyle
-                                        ?: MapStyle.Light.OPEN_FREE_MAP_LIBERTY,
-                                    darkStyle = (currentOption as? MapsSDKProvider.MAPLIBRE)?.darkStyle
-                                        ?: MapStyle.Dark.OPEN_FREE_MAP_DARK
-                                )
-                            }
-                        }
-                        appPrefs.setAndroidMapSDKProvider(finalProvider)
+                        appPrefs.setAndroidMapSDKProvider(newProvider)
                         _uiState.update { createInitialState() }
                         refreshUserConfig()
                     }
@@ -278,31 +243,32 @@ class MapsProviderViewModel(
                     is MapStyle -> {
                         val newStyle = event.option.key as MapStyle
 
-                        val updatedProvider = when (currentOption) {
-                            MapsSDKProvider.GOOGLE,
-                            MapsSDKProvider.NONE -> null
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE -> {
-                                when (newStyle) {
-                                    is MapStyle.Dark -> currentOption.copy(darkStyle = newStyle)
-                                    is MapStyle.Light -> currentOption.copy(lightStyle = newStyle)
-                                }
-                            }
-
-                            is MapsSDKProvider.MAPLIBRE.MAPLIBRE_PREMIUM -> {
-                                when (newStyle) {
-                                    is MapStyle.Dark -> currentOption.copy(darkStyle = newStyle)
-                                    is MapStyle.Light -> currentOption.copy(lightStyle = newStyle)
-                                }
-                            }
+                        val mapLibre = currentOption as? MapsSDKProvider.MAPLIBRE ?: return
+                        when (newStyle) {
+                            is MapStyle.Dark -> appPrefs.setAndroidMapSDKProvider(mapLibre.copy(darkStyle = newStyle))
+                            is MapStyle.Light -> appPrefs.setAndroidMapSDKProvider(mapLibre.copy(lightStyle = newStyle))
+                            is MapStyle.Satellite -> appPrefs.mapSatelliteStyleKey = newStyle.key
                         }
 
-                        if (updatedProvider != null) {
-                            appPrefs.setAndroidMapSDKProvider(updatedProvider)
-                            _uiState.update { createInitialState() }
-                            refreshUserConfig()
-                        }
+                        _uiState.update { createInitialState() }
+                        refreshUserConfig()
                     }
                 }
+            }
+
+            is GenericSettingsScreenUiEvent.SelectTab -> {
+                selectedStyleTab = event.tab.id
+                _uiState.update { createInitialState() }
+            }
+
+            is GenericSettingsScreenUiEvent.SubmitTextInput -> {
+                val url = event.text.trim()
+                when (event.item.keyId) {
+                    "light_custom_url" -> appPrefs.mapCustomLightStyleUrl = url
+                    "dark_custom_url" -> appPrefs.mapCustomDarkStyleUrl = url
+                    "satellite_custom_url" -> appPrefs.mapCustomSatelliteStyleUrl = url
+                }
+                _uiState.update { createInitialState() }
             }
 
             is GenericSettingsScreenUiEvent.OnMapInteraction -> {
@@ -335,11 +301,90 @@ class MapsProviderViewModel(
         }
     }
 
+    private fun MutableList<GenericSettingListItem>.addStyleSection(
+        prefix: String,
+        title: String,
+        styles: List<MapStyle>,
+        selectedStyle: MapStyle,
+        isCustomSelected: Boolean,
+        customUrl: String,
+        canUsePremium: Boolean,
+    ) {
+        add(GenericSettingListItem.Subtitle(content = title, bottomPadding = 10.dp))
+        add(
+            GenericSettingListItem.GroupOptions(
+                defaultId = "${prefix}_${selectedStyle.key}",
+                keyId = "${prefix}_styles",
+                items = styles.map {
+                    GroupOptionItem(
+                        key = it,
+                        id = "${prefix}_${it.key}",
+                        title = it.title,
+                        description = null,
+                        isSelected = it == selectedStyle,
+                        tag = null,
+                        isTagWarning = false,
+                        isPremiumFeatureEnabled = !it.isPremium || canUsePremium,
+                    )
+                }
+            )
+        )
+
+        // the url stays saved when another style is selected, the field is only hidden
+        if (isCustomSelected) {
+            add(GenericSettingListItem.Spacer(10.dp, keyId = "${prefix}_custom_url_space"))
+            add(
+                GenericSettingListItem.TextInput(
+                    keyId = "${prefix}_custom_url",
+                    text = customUrl,
+                    hint = MR.strings.setting_mapsProvider_custom_url_hint.localizedString(),
+                    placeholder = if (prefix == "satellite") {
+                        "https://example.com/{z}/{x}/{y}.jpg"
+                    } else {
+                        "https://example.com/style.json"
+                    },
+                    hasError = customUrl.isNotBlank() && MapsSDKProvider.MAPLIBRE.validUrlOrNull(customUrl) == null
+                )
+            )
+            add(GenericSettingListItem.Spacer(10.dp, keyId = "${prefix}_custom_privacy_space"))
+            add(
+                GenericSettingListItem.Notice(
+                    content = MR.strings.setting_mapsProvider_custom_url_privacy.localizedString(),
+                    icon = CoreAppIcons.InfoCircle,
+                    keyId = "${prefix}_custom_privacy"
+                )
+            )
+        }
+    }
+
+    private fun previewMap(
+        keyId: String,
+        provider: MapsSDKProvider.MAPLIBRE,
+        isDarkMode: Boolean,
+        isSatelliteMode: Boolean,
+    ) = GenericSettingListItem.Map(
+        keyId = keyId,
+        mapSDKProvider = provider,
+        isDarkMode = isDarkMode,
+        isSatelliteMode = isSatelliteMode,
+        height = 150.dp,
+        // hardcoded to Salzburg, Austria
+        centerLocation = LatLng(lat = 47.798478, lng = 13.046638),
+        zoomLevel = 14f,
+        isVisible = true
+    )
+
     private fun currentMapProvider(): MapsSDKProvider {
         return getMapSDKProvider.getProvider()
     }
 
     private fun canUserHavePremiumMaps(): Boolean {
         return userRepository.userPlans.value.highestValidPlanConfig.hasPremiumMapStyles && !(appPrefs.mapTilerStylesToken ?: appPrefs.mapTilerTokenV1).isNullOrBlank()
+    }
+
+    companion object {
+        private const val TAB_LIGHT = "light"
+        private const val TAB_DARK = "dark"
+        private const val TAB_SATELLITE = "satellite"
     }
 }

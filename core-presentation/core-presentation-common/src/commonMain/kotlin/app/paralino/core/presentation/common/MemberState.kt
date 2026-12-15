@@ -7,7 +7,6 @@ import app.paralino.core.models.location.MemberDeviceOnlineStatusType
 import app.paralino.core.models.location.MemberDeviceStatusType
 import app.paralino.core.models.location.MemberLocation
 import app.paralino.core.models.location.MemberModel
-import app.paralino.core.models.privacyzones.GroupPrivacyZone
 import app.paralino.core.presentation.map.FocusedMarkerData
 import app.paralino.core.presentation.map.MapPinType
 import app.paralino.core.provider.DistanceType
@@ -25,6 +24,7 @@ sealed class GroupMemberItemState() {
     abstract val lastLocationPing: String?
     abstract val lastStatusPing: String?
     abstract val actions: MemberActionsState
+    abstract val separateActionSection: Boolean
     abstract val singleLocation: GroupMemberItemLocationState?
     abstract val allowShowingDevices: Boolean
     abstract val allowShowingRoles: Boolean
@@ -57,11 +57,13 @@ data class GroupMemberState constructor(
     val isVerified: Boolean,
     val canHaveExpandButton: Boolean,
     val role: GroupMemberRole,
+    val original: GroupMemberOriginalState?,
 ) {
     constructor(
         member: MemberModel,
         isCurrentUser: Boolean,
         canHaveExpandButton: Boolean,
+        showOriginalContact: Boolean,
         role: GroupMemberRole,
     ) : this(
         groupId = member.groupId,
@@ -74,8 +76,21 @@ data class GroupMemberState constructor(
         isVerified = member.isVerified,
         canHaveExpandButton = canHaveExpandButton,
         role = role,
+        original = member.takeIf {
+            showOriginalContact && it.isContactOverridden
+        }?.let {
+            GroupMemberOriginalState(
+                name = it.nameOrNull ?: "---",
+                image = it.imageOrNull ?: ImageModel.emoji(Emojis.lock)
+            )
+        },
     )
 }
+
+data class GroupMemberOriginalState(
+    val name: String,
+    val image: ImageModel,
+)
 
 data class GroupMemberItemStateWithOneLocation constructor(
     override val memberState: GroupMemberState,
@@ -94,7 +109,8 @@ data class GroupMemberItemStateWithOneLocation constructor(
     override val lastLocationPing: String? = singleLocation?.lastLocationPing
     override val locations = listOfNotNull(singleLocation)
 
-    override val singleVisibleLocation: GroupMemberItemLocationState? = singleLocation?.takeIf { it.visibility.isVisible() }
+    override val singleVisibleLocation: GroupMemberItemLocationState? =
+        singleLocation?.takeIf { it.visibility.isVisible() }
     override val filteredLastPing: String? = lastLocationPing?.takeIf { singleLocation != null }
     override val statusTag: MemberDeviceStatusType? = singleLocation?.deviceStatus
         ?: locations.firstOrNull { it.deviceStatus == MemberDeviceStatusType.ACTIVE }?.deviceStatus
@@ -103,6 +119,7 @@ data class GroupMemberItemStateWithOneLocation constructor(
     override val allowShowingDevices: Boolean = false
     override val allowShowingRoles: Boolean = false
     override val compactMultiDeviceMode: Boolean = false
+    override val separateActionSection: Boolean = false
 }
 
 data class GroupMemberItemStateWithFullStateLocations constructor(
@@ -124,11 +141,13 @@ data class GroupMemberItemStateWithFullStateLocations constructor(
 //        ?.plus(memberState.memberId)
         ?: memberState.memberId
 
-    override val singleVisibleLocation: GroupMemberItemLocationState? = singleLocation?.takeIf { it.visibility.isVisible() }
+    override val singleVisibleLocation: GroupMemberItemLocationState? =
+        singleLocation?.takeIf { it.visibility.isVisible() }
     override val filteredLastPing: String? = lastLocationPing?.takeIf { singleLocation != null }
     override val statusTag: MemberDeviceStatusType? = singleLocation?.deviceStatus
         ?: locations.firstOrNull { it.deviceStatus == MemberDeviceStatusType.ACTIVE }?.deviceStatus
     override val compactMultiDeviceMode: Boolean = true
+    override val separateActionSection: Boolean = false
 }
 
 data class GroupMemberItemStateWithLocations constructor(
@@ -138,7 +157,8 @@ data class GroupMemberItemStateWithLocations constructor(
     override val allowShowingDevices: Boolean,
     override val allowShowingRoles: Boolean,
     override val lastLocationPing: String?,
-    override val lastStatusPing: String?
+    override val lastStatusPing: String?,
+    override val separateActionSection: Boolean,
 ) : GroupMemberItemState() {
 
     override val isCollapsedOrMinimized: Boolean = false
@@ -149,7 +169,8 @@ data class GroupMemberItemStateWithLocations constructor(
 //        ?.plus(memberState.memberId)
         ?: memberState.memberId
 
-    override val singleVisibleLocation: GroupMemberItemLocationState? = singleLocation?.takeIf { it.visibility.isVisible() }
+    override val singleVisibleLocation: GroupMemberItemLocationState? =
+        singleLocation?.takeIf { it.visibility.isVisible() }
     override val filteredLastPing: String? = lastLocationPing?.takeIf { singleLocation != null }
     override val statusTag: MemberDeviceStatusType? = singleLocation?.deviceStatus
         ?: locations.firstOrNull { it.deviceStatus == MemberDeviceStatusType.ACTIVE }?.deviceStatus
@@ -186,6 +207,7 @@ data class GroupMemberItemLocationState constructor(
     val isLikelyInaccurate: Boolean,
 ) {
     val keyId = locationId
+
     constructor(
         memberLocation: MemberLocation,
         name: String? = memberLocation.name,
@@ -205,7 +227,8 @@ data class GroupMemberItemLocationState constructor(
         actualBatteryLevel = memberLocation.status.data?.validBatteryLevel(checkForTime = false),
         adjustedBatteryLevel = memberLocation.status.data?.validBatteryLevel(checkForTime = true),
         isBatteryCharging = memberLocation.status.data?.isCharging ?: false,
-        speed = memberLocation.locationData.data?.speed?.takeIf { showSpeedAndElevation }?.let { formatter.getSpeedSmall(it) },
+        speed = memberLocation.locationData.data?.speed?.takeIf { showSpeedAndElevation }
+            ?.let { formatter.getSpeedSmall(it) },
         elevation = memberLocation.locationData.data?.altitude
             ?.takeIf { showSpeedAndElevation }
             ?.let {
@@ -232,7 +255,7 @@ data class GroupMemberItemLocationState constructor(
         isLikelyInaccurate = memberLocation.locationData.data?.isLikelyInaccurate == true,
     )
 
-    val visibleBatteryLevel: Int? = when(visibility) {
+    val visibleBatteryLevel: Int? = when (visibility) {
         MemberLocationVisibilityType.VISIBLE_ALWAYS -> adjustedBatteryLevel
         MemberLocationVisibilityType.VISIBLE_ONCE -> actualBatteryLevel
         MemberLocationVisibilityType.HIDDEN -> adjustedBatteryLevel
@@ -250,6 +273,8 @@ data class GroupMemberItemLocationState constructor(
 }
 
 data class MemberActionsState(
+    val editProfile: MemberActionItemState? = null,
+    val editContact: MemberActionItemState? = null,
     val deleteMember: MemberActionItemState? = null,
     val deleteLocation: MemberActionItemState? = null,
     val blockUser: MemberActionItemState? = null,
@@ -260,6 +285,8 @@ data class MemberActionsState(
     val securityAction: Boolean = false
 ) {
     val isActive = listOfNotNull(
+        editProfile,
+        editContact,
         deleteMember,
         deleteLocation,
         blockUser,
@@ -291,18 +318,18 @@ data class LocationRequestItemState(
     sealed interface RequestError {
         data class Generic(
             val apiErrorType: String?
-        ): RequestError
+        ) : RequestError
 
-        object DeviceSetupPassive: RequestError
-        object DeviceNotFound: RequestError
-        object DeviceSetupInvalid: RequestError
-        object DeviceSetupMissing: RequestError
-        object PushFailed: RequestError
-        object TooManyRequests: RequestError
+        object DeviceSetupPassive : RequestError
+        object DeviceNotFound : RequestError
+        object DeviceSetupInvalid : RequestError
+        object DeviceSetupMissing : RequestError
+        object PushFailed : RequestError
+        object TooManyRequests : RequestError
         data class Unknown(
             val apiErrorType: String?,
             val apiErrorCode: Int?
-        ): RequestError
+        ) : RequestError
     }
 }
 

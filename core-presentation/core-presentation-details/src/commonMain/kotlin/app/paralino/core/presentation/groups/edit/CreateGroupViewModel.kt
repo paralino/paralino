@@ -1,7 +1,12 @@
 package app.paralino.core.presentation.groups.edit
 
+import app.paralino.core.presentation.imagepicker.ImagePickerRequest
+import app.paralino.core.presentation.imagepicker.ImagePickerRequestType
+import app.paralino.core.presentation.imagepicker.ImagePickerResultsDistributor
 import app.paralino.core.resources.moko.*
 import app.paralino.core.domain.group.GroupCreateUseCase
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.domain.user.RefreshEverythingUseCase
 import app.paralino.core.models.CryptoResource
 import app.paralino.core.models.Payload
@@ -39,7 +44,8 @@ class CreateGroupViewModel(
     private val userRepo: UserRepository,
     private val remoteConfig: RemoteConfigRepository,
     private val createGroup: GroupCreateUseCase,
-    private val refreshEverythingUseCase: RefreshEverythingUseCase
+    private val refreshEverythingUseCase: RefreshEverythingUseCase,
+    private val imagePickerResultsDistributor: ImagePickerResultsDistributor,
 ) : CoreViewModel() {
 
     private val groupFlow = MutableStateFlow<Payload<UserGroup>>(Payload.Loading)
@@ -48,6 +54,18 @@ class CreateGroupViewModel(
 
     private val _eventChannel = Channel<CreateGroupScreenEvent?>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val imagePickerRequestKey = imagePickerResultsDistributor.newRequestKey()
+
+    init {
+        coroutineScope.launch {
+            imagePickerResultsDistributor.results(imagePickerRequestKey).collect { updateImage(it) }
+        }
+    }
+
+    fun imagePickerRequest(): ImagePickerRequest {
+        return ImagePickerRequest(imagePickerRequestKey, ImagePickerRequestType.GROUP, groupId, _uiState.value.data?.image?.existingModel)
+    }
 
     init {
         coroutineScope.launch {
@@ -103,7 +121,7 @@ class CreateGroupViewModel(
                         CreateGroupState(
                             isNewGroup = false,
                             name = group.name,
-                            image = group.image,
+                            image = group.image.asSelection(),
                             hasNameError = false,
                             isLoading = false,
                             alertDialog = it.data?.alertDialog,
@@ -136,7 +154,7 @@ class CreateGroupViewModel(
 
             is CreateGroupScreenUiEvent.OnGroupNameChange -> updateName(event.name)
             is CreateGroupScreenUiEvent.OnGroupSuggestionClicked -> {
-                updateImage(event.suggestionChipData.image)
+                updateImage(event.suggestionChipData.image.asSelection())
                 updateName(event.suggestionChipData.name)
             }
         }
@@ -166,10 +184,10 @@ class CreateGroupViewModel(
                 is CryptoResource.Ready, is CryptoResource.WrongKeyOrData, is CryptoResource.NotInitialized -> {
                     CryptoResource.Ready(
                         group.data.data
-                            ?.copy(name = filteredName, image = image)
+                            ?.copy(name = filteredName)
                             ?: UserGroupData(
                                 name = filteredName,
-                                image = image,
+                                image = ImageModel.placeholder(),
                                 type = UserGroup.groupPrivateGroupId
                             )
                     )
@@ -178,7 +196,7 @@ class CreateGroupViewModel(
                 else -> group.data
             }
             val newGroup = group.copy(data = newData)
-            createGroup.updateGroup(newGroup)
+            createGroup.updateGroup(newGroup, image)
                 .map { group.id }
                 .processGroupFlow()
         } else {
@@ -228,7 +246,7 @@ class CreateGroupViewModel(
             .launchIn(coroutineScope)
     }
 
-    fun updateImage(image: ImageModel) {
+    fun updateImage(image: ImageSelection) {
         _uiState.update {
             it.mapSuccess { it.copy(image = image) }
         }

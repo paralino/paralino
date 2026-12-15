@@ -206,8 +206,8 @@ android {
     productFlavors {
         create("playStore") {
             dimension = "version"
-            versionCode = 108
-            versionName = "2.7.1"
+            versionCode = 115
+            versionName = "2.8.0"
 
             val userProps = loadUserProperties(rootProject.rootDir)
             buildConfigField("String", "revenueCatApiKey", userProps?.getProperty("revenueCatApiKey") ?: "null")
@@ -215,8 +215,8 @@ android {
         }
         create("direct") {
             dimension = "version"
-            versionCode = 108
-            versionName = "2.7.1"
+            versionCode = 115
+            versionName = "2.8.0"
             isDefault = true
 
             buildConfigField("String", "revenueCatApiKey", "null")

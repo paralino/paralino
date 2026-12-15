@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -31,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.paralino.core.resources.moko.*
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.presentation.billing.BillingScreenSourceType
 import app.paralino.core.presentation.common.AlertDialogAction
 import app.paralino.core.presentation.common.BottomSheetPickerType
@@ -45,14 +49,16 @@ import app.paralino.core.ui.components.AppButtonState
 import app.paralino.core.ui.components.BaseOnboardingScreen
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.FilledButton
-import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.ImageSelectionImage
 import app.paralino.core.ui.components.MainInputField
 import app.paralino.core.ui.components.MessageDispatcherEffect
 import app.paralino.core.ui.components.NoticeInfoChip
 import app.paralino.core.ui.components.OnboardingSkipButton
 import app.paralino.core.ui.components.PlanLimitSmallUpgradeButton
 import app.paralino.core.ui.components.SettingsSectionHeader
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
 import app.paralino.core.ui.components.dialogs.Show
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.groups.components.GroupListItem
 import app.paralino.core.ui.theme.ButtonStyle
 import app.paralino.core.utils.extensions.annotatedBoldCompose
@@ -135,6 +141,11 @@ private fun MemberInviteScreen(
     openPaywall: (BillingScreenSourceType) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
 
     BaseOnboardingScreen(
         modifier = modifier.fillMaxSize(),
@@ -278,9 +289,16 @@ private fun MemberInviteScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ImageModelImage(
-                        imageModel = loadedState.userImage,
-                        modifier = Modifier.size(70.dp)
+                    val userImage = loadedState.userImage
+                    ImageSelectionImage(
+                        image = userImage,
+                        modifier = Modifier.size(70.dp),
+                        clipShape = RoundedCornerShape(8.dp),
+                        onClick = if (userImage.canEnlarge) {
+                            { enlargedImage = userImage }
+                        } else {
+                            null
+                        }
                     )
                     Spacer(modifier = Modifier.size(10.dp))
                     Text(text = loadedState.userName, style = MaterialTheme.typography.h5)

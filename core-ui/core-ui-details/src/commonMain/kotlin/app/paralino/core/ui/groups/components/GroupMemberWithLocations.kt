@@ -1,8 +1,8 @@
 package app.paralino.core.ui.groups.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -69,9 +68,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.paralino.core.resources.moko.*
 import app.paralino.core.logg
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.models.base.ImageType
 import app.paralino.core.models.location.MemberDeviceOnlineStatusType
 import app.paralino.core.presentation.common.GroupMemberItemEvent
 import app.paralino.core.presentation.common.GroupMemberItemLocationState
@@ -84,8 +85,38 @@ import app.paralino.core.provider.NetworkSignalStrength
 import app.paralino.core.provider.NetworkType
 import app.paralino.core.resources.CoreAppIcons
 import app.paralino.core.resources.CoreAppIcons.asPainterResource
+import app.paralino.core.resources.moko.MR
+import app.paralino.core.resources.moko.blocklist_unblock_alert_button
+import app.paralino.core.resources.moko.group_details_block_group_alert_button
+import app.paralino.core.resources.moko.member_contact_edit
+import app.paralino.core.resources.moko.member_contact_original
+import app.paralino.core.resources.moko.group_member_device_maybe_unreachable
+import app.paralino.core.resources.moko.group_member_device_request_failed
+import app.paralino.core.resources.moko.group_member_device_requesting
+import app.paralino.core.resources.moko.group_member_device_setup_invalid
+import app.paralino.core.resources.moko.group_member_device_unreachable
+import app.paralino.core.resources.moko.group_member_device_waiting
+import app.paralino.core.resources.moko.group_member_devices_section_title
+import app.paralino.core.resources.moko.group_member_role_admin
+import app.paralino.core.resources.moko.group_member_your_devices_section_title
+import app.paralino.core.resources.moko.group_members_device_name_default
+import app.paralino.core.resources.moko.group_members_item_clear_location_button
+import app.paralino.core.resources.moko.group_members_item_directions_button
+import app.paralino.core.resources.moko.group_members_item_history_button
+import app.paralino.core.resources.moko.group_members_item_old_location_button
+import app.paralino.core.resources.moko.group_members_item_refresh_location_button
+import app.paralino.core.resources.moko.group_members_item_remove_button
+import app.paralino.core.resources.moko.group_members_item_request_location_button
+import app.paralino.core.resources.moko.group_members_last_status_update
+import app.paralino.core.resources.moko.group_members_status_too_many_requests
+import app.paralino.core.resources.moko.personalSpace_current_device
+import app.paralino.core.resources.moko.personalSpace_current_device_withName
+import app.paralino.core.resources.moko.settings_account_edit_profile
+import app.paralino.core.resources.moko.settings_section_personal_code_title
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.ImageModelImage
+import app.paralino.core.ui.components.dialogs.EnlargedImageDialog
+import app.paralino.core.ui.components.dialogs.canEnlarge
 import app.paralino.core.ui.groups.toStatusTagType
 import app.paralino.core.ui.theme.AppColors
 import app.paralino.core.utils.Emojis
@@ -99,7 +130,6 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BoxScope.GroupMemberWithLocations(
     state: GroupMemberItemState,
@@ -107,8 +137,13 @@ fun BoxScope.GroupMemberWithLocations(
     forceDevicesExpandAction: Boolean = false,
     collapseOnActionClick: Boolean = true,
     canShowOldLocation: Boolean = false,
+    enlargeImageOnClick: Boolean = false,
     onEvent: ((GroupMemberItemEvent) -> Unit)? = null
 ) {
+    var enlargedImage by remember { mutableStateOf<ImageSelection?>(null) }
+    enlargedImage?.let {
+        EnlargedImageDialog(image = it, onDismiss = { enlargedImage = null })
+    }
 
     var expanded by rememberSaveable(state.keyId, forceFullExpandAction, forceDevicesExpandAction) {
         mutableStateOf(forceFullExpandAction)
@@ -130,22 +165,38 @@ fun BoxScope.GroupMemberWithLocations(
         ) {
             // image
             Box(modifier = Modifier.width(IntrinsicSize.Min)) {
+                val imageSize = animateDpAsState(
+                    if (state.compactMultiDeviceMode) 32.dp else if (expanded && state.memberState.canHaveExpandButton) 64.dp else 50.dp
+                ).value
                 Column(
                     modifier = Modifier
-                        .width(if (state.compactMultiDeviceMode) 32.dp else 50.dp)
+                        .width(width = imageSize)
                 ) {
+                    val finalImage = state.memberState.image ?: ImageModel.emoji(Emojis.robot)
+                    val selection = finalImage.asSelection()
                     ImageModelImage(
-                        imageModel = state.memberState.image ?: ImageModel.emoji(Emojis.robot),
+                        imageModel = finalImage,
                         modifier = Modifier
-                            .size(if (state.compactMultiDeviceMode) 32.dp else 50.dp)
+                            .size(size = imageSize)
+                            .conditional(enlargeImageOnClick && selection.canEnlarge) {
+                                clickable { enlargedImage = selection }
+                            }
                             .border(
                                 width = if (state.isHighlighted) 2.dp else 0.5.dp,
-                                color = if (state.isHighlighted)
+                                color = if (state.isHighlighted) {
                                     MaterialTheme.colors.primary
-                                else
-                                    MaterialTheme.colors.secondary.copy(alpha = ContentAlpha.disabled),
+                                } else {
+                                    MaterialTheme.colors.secondary.copy(
+                                        alpha = when (finalImage.getImageType()) {
+                                            ImageType.fileWithKey -> 1f
+                                            else -> ContentAlpha.disabled
+                                        }
+                                    )
+                                },
                                 shape = RoundedCornerShape(8.dp)
                             )
+                            .padding(0.5.dp)
+                            .clip(RoundedCornerShape(8.dp))
                     )
                 }
 
@@ -349,15 +400,28 @@ fun BoxScope.GroupMemberWithLocations(
                 modifier = Modifier
             ) {
                 if (canExpand) {
-                    Icon(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(22.dp)
-                            .rotate(if (expanded) 90f else 0f),
-                        painter = CoreAppIcons.ChevronRight.asPainterResource(),
-                        tint = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.disabled),
-                        contentDescription = null
-                    )
+                    androidx.compose.animation.AnimatedVisibility(expanded) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(22.dp)
+                                .padding(3.dp),
+                            painter = CoreAppIcons.Close.asPainterResource(),
+                            tint = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.disabled),
+                            contentDescription = null
+                        )
+                    }
+
+                    androidx.compose.animation.AnimatedVisibility(!expanded) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(22.dp),
+                            painter = CoreAppIcons.ChevronRight.asPainterResource(),
+                            tint = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.disabled),
+                            contentDescription = null
+                        )
+                    }
                 }
             }
         }
@@ -388,10 +452,7 @@ fun BoxScope.GroupMemberWithLocations(
                         Text(
                             modifier = Modifier.padding(start = 4.dp),
                             text = stringResource(MR.strings.settings_section_personal_code_title),
-                            style = TextStyle(
-                                fontWeight = FontWeight.Light,
-                                fontSize = 12.sp,
-                            )
+                            style = MaterialTheme.typography.caption
                         )
                     }
                     Text(
@@ -477,23 +538,68 @@ fun BoxScope.GroupMemberWithLocations(
         }
 
         AnimatedVisibility(
+            visible = expanded && !state.isCollapsedOrMinimized && state.allowShowingDevices && state.memberState.original != null
+        ) {
+            val original = state.memberState.original
+            if (original != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp)
+                        .padding(bottom = 6.dp)
+                ) {
+                    Divider(
+                        modifier = Modifier
+                            .padding(top = 8.dp, bottom = 10.dp)
+                            .padding(horizontal = 2.dp),
+                        color = Color.Gray.copy(alpha = 0.2f),
+                        thickness = 0.5.dp
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            modifier = Modifier,
+                            text = stringResource(MR.strings.member_contact_original),
+                            style = MaterialTheme.typography.caption.copy(
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium)
+                            )
+                        )
+                        DataInfoChip(
+                            modifier = Modifier.padding(top = 4.dp),
+                            image = original.image,
+                            text = original.name,
+                            backgroundColor = MaterialTheme.colors.onSurface.copy(alpha = 0.06f),
+                            contentColor = MaterialTheme.colors.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
             visible = expanded && !state.isCollapsedOrMinimized && (state.actions.isActive || canShowOldLocation)
         ) {
-            GroupMemberActions(
-                modifier = Modifier
-                    .padding(bottom = 10.dp)
-                    .padding(horizontal = 10.dp)
-                    .fillMaxWidth(),
-                state = state,
-                canShowOldLocation = canShowOldLocation,
-                onEvent = { event ->
-                    if (collapseOnActionClick) {
-                        expanded = !expanded
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                GroupMemberActions(
+                    modifier = Modifier
+                        .padding(bottom = 10.dp)
+                        .padding(horizontal = 10.dp)
+                        .fillMaxWidth(),
+                    state = state,
+                    canShowOldLocation = canShowOldLocation,
+                    onEvent = { event ->
+                        if (collapseOnActionClick) {
+                            expanded = !expanded
+                        }
+                        logg.v("location_request", "Invoking action: ${event::class}")
+                        onEvent?.invoke(event)
                     }
-                    logg.v("location_request", "Invoking action: ${event::class}")
-                    onEvent?.invoke(event)
-                }
-            )
+                )
+            }
         }
 
         if (
@@ -526,15 +632,15 @@ fun BoxScope.GroupMemberWithLocations(
         state.allowShowingRoles &&
         state.memberState.role == GroupMemberRole.ADMIN
     ) {
+        val isExpanded = expanded && !state.isCollapsedOrMinimized
         GroupMemberRoleTag(
-            modifier = Modifier.align(Alignment.TopEnd),
-            isExpanded = expanded && !state.isCollapsedOrMinimized,
+            modifier = Modifier.align(Alignment.BottomStart),
+            isExpanded = isExpanded,
             text = stringResource(MR.strings.group_member_role_admin)
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.GroupMemberActions(
     modifier: Modifier = Modifier,
@@ -543,6 +649,7 @@ private fun ColumnScope.GroupMemberActions(
     onEvent: (GroupMemberItemEvent) -> Unit
 ) {
     val actions = state.actions
+    val editProfileAction = state.actions.editProfile ?: state.actions.editContact
     val deleteMemberAction = state.actions.deleteMember
     val blockUserAction = state.actions.blockUser
     val unblockUserAction = state.actions.unblockUser
@@ -550,11 +657,44 @@ private fun ColumnScope.GroupMemberActions(
     val navigateAction = state.actions.navigate
     val locationRequestAction = state.actions.locationRequest
 
+    if (state.separateActionSection) {
+        Divider(
+            modifier = Modifier
+                .padding(top = 8.dp, bottom = 10.dp)
+                .padding(horizontal = 16.dp),
+            color = Color.Gray.copy(alpha = 0.2f),
+            thickness = 0.5.dp
+        )
+    }
+
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        if (editProfileAction != null) {
+            GroupMemberActionButton(
+                modifier = Modifier.align(Alignment.CenterVertically),
+                startIcon = editProfileAction.type.actionIcon,
+                endIcon = null,
+                isLoading = editProfileAction.isLoading,
+                text = stringResource(editProfileAction.type.actionText),
+                backgroundColor = if (isSystemInDarkTheme()) {
+                    AppColors.accentLight.copy(alpha = 0.2f)
+                } else {
+                    AppColors.accent.copy(alpha = 0.2f)
+                },
+                onClick = {
+                    onEvent(
+                        GroupMemberItemEvent.onActionClick(
+                            action = editProfileAction,
+                            item = state
+                        )
+                    )
+                }
+            )
+        }
+
         if (deleteMemberAction != null) {
             GroupMemberActionButton(
                 modifier = Modifier.align(Alignment.CenterVertically),
@@ -729,7 +869,6 @@ private fun ColumnScope.GroupMemberActions(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GroupMemberLocationChild(
     modifier: Modifier = Modifier,
@@ -1286,7 +1425,11 @@ private fun GroupMemberRoleTag(
     Row(
         modifier = modifier
             .padding(horizontal = 3.dp)
-            .padding(vertical = 3.dp),
+            .padding(vertical = 3.dp)
+            .background(
+                color = MaterialTheme.colors.surface,
+                shape = RoundedCornerShape(100)
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val color = if (isSystemInDarkTheme()) {
@@ -1357,6 +1500,8 @@ fun NetworkTypeIcon(networkType: NetworkType, signalStrength: NetworkSignalStren
 
 val MemberActionType.actionIcon: Painter
     @Composable get() = when (this) {
+        MemberActionType.EDIT_PROFILE,
+        MemberActionType.EDIT_CONTACT -> CoreAppIcons.Edit.asPainterResource()
         MemberActionType.DELETE_MEMBER -> CoreAppIcons.PersonRemove.asPainterResource()
         MemberActionType.DELETE_LOCATION -> CoreAppIcons.Delete.asPainterResource()
         MemberActionType.BLOCK_USER -> CoreAppIcons.Block.asPainterResource()
@@ -1365,6 +1510,8 @@ val MemberActionType.actionIcon: Painter
 
 val MemberActionType.actionText: StringResource
     get() = when (this) {
+        MemberActionType.EDIT_PROFILE -> MR.strings.settings_account_edit_profile
+        MemberActionType.EDIT_CONTACT -> MR.strings.member_contact_edit
         MemberActionType.DELETE_MEMBER -> MR.strings.group_members_item_remove_button
         MemberActionType.DELETE_LOCATION -> MR.strings.group_members_item_clear_location_button
         MemberActionType.BLOCK_USER -> MR.strings.group_details_block_group_alert_button

@@ -2,6 +2,9 @@ package app.paralino.core.models.mappers
 
 import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.domain.crypto.user.CryptoUserKeysLocalSource
+import app.paralino.core.domain.image.ImageSelection
+import app.paralino.core.domain.image.ResolveEncryptedImageFileUseCase
+import app.paralino.core.domain.image.asSelection
 import app.paralino.core.logg
 import app.paralino.core.models.AppHost
 import app.paralino.core.models.CryptoResource
@@ -13,17 +16,20 @@ import app.paralino.core.models.user.UserPersonalCodeData
 import app.paralino.core.repo.base.AppConfigRepository
 import app.paralino.core.utils.BaseRemoteModule
 import app.paralino.core.utils.exceptions.DecryptionException
+import kotlin.io.encoding.Base64
 
 class PersonalCodeMapperCore(
     private val cryptoCore: CryptoCore,
     private val userKeyRepo: CryptoUserKeysLocalSource,
-    private val appConfig: AppConfigRepository
+    private val appConfig: AppConfigRepository,
+    private val resolveImage: ResolveEncryptedImageFileUseCase,
 ) {
 
     suspend fun remote2CoreRead(
         code: String,
         encryptedUserData: String,
         encryptedKeyData: String,
+        encryptedImage: String?,
         userId: String
     ): UserPersonalCodeData {
 
@@ -54,10 +60,22 @@ class PersonalCodeMapperCore(
             publicKey = userData.ownerIdentityKey
         ) ?: throw DecryptionException("personal_code", "User personal code can not be verified")
 
+        val ownerImage = userData.ownerImage?.let { image ->
+            val photo = encryptedImage
+                ?.let { runCatching { Base64.decode(it) }.getOrNull() }
+                ?.let { resolveImage.decrypt(data = it, image = image) }
+            if (photo != null) {
+                ImageSelection.NewPhoto(photo)
+            } else {
+                image.asSelection()
+            }
+        }
+
         return UserPersonalCodeData(
             codeKeyId = derivedCode.loginPassword,
             userData = userData,
-            keyData = keyData
+            keyData = keyData,
+            ownerImage = ownerImage
         )
     }
 
@@ -90,7 +108,9 @@ class PersonalCodeMapperCore(
                         BaseRemoteModule.formatter.decodeFromString<PersonalCodeUserData>(it)
                     }.takeIf {
                         it.ownerIdentityKey == userKeyRepo.signatureKeyPair().publicKey
-                    }!!
+                    }!!.let {
+                        it.copy(ownerImage = it.ownerImage?.withPath(model.imagePath))
+                    }
                 )
             } catch (e: Exception) {
                 logg.w("personal_code", "Error verifying personal code", e)
@@ -104,6 +124,7 @@ class PersonalCodeMapperCore(
             id = model.id,
             code = code,
             codeData = userData,
+            imagePath = model.imagePath,
         )
     }
 }

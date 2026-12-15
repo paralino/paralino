@@ -53,7 +53,8 @@ class GroupMapperCore constructor(
             planExpiresAt = model.planExpiresAt,
             provider = model.provider,
             fallbackPlanType = model.fallbackPlanType,
-            groupPlans = model.groupPlans?.map { BaseRemoteModule.formatter.encodeToString(it) }
+            groupPlans = model.groupPlans?.map { BaseRemoteModule.formatter.encodeToString(it) },
+            imagePath = model.imagePath,
         )
     }
 
@@ -76,7 +77,7 @@ class GroupMapperCore constructor(
                 ).let {
                     BaseRemoteModule.formatter.decodeFromString<UserGroupData>(it)
                 }.let {
-                    CryptoResource.Ready(it)
+                    CryptoResource.Ready(it.copy(image = it.image.withPath(model.imagePath)))
                 }
             } catch (e: Exception) {
                 CryptoResource.WrongKeyOrData
@@ -103,7 +104,8 @@ class GroupMapperCore constructor(
                 } catch (e: Exception) {
                     null
                 }
-            }
+            },
+            imagePath = model.imagePath,
         )
     }
 

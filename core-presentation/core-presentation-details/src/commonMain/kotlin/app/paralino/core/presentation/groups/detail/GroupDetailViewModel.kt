@@ -75,6 +75,7 @@ import kotlinx.coroutines.launch
 
 class GroupDetailViewModel(
     val groupId: String,
+    private val initialFocusedMemberId: String?,
     private val userRepo: UserRepository,
     private val remoteConfigRepo: RemoteConfigRepository,
     private val sharingManager: LocationSharingManager,
@@ -149,6 +150,7 @@ class GroupDetailViewModel(
                         member = member.member,
                         isCurrentUser = member.member.userId == appPrefs.userId,
                         canHaveExpandButton = true,
+                        showOriginalContact = true,
                         role = if (member.member.userId == group.ownerUserId) {
                             GroupMemberRole.ADMIN
                         } else {
@@ -174,6 +176,12 @@ class GroupDetailViewModel(
                         memberState = memberState,
                         locations = locations,
                         actions = MemberActionsState(
+                            editProfile = takeIf { member.member.userId == appPrefs.userId }?.let {
+                                MemberActionItemState(MemberActionType.EDIT_PROFILE)
+                            },
+                            editContact = takeIf { member.member.userId != appPrefs.userId }?.let {
+                                MemberActionItemState(MemberActionType.EDIT_CONTACT)
+                            },
                             deleteMember = takeIf { group.isCurrentUserOwner && member.member.userId != group.ownerUserId }?.let {
                                 MemberActionItemState(MemberActionType.DELETE_MEMBER)
                             },
@@ -192,7 +200,8 @@ class GroupDetailViewModel(
                         allowShowingDevices = true,
                         allowShowingRoles = true,
                         lastLocationPing = valueFormatter.getLastLocationPing(member),
-                        lastStatusPing = valueFormatter.getLastStatusPing(member)
+                        lastStatusPing = valueFormatter.getLastStatusPing(member),
+                        separateActionSection = true
                     )
                 }
 
@@ -277,7 +286,8 @@ class GroupDetailViewModel(
                 members = members,
                 placesFeatureItems = featureItemsPlaces,
                 privacyZonesFeatureItems = featureItemsZones,
-                focusedMemberId = currentState.data?.focusedMemberId,
+                focusedMemberId = currentState.data.let { if (it == null) initialFocusedMemberId else it.focusedMemberId }
+                    ?.takeIf { focusedMemberId -> members.any { it.memberState.memberId == focusedMemberId } },
                 membersLimit = membersLimit,
                 canShowMembersLimit = group.isCurrentUserOwner || membersLimit < members.size,
                 shouldShowPlanBanner = group.isCurrentUserOwner && !group.group.isGroupPremium(
@@ -455,6 +465,11 @@ class GroupDetailViewModel(
                             }
 
                             MemberActionType.DELETE_LOCATION -> {}
+
+                            MemberActionType.EDIT_PROFILE,
+                            MemberActionType.EDIT_CONTACT -> {
+                                _eventChannel.trySend(GroupDetailScreenEvent.OpenEditMemberProfile(userId = event.event.item.memberState.userId))
+                            }
                         }
                     }
 

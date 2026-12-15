@@ -1,5 +1,6 @@
 package app.paralino.core.models.user
 
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.models.CryptoResource
 import app.paralino.core.models.base.ImageModel
 import kotlinx.serialization.Contextual
@@ -14,6 +15,7 @@ data class UserPersonalCode constructor(
 
     @Contextual
     val codeData: CryptoResource<PersonalCodeUserData>,
+    val imagePath: String?,
 ) {
 
     fun isStillValid(): Boolean {
@@ -32,13 +34,12 @@ data class UserPersonalCode constructor(
     }
 }
 
-@Serializable
 data class UserPersonalCodeData constructor(
     val codeKeyId: String,
     val userData: PersonalCodeUserData,
-    val keyData: PersonalCodeKeyData
-) {
-}
+    val keyData: PersonalCodeKeyData,
+    val ownerImage: ImageSelection?,
+)
 
 @Serializable
 data class PersonalCodeUserData constructor(

@@ -185,6 +185,10 @@ class AccountOnboardingViewModel(
                             AccountOnboardingContent.PrivacyZonesIntro
                         }
 
+                        !appPrefs.didHaveProfileImagesIntroOnboarding -> {
+                            AccountOnboardingContent.ProfileImagesIntro
+                        }
+
                         else -> null
                     }
                 }
@@ -266,7 +270,11 @@ class AccountOnboardingViewModel(
             }
 
             AccountOnboardingContent.PrivacyZonesIntro -> {
-                finishOnboarding()
+                finishPrivacyZonesIntro()
+            }
+
+            AccountOnboardingContent.ProfileImagesIntro -> {
+                openEditProfile()
             }
 
             null -> {
@@ -304,6 +312,10 @@ class AccountOnboardingViewModel(
             }
 
             AccountOnboardingContent.PrivacyZonesIntro -> {
+                finishPrivacyZonesIntro()
+            }
+
+            AccountOnboardingContent.ProfileImagesIntro -> {
                 finishOnboarding()
             }
 
@@ -357,6 +369,18 @@ class AccountOnboardingViewModel(
         appPrefs.didHaveAccountWelcomeOnboarding = true
         appPrefs.didHaveLocationHistoryIntroOnboarding = true
         appPrefs.didHavePrivacyZonesIntroOnboarding = true
+        appPrefs.didHaveProfileImagesIntroOnboarding = true
+    }
+
+    private fun finishPrivacyZonesIntro() {
+        appPrefs.didHavePrivacyZonesIntroOnboarding = true
+        if (appPrefs.didHaveProfileImagesIntroOnboarding) {
+            finishOnboarding()
+        } else {
+            _uiState.update {
+                it.mapReady { it.copy(onboardingStep = AccountOnboardingContent.ProfileImagesIntro) }
+            }
+        }
     }
 
     private fun finishOnboarding() {
@@ -386,6 +410,14 @@ class AccountOnboardingViewModel(
     private fun openGroupCreate() {
         _eventChannel.trySend(AccountOnboardingScreenEvent.OpenGroupCreate)
         appPrefs.isPersonalSpaceSelected = false
+        coroutineScope.launch {
+            delay(600)
+            finishOnboarding()
+        }
+    }
+
+    private fun openEditProfile() {
+        _eventChannel.trySend(AccountOnboardingScreenEvent.OpenEditProfile)
         coroutineScope.launch {
             delay(600)
             finishOnboarding()

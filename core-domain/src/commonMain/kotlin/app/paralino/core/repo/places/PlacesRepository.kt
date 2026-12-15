@@ -2,6 +2,7 @@ package app.paralino.core.repo.places
 
 import app.paralino.core.appPrefs
 import app.paralino.core.db.AppPrefs
+import app.paralino.core.domain.image.ImageSelection
 import app.paralino.core.models.places.GroupPlace
 import app.paralino.core.models.places.GroupPlaceData
 import app.paralino.core.models.places.GroupPlaceWithSettings
@@ -74,13 +75,15 @@ class PlacesRepository constructor(
         groupId: String,
         private: Boolean,
         isInPersonalSpace: Boolean,
-        data: GroupPlaceData
+        data: GroupPlaceData,
+        image: ImageSelection
     ): Flow<Unit> {
         return getDataOnce(
             remote = {
                 remote.createPlace(
                     groupId = groupId,
                     data = data,
+                    image = image,
                     isInPersonalSpace = isInPersonalSpace,
                     private = private
                 )
@@ -89,9 +92,9 @@ class PlacesRepository constructor(
         ).map { Unit }
     }
 
-    fun updatePlace(place: GroupPlace): Flow<Unit> {
+    fun updatePlace(place: GroupPlace, newImage: ImageSelection?): Flow<Unit> {
         return getDataOnce(
-            remote = { remote.updatePlace(place) },
+            remote = { remote.updatePlace(place, newImage) },
             localUpdate = { remotePlace ->
                 local.updatePlaceOnly(remotePlace)
                 placeActivityRepo.updatePlaceActivity(placeId = remotePlace.id, state = null)

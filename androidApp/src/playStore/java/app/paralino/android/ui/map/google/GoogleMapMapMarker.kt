@@ -22,6 +22,7 @@ import androidx.core.graphics.applyCanvas
 import app.paralino.core.presentation.map.MapMarkerStyle
 import app.paralino.core.presentation.map.MapPinData
 import app.paralino.core.ui.components.MapMarkerContent
+import app.paralino.core.ui.components.rememberEncryptedImage
 import app.paralino.core.ui.components.MapMarkerInfoWindowContent
 import app.paralino.core.ui.components.hasInfoWindowContent
 import com.google.android.gms.maps.model.BitmapDescriptor
@@ -103,11 +104,14 @@ fun GoogleMapMarkerComposable(
 private fun mapMarkerIcon(
     state: MapPinData,
 ): BitmapDescriptor? {
+    // the marker is drawn into a bitmap once, so it has to be redrawn when the photo is loaded
+    val photo = state.image?.let { rememberEncryptedImage(it) }
     val keys = listOfNotNull(
         state.active,
         state.focused,
         state.image,
-        state.markerStyle
+        state.markerStyle,
+        photo
     ).toTypedArray()
 
     return rememberComposeBitmapDescriptor(*keys) {

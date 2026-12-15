@@ -25,22 +25,26 @@ data class UserMeRaw constructor(
 data class UserMeDataRaw constructor(
     var userImage: String?,
     var userName: String?,
-    var userKeyVersion: Long?
+    var userKeyVersion: Long?,
+    // only the user_settings row has an image id, account prefs don't
+    var imagePath: String?,
 ) {
-    fun toPostJson(): Map<String, Any> {
-        return mutableMapOf<String, Any>().apply {
-            userImage?.let { put("userImage", it) }
-            userName?.let { put("userName", it) }
-            userKeyVersion?.let { put("userKeyVersion", it) }
-        }
-    }
-
     companion object {
-        fun parseData(prefs: Map<String, Any>): UserMeDataRaw {
+        fun parseProfile(prefs: Map<String, Any>): UserMeDataRaw {
+            return UserMeDataRaw(
+                userImage = prefs["userImage"] as? String,
+                userName = prefs["userName"] as? String,
+                userKeyVersion = (prefs["profileUserKeyVersion"] as? Number?)?.toLong(),
+                imagePath = prefs["imagePath"] as? String,
+            )
+        }
+
+        fun parsePrefs(prefs: Map<String, Any>): UserMeDataRaw {
             return UserMeDataRaw(
                 userImage = prefs["userImage"] as? String,
                 userName = prefs["userName"] as? String,
                 userKeyVersion = (prefs["userKeyVersion"] as? Number?)?.toLong(),
+                imagePath = null
             )
         }
     }

@@ -27,11 +27,22 @@ data class MemberModel constructor(
     val settings: GroupSettings?,
     val verificationResult: VerificationResult,
     val enforceMemberAuthentication: Boolean,
-    val createdAt: Instant?
+    val createdAt: Instant?,
+    val imagePath: String?,
+    val contact: MemberContact?,
 ) {
 
-    val name: String get() = memberData.data?.name ?: "---"
-    val image: ImageModel? get() = memberData.data?.image ?: ImageModel.emoji(Emojis.lock)
+    val nameOrNull: String? get() = memberData.data?.name
+    val imageOrNull: ImageModel? get() = memberData.data?.image
+
+    val name: String get() = contact?.data?.data?.name ?: nameOrNull ?: "---"
+    val image: ImageModel get() = contact?.data?.data?.image ?: imageOrNull ?: ImageModel.emoji(Emojis.lock)
+
+    val isContactOverridden: Boolean get() {
+        val contactData = contact?.data?.data ?: return false
+        return (contactData.name != null && contactData.name != nameOrNull) ||
+                (contactData.image != null && contactData.image != imageOrNull)
+    }
     val isVerified: Boolean get() = verificationResult.isVerified(includeMemberVerification = enforceMemberAuthentication)
 
 }
@@ -58,6 +69,22 @@ data class MemberModelWithLocationsAndGroup(
 data class MemberModelData constructor(
     val name: String,
     val image: ImageModel? = null
+)
+
+@Serializable
+data class MemberContact(
+    val id: String,
+    // equals current user id when the contact applies in all groups
+    val groupId: String,
+    @Contextual
+    val data: CryptoResource<MemberContactData>,
+)
+
+// null = use what the member set for themselves
+@Serializable
+data class MemberContactData(
+    val name: String? = null,
+    val image: ImageModel? = null,
 )
 
 @Serializable

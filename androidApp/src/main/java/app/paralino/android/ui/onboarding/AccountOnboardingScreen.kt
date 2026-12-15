@@ -51,5 +51,8 @@ fun AccountOnboardingScreen(
         openGroupJoinWelcome = { groupId ->
             appState.navController.navigate(AppScreen.MainHome.GroupJoinWelcome(groupId))
         },
+        openEditProfile = {
+            appState.navController.navigate(AppScreen.Settings.ProfileDetails.EditProfile)
+        },
     )
 }
