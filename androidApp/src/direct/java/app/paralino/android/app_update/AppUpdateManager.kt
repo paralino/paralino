@@ -31,7 +31,10 @@ class AppUpdateManager(
 ) : IAppUpdateManager() {
 
     override fun startUpdateProcess(data: ConfigData) {
-        val url = data.androidAppUrl?.takeIf { it.isNotBlank() }
+        val abiUrl = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
+            data.androidAppAbiUrls[abi]?.takeIf { it.isNotBlank() }
+        }
+        val url = abiUrl ?: data.androidAppUrl?.takeIf { it.isNotBlank() }
         if (url == null || !isAllowedDownloadUrl(url)) {
             logg.w("app_update", "Rejected download url: $url")
             appClass.openUri(BackendResourceIDs.downloadLandingPageUrl.toUri())

@@ -19,6 +19,7 @@ data class ConfigData(
     val newVersionIOS: Long = 0,
     val newSoftVersionIOS: Long = 0,
     val androidAppUrl: String? = null,
+    val androidAppAbiUrls: Map<String, String> = emptyMap(),
     val emailEnabled: Boolean = false,
     val planGracePeriodFallbackSeconds: Long = 0,
     val freePlanPromoBillingId: String? = null,
@@ -54,6 +55,14 @@ data class ConfigData(
                 newVersionIOS = map.get("newVersionIOS")?.toLongOrNull() ?: 0,
                 newSoftVersionIOS = map.get("newSoftVersionIOS")?.toLongOrNull() ?: 0,
                 androidAppUrl = map.get("androidAppUrl")?.takeIf { it.isNotBlank() },
+                androidAppAbiUrls = map.get("androidAppAbiUrls")?.let {
+                    try {
+                        BaseRemoteModule.formatter.decodeFromString<Map<String, String>>(it)
+                    } catch (e: Exception) {
+                        logg.e("Error parsing androidAppAbiUrls from remote: ${e.message}")
+                        emptyMap()
+                    }
+                } ?: emptyMap(),
                 emailEnabled = map.get("emailEnabled")?.toBooleanStrictOrNull() ?: false,
                 planGracePeriodFallbackSeconds = map.get("planGracePeriodFallbackSeconds")?.toLongOrNull() ?: 0,
                 freePlanPromoBillingId = map.get("freePlanPromoBillingId")?.takeIf { it.isNotBlank() },
