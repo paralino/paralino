@@ -248,6 +248,13 @@ android {
         }
     }
 
+    // disables dependecy info blob from direct apk to allow reproducible builds
+    // needed only for Google Play aab
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
