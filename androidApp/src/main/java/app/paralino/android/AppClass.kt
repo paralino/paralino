@@ -30,7 +30,6 @@ import app.paralino.core.provider.ICoroutineScopeProvider
 import app.paralino.core.provider.IDeviceApiProvider
 import app.paralino.core.repo.LocationSharingManager
 import io.sentry.Sentry
-import io.sentry.android.core.SentryAndroid
 import io.sentry.protocol.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +77,6 @@ class AppClass : CoreAppClass(), ICoroutineScopeProvider, DefaultLifecycleObserv
         instance = this
         CoreAppClass.instance = this
 
-        initCrashReporting()
         ParalinoCore.init(
             { androidContext(this@AppClass) },
             KoinSetup.modules
@@ -120,16 +118,6 @@ class AppClass : CoreAppClass(), ICoroutineScopeProvider, DefaultLifecycleObserv
             } else {
                 logg.i("app_state", "System connectivity monitor not available")
             }
-        }
-    }
-
-    private fun initCrashReporting() {
-        SentryAndroid.init(this) {
-            it.isSendDefaultPii = false
-            it.isEnableUserInteractionTracing = false
-            it.isAttachScreenshot = false
-            it.isAttachViewHierarchy = false
-            it.isEnabled = AppPrefs.instance.errorReporting
         }
     }
 

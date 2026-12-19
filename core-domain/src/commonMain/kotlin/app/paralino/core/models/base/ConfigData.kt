@@ -20,6 +20,8 @@ data class ConfigData(
     val newSoftVersionIOS: Long = 0,
     val androidAppUrl: String? = null,
     val androidAppAbiUrls: Map<String, String> = emptyMap(),
+    val glitchTipDsnAndroid: String? = null,
+    val glitchTipDsnIOS: String? = null,
     val emailEnabled: Boolean = false,
     val planGracePeriodFallbackSeconds: Long = 0,
     val freePlanPromoBillingId: String? = null,
@@ -63,6 +65,8 @@ data class ConfigData(
                         emptyMap()
                     }
                 } ?: emptyMap(),
+                glitchTipDsnAndroid = map.get("glitchTipDsnAndroid"),
+                glitchTipDsnIOS = map.get("glitchTipDsnIOS"),
                 emailEnabled = map.get("emailEnabled")?.toBooleanStrictOrNull() ?: false,
                 planGracePeriodFallbackSeconds = map.get("planGracePeriodFallbackSeconds")?.toLongOrNull() ?: 0,
                 freePlanPromoBillingId = map.get("freePlanPromoBillingId")?.takeIf { it.isNotBlank() },

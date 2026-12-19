@@ -37,6 +37,9 @@ object BackendResourceIDs {
     const val feedbackPortalHome = "https://portal.paralino.com/"
     const val feedbackPortalChangelog = "https://portal.paralino.com/changelog"
 
+    const val glitchTipDsnAndroid = "https://41075ff9b6a14ce0b4662c5803b76dec@errr.paralino.app/2"
+    const val glitchTipDsnIOS = "https://e2fd6e22b1284539a0eb0b04954333e6@errr.paralino.app/1"
+
     const val uniqueIdPlaceholder = "unique()"
 
     const val databaseKeysID = "data_keys"

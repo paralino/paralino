@@ -180,7 +180,7 @@ object KoinSetup {
         single<INotificationStatusProvider>(createdAtStart = true) { NotificationStatusProvider(androidContext()) }
         single(createdAtStart = true) { DeviceApiProvider(androidApplication() as AppClass, get(), get(), get(), get()) } bind IDeviceApiProvider::class
 
-        single<ICrashReportingLogr> { CrashReportingLogr(get(), get()) }
+        single<ICrashReportingLogr> { CrashReportingLogr(androidContext(), get(), get()) }
         single<IPushProviderManager> { PushProviderManager(androidApplication() as AppClass, get(), get()) }
         single<IUnifiedPushManager> { UnifiedPushManager(androidApplication() as AppClass, get()) }
         single<IValueFormatter> { ValueFormatter(get()) }
@@ -310,7 +310,7 @@ object KoinSetup {
         viewModel { (type: BillingScreenSourceType) -> PaywallViewModel(type, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { LicenceCodeViewModel(get(), get()) }
         viewModel { PlanInfoViewModel(get(), get()) }
-        viewModel { GeneralInfoViewModel(get(), get()) }
+        viewModel { GeneralInfoViewModel(get(), get(), get()) }
         viewModel { LocationSettingsViewModel(get(), get(), get(), get(), get(), get(), get()) }
         viewModel { WelcomeOnboardingViewModel(get(), get()) }
         viewModel { (groupID: String) -> GroupJoinWelcomeViewModel(groupID, get(), get(), get(), get(), get(), get()) }

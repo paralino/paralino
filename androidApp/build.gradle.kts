@@ -99,9 +99,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val userProps = loadUserProperties(rootProject.rootDir)
-        resValue("string", "glitchTipDSN", userProps?.getProperty("glitchTipDSNAndroid") ?: "")
-
         // room schema export
         javaCompileOptions {
             annotationProcessorOptions {
