@@ -28,6 +28,8 @@ object BackendResourceIDs {
     const val termsOfUseUrl = "https://paralino.com/terms"
 
     const val storeUrlGooglePlay = "https://play.google.com/store/apps/details?id=app.paralino.android"
+    const val storeUrlFdroid = "https://f-droid.org/packages/app.paralino.android"
+    const val storeUriAndroidMarketClient = "market://details?id=app.paralino.android"
     const val storeUrlDeeplinkAppleAppStore = "https://apps.apple.com/app/id6736908747"
     const val storeUrlDeeplinkAppleAppStoreReview = "https://apps.apple.com/app/id6736908747?action=write-review"
     const val subscriptionUrlGooglePlay = "https://play.google.com/store/account/subscriptions"

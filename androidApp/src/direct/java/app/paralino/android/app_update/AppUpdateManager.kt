@@ -2,6 +2,7 @@ package app.paralino.android.app_update
 
 import android.app.Application
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
@@ -30,6 +31,8 @@ class AppUpdateManager(
     private val scopeProvider: ICoroutineScopeProvider
 ) : IAppUpdateManager() {
 
+    private val fdroidInstallers = setOf("org.fdroid.fdroid", "org.fdroid.basic")
+
     override fun startUpdateProcess(data: ConfigData) {
         val abiUrl = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
             data.androidAppAbiUrls[abi]?.takeIf { it.isNotBlank() }
@@ -40,6 +43,37 @@ class AppUpdateManager(
             appClass.openUri(BackendResourceIDs.downloadLandingPageUrl.toUri())
         } else {
             downloadAndInstall(url)
+        }
+    }
+
+    override val isInstalledFromFdroid: Boolean
+        get() = installerPackageName() in fdroidInstallers
+
+    override fun openFdroidPage() {
+        val webPage = BackendResourceIDs.storeUrlFdroid.toUri()
+        val installer = installerPackageName()
+        if (installer != null && installer in fdroidInstallers) {
+            val intent = Intent(Intent.ACTION_VIEW, BackendResourceIDs.storeUriAndroidMarketClient.toUri())
+                .setPackage(installer)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                appClass.startActivity(intent)
+            } catch (e: ActivityNotFoundException) {
+                logg.w("app_update", "F-Droid client not available: ${e.message}")
+                appClass.openUri(webPage)
+            }
+        } else {
+            logg.w("app_update", "Installer is not F-Droid: $installer")
+            appClass.openUri(webPage)
+        }
+    }
+
+    private fun installerPackageName(): String? {
+        val pm = appClass.packageManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            pm.getInstallSourceInfo(appClass.packageName).installingPackageName
+        } else {
+            pm.getInstallerPackageName(appClass.packageName)
         }
     }
 

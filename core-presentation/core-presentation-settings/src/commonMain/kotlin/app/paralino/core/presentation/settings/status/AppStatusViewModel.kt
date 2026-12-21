@@ -7,13 +7,16 @@ import app.paralino.core.domain.user.PremiumStatusManager
 import app.paralino.core.domain.user.ServerConnectionTestStep
 import app.paralino.core.domain.user.ServerConnectionTestUseCase
 import app.paralino.core.logg
+import app.paralino.core.models.base.BackendResourceIDs
 import app.paralino.core.models.base.ImageModel
+import app.paralino.core.presentation.common.MainAlertDialog
 import app.paralino.core.models.data
 import app.paralino.core.models.location.LocationPerformanceType
 import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.provider.DeviceStatusData
 import app.paralino.core.provider.DistanceType
 import app.paralino.core.provider.IDeviceApiProvider
+import app.paralino.core.provider.IPlatformUrlHandler
 import app.paralino.core.provider.IValueFormatter
 import app.paralino.core.provider.NetworkSignalStrength
 import app.paralino.core.provider.NotificationSocketServiceManager
@@ -64,7 +67,8 @@ class AppStatusViewModel(
     private val valueFormatter: IValueFormatter,
     private val serverConnectionTest: ServerConnectionTestUseCase,
     private val appConfig: AppConfigRepository,
-    private val appPrefs: AppPrefs
+    private val appPrefs: AppPrefs,
+    private val urlHandler: IPlatformUrlHandler
 ) : CoreViewModel() {
 
     private val _uiState = MutableStateFlow(AppStatusScreenState(isDevMode = appConfig.isInAppDevMode))
@@ -200,7 +204,24 @@ class AppStatusViewModel(
     fun onEvent(event: AppStatusScreenUiEvent) {
         when (event) {
             AppStatusScreenUiEvent.TriggerAppUpdate -> {
-                appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                if (appUpdateManager.isInstalledFromFdroid) {
+                    _uiState.update {
+                        it.copy(alertDialog = MainAlertDialog.AppVersionInfo(forceUpdate = false, showFdroidButton = true))
+                    }
+                } else {
+                    appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                }
+            }
+
+            is AppStatusScreenUiEvent.DialogAction -> {
+                _uiState.update { it.copy(alertDialog = null) }
+                if (event.action.dialog is MainAlertDialog.AppVersionInfo) {
+                    when (event.action.action) {
+                        MainAlertDialog.AppVersionInfo.buttonChangelog -> urlHandler.openUrl(BackendResourceIDs.feedbackPortalChangelog)
+                        MainAlertDialog.AppVersionInfo.buttonFdroid -> appUpdateManager.openFdroidPage()
+                        MainAlertDialog.Buttons.buttonOk -> appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                    }
+                }
             }
 
             AppStatusScreenUiEvent.TestApiConnection -> testApiConnection()

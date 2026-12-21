@@ -818,11 +818,13 @@ interface MainAlertDialog {
     }
 
     data class AppVersionInfo(
-        val forceUpdate: Boolean
+        val forceUpdate: Boolean,
+        val showFdroidButton: Boolean = false
     ) : MainAlertDialog {
         override val key: String = this::class.simpleName ?: "dialog"
         companion object {
             val buttonChangelog = "changelog"
+            val buttonFdroid = "fdroid"
         }
 
         override val dialogData: AlertDialogData = AlertDialogData(
@@ -837,6 +839,16 @@ interface MainAlertDialog {
                         color = Color.Transparent
                     )
                 )
+
+                if (showFdroidButton) {
+                    add(
+                        AlertDialogButtonData(
+                            id = buttonFdroid,
+                            text = "F-Droid",
+                            color = Color.Transparent
+                        )
+                    )
+                }
 
                 add(
                     AlertDialogButtonData(

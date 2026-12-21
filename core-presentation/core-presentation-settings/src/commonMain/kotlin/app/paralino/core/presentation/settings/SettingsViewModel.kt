@@ -28,6 +28,7 @@ import app.paralino.core.presentation.CoreViewModel
 import app.paralino.core.presentation.common.MainAlertDialog
 import app.paralino.core.provider.DeviceStatusData
 import app.paralino.core.provider.IDeviceApiProvider
+import app.paralino.core.provider.IPlatformUrlHandler
 import app.paralino.core.provider.IValueFormatter
 import app.paralino.core.provider.NotificationSocketServiceManager
 import app.paralino.core.provider.localizedString
@@ -78,6 +79,7 @@ class SettingsViewModel(
     private val userConfigRepo: UserConfigRepository,
     private val personalSpaceLocal: UserPersonalSpaceLocalDataSource,
     private val notificationServiceManager: NotificationSocketServiceManager,
+    private val urlHandler: IPlatformUrlHandler,
 ) : CoreViewModel() {
 
     private val _accountState = MutableStateFlow<Payload<AccountScreenState>>(
@@ -380,6 +382,15 @@ class SettingsViewModel(
                         }
                     }
 
+                    is MainAlertDialog.AppVersionInfo -> {
+                        onShowDialog(null)
+                        when (event.action.action) {
+                            MainAlertDialog.AppVersionInfo.buttonChangelog -> urlHandler.openUrl(BackendResourceIDs.feedbackPortalChangelog)
+                            MainAlertDialog.AppVersionInfo.buttonFdroid -> appUpdateManager.openFdroidPage()
+                            MainAlertDialog.Buttons.buttonOk -> appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                        }
+                    }
+
                     is MainAlertDialog.VerifyEmail -> {
                         onShowDialog(null)
                         if (event.action.action == MainAlertDialog.Buttons.buttonOk) {
@@ -419,7 +430,11 @@ class SettingsViewModel(
             }
 
             AccountScreenUiEvent.TriggerAppUpdate -> {
-                appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                if (appUpdateManager.isInstalledFromFdroid) {
+                    onShowDialog(MainAlertDialog.AppVersionInfo(forceUpdate = false, showFdroidButton = true))
+                } else {
+                    appUpdateManager.startUpdateProcess(data = remoteConfigRepository.getCachedConfigOnce())
+                }
             }
         }
     }
