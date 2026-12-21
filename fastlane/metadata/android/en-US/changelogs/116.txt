@@ -1,0 +1,4 @@
+• Builds are now fully reproducible, so anyone can verify that the app matches its public source code.
+• Smaller downloads: the APK is now split by device architecture.
+• Notifications from channels you have turned off no longer reach connected devices such as smartwatches.
+Check all changes at https://paralino.com/changelog/
