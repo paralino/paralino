@@ -213,7 +213,7 @@ android {
     productFlavors {
         create("playStore") {
             dimension = "version"
-            versionCode = 116
+            versionCode = 117
             versionName = "2.8.1"
 
             val userProps = loadUserProperties(rootProject.rootDir)
@@ -222,7 +222,7 @@ android {
         }
         create("direct") {
             dimension = "version"
-            versionCode = 116
+            versionCode = 117
             versionName = "2.8.1"
             isDefault = true
 
