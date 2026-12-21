@@ -3,6 +3,7 @@ package app.paralino.core.presentation.settings.general
 import app.paralino.core.db.AppPrefs
 import app.paralino.core.logg
 import app.paralino.core.presentation.CoreViewModel
+import app.paralino.core.provider.ICrashReportingLogr
 import app.paralino.core.provider.IDeviceApiProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +11,8 @@ import kotlinx.coroutines.flow.update
 
 class GeneralInfoViewModel(
     private val appPrefs: AppPrefs,
-    private val deviceApiProvider: IDeviceApiProvider
+    private val deviceApiProvider: IDeviceApiProvider,
+    private val crashReportingLogr: ICrashReportingLogr
 ): CoreViewModel() {
     private val _uiState = MutableStateFlow(
         GeneralInfoScreenState(
@@ -31,6 +33,7 @@ class GeneralInfoViewModel(
                     appPrefs.errorReporting = newValue
                     it.copy(isErrorReportingEnabled = newValue)
                 }
+                crashReportingLogr.start(configDsn = appPrefs.glitchTipDsn)
             }
 
             GeneralInfoScreenStateUiEvent.ResetAccountWelcomeOnboarding -> {

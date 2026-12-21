@@ -55,6 +55,7 @@ import app.paralino.core.presentation.settings.status.AppStatusCurrentLocationSt
 import app.paralino.core.presentation.settings.status.AppStatusLocationModeState
 import app.paralino.core.presentation.settings.status.AppStatusPushServiceState
 import app.paralino.core.presentation.settings.status.AppStatusRequirementState
+import app.paralino.core.presentation.common.AlertDialogAction
 import app.paralino.core.presentation.settings.status.AppStatusScreenUiEvent
 import app.paralino.core.presentation.settings.status.AppStatusSharingState
 import app.paralino.core.presentation.settings.status.AppStatusViewModel
@@ -68,6 +69,7 @@ import app.paralino.core.ui.CoreUiState
 import app.paralino.core.ui.components.ConditionErrorItem
 import app.paralino.core.ui.components.DataInfoChip
 import app.paralino.core.ui.components.MessageDispatcherEffect
+import app.paralino.core.ui.components.dialogs.Show
 import app.paralino.core.ui.components.SettingsSectionHeader
 import app.paralino.core.ui.components.icon
 import app.paralino.core.ui.groups.components.NetworkTypeIcon
@@ -93,6 +95,11 @@ fun AppStatusScreenCore(
 
     MessageDispatcherEffect(vm, appState)
     val uiState by vm.uiState.collectAsState()
+
+    val dialog = uiState.alertDialog
+    dialog?.Show {
+        vm.onEvent(AppStatusScreenUiEvent.DialogAction(AlertDialogAction(dialog, it)))
+    }
 
     Column(
         modifier = Modifier

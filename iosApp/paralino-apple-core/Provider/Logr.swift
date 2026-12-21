@@ -8,7 +8,6 @@
 import Foundation
 import shared
 import os
-import Sentry
 
 let Logr = shared.Logr.shared
 

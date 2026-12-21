@@ -28,6 +28,8 @@ object BackendResourceIDs {
     const val termsOfUseUrl = "https://paralino.com/terms"
 
     const val storeUrlGooglePlay = "https://play.google.com/store/apps/details?id=app.paralino.android"
+    const val storeUrlFdroid = "https://f-droid.org/packages/app.paralino.android"
+    const val storeUriAndroidMarketClient = "market://details?id=app.paralino.android"
     const val storeUrlDeeplinkAppleAppStore = "https://apps.apple.com/app/id6736908747"
     const val storeUrlDeeplinkAppleAppStoreReview = "https://apps.apple.com/app/id6736908747?action=write-review"
     const val subscriptionUrlGooglePlay = "https://play.google.com/store/account/subscriptions"
@@ -36,6 +38,9 @@ object BackendResourceIDs {
     const val supportEmail = "contact@paralino.com"
     const val feedbackPortalHome = "https://portal.paralino.com/"
     const val feedbackPortalChangelog = "https://portal.paralino.com/changelog"
+
+    const val glitchTipDsnAndroid = "https://41075ff9b6a14ce0b4662c5803b76dec@errr.paralino.app/2"
+    const val glitchTipDsnIOS = "https://e2fd6e22b1284539a0eb0b04954333e6@errr.paralino.app/1"
 
     const val uniqueIdPlaceholder = "unique()"
 

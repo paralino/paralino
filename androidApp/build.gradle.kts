@@ -66,6 +66,14 @@ android {
         variant.enable = !variantIgnore
     }
 
+    // To allow smaller file sizes for direct APK downloads
+    androidComponents.onVariants { variant ->
+        if (variant.productFlavors.any { it.second == "direct" }) {
+            variant.packaging.jniLibs.useLegacyPackaging.set(true)
+            variant.packaging.dex.useLegacyPackaging.set(true)
+        }
+    }
+
     applicationVariants.all {
         outputs.all {
             val name = "Paralino"
@@ -73,8 +81,10 @@ android {
             val flavor = productFlavors[0].name.take(3)
             val buildType = buildType.name.take(1).uppercase()
             val versionName = versionName
-            val newApkName = "$name$sep" + "v$versionName$buildType.apk"
-            (this as BaseVariantOutputImpl).outputFileName = newApkName
+            val output = this as BaseVariantOutputImpl
+            val abi = output.getFilter("ABI")?.let { "-$it" }.orEmpty()
+            val newApkName = "$name$sep" + "v$versionName$buildType$abi.apk"
+            output.outputFileName = newApkName
         }
     }
 
@@ -88,9 +98,6 @@ android {
         base.archivesName = "Paralino_v$versionName($versionCode)"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        val userProps = loadUserProperties(rootProject.rootDir)
-        resValue("string", "glitchTipDSN", userProps?.getProperty("glitchTipDSNAndroid") ?: "")
 
         // room schema export
         javaCompileOptions {
@@ -227,6 +234,22 @@ android {
                 abiFilters += listOf("arm64-v8a", "x86_64")
             }
         }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
+    // disables dependecy info blob from direct apk to allow reproducible builds
+    // needed only for Google Play aab
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
     }
 
     compileOptions {

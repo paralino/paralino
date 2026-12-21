@@ -51,7 +51,9 @@ class MainViewModel constructor(
     private val urlHandler: IPlatformUrlHandler
 ) : CoreViewModel() {
 
-    private val _uiState = MutableStateFlow(MainActivityState())
+    private val _uiState = MutableStateFlow(
+        MainActivityState(isInstalledFromFdroid = appUpdateManager.isInstalledFromFdroid)
+    )
     val uiState: StateFlow<MainActivityState> = _uiState
 
     private val _eventChannel = Channel<MainScreenEvent?>()
@@ -115,6 +117,8 @@ class MainViewModel constructor(
                     is MainAlertDialog.AppVersionInfo -> {
                         if (event.action.action == MainAlertDialog.AppVersionInfo.buttonChangelog) {
                             urlHandler.openUrl(BackendResourceIDs.feedbackPortalChangelog)
+                        } else if (event.action.action == MainAlertDialog.AppVersionInfo.buttonFdroid) {
+                            appUpdateManager.openFdroidPage()
                         } else if (event.action.isOk) {
                             startAppUpdate()
                         } else if (event.action.isCancel){

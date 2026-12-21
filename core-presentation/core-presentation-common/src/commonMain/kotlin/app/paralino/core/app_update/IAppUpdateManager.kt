@@ -15,6 +15,10 @@ abstract class IAppUpdateManager: BaseRepository() {
 
     abstract fun startUpdateProcess(data: ConfigData)
 
+    open val isInstalledFromFdroid: Boolean = false
+
+    open fun openFdroidPage() {}
+
     fun cancelUpdate() {
         updateJob?.cancel()
         updateStatus.update { AppUpdateStatus.Idle }

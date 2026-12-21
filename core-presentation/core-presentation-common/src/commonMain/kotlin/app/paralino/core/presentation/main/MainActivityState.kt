@@ -14,7 +14,8 @@ data class MainActivityState(
     val dataRefreshBlockingLoadingShown: Boolean = false,
     val pendingDeeplinkType: DeeplinkType? = null,
     val updateType: AppUpdateType? = null,
-    val sessionExpiredDialog: MainAlertDialog? = null
+    val sessionExpiredDialog: MainAlertDialog? = null,
+    val isInstalledFromFdroid: Boolean = false
 ) {
 
     val appUpdateDialog: MainAlertDialog? = when (updateType) {
@@ -23,10 +24,16 @@ data class MainActivityState(
         is AppUpdateType.PASSIVE -> null
 
         is AppUpdateType.SOFT,
-        is AppUpdateType.SOFT_CONSTANT, -> MainAlertDialog.AppVersionInfo(forceUpdate = false)
+        is AppUpdateType.SOFT_CONSTANT, -> MainAlertDialog.AppVersionInfo(
+            forceUpdate = false,
+            showFdroidButton = isInstalledFromFdroid
+        )
 
         is AppUpdateType.FORCE,
-        is AppUpdateType.FORCE_AND_CANCEL -> MainAlertDialog.AppVersionInfo(forceUpdate = true)
+        is AppUpdateType.FORCE_AND_CANCEL -> MainAlertDialog.AppVersionInfo(
+            forceUpdate = true,
+            showFdroidButton = isInstalledFromFdroid
+        )
     }
 
     companion object {

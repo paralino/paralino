@@ -235,6 +235,7 @@ object ParalinoCore {
                 crashReportingLogger
             )
         )
+        crashReportingLogger.start(configDsn = appPrefs.glitchTipDsn)
 
         if (appPrefs.deviceIdSeed.isBlank()) {
             val cryptoCore = koinApp.koin.get<CryptoCore>()
@@ -409,7 +410,7 @@ val coreModule = module {
     single { HandleGetLocationPayloadRequest(get(), get(), get(), get()) }
     single { LocationCacheRepository() }
     single { PlacesRepository(get(), get(), get(), get(), get(), get()) }
-    single { RemoteConfigRepository(get(), get(), get(), get()) }
+    single { RemoteConfigRepository(get(), get(), get(), get(), get()) }
     single { UserConfigRepository(get(), get(), get(), get(), get()) }
     single { AppConfigRepository(get(), get()) }
     single { PremiumStatusManager(get(), get(), get(), get(), get(), get(), get()) }
