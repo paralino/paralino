@@ -238,7 +238,8 @@ android {
 
     splits {
         abi {
-            isEnable = true
+            // ABI splits does not work for bundles (issuetracker.google.com/402800800)
+            isEnable = gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = true
