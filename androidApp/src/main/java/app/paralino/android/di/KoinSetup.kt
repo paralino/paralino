@@ -180,7 +180,7 @@ object KoinSetup {
         single<INotificationStatusProvider>(createdAtStart = true) { NotificationStatusProvider(androidContext()) }
         single(createdAtStart = true) { DeviceApiProvider(androidApplication() as AppClass, get(), get(), get(), get()) } bind IDeviceApiProvider::class
 
-        single<ICrashReportingLogr> { CrashReportingLogr(get(), get()) }
+        single<ICrashReportingLogr> { CrashReportingLogr(androidContext(), get(), get()) }
         single<IPushProviderManager> { PushProviderManager(androidApplication() as AppClass, get(), get()) }
         single<IUnifiedPushManager> { UnifiedPushManager(androidApplication() as AppClass, get()) }
         single<IValueFormatter> { ValueFormatter(get()) }
@@ -262,7 +262,7 @@ object KoinSetup {
 
         viewModel { AccountOnboardingViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { MapHomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (startScreenType: LoginScreenUiType) -> LoginViewModel(get(), get(), get(), get(), startScreenType, get(), get()) }
         viewModel { (groupID: String?) -> CreateGroupViewModel(groupID, get(), get(), get(), get(), get(), get()) }
         viewModel { (groupId: String?, presentationType: SharingStartPresentationType) ->
@@ -305,12 +305,12 @@ object KoinSetup {
         viewModel { BlocklistViewModel(get()) }
         viewModel { UserDevicesViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),) }
         viewModel { AppStatusDebugViewModel(get(), get()) }
-        viewModel { AppStatusViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { AppStatusViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { SubscriptionViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { (type: BillingScreenSourceType) -> PaywallViewModel(type, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { LicenceCodeViewModel(get(), get()) }
         viewModel { PlanInfoViewModel(get(), get()) }
-        viewModel { GeneralInfoViewModel(get(), get()) }
+        viewModel { GeneralInfoViewModel(get(), get(), get()) }
         viewModel { LocationSettingsViewModel(get(), get(), get(), get(), get(), get(), get()) }
         viewModel { WelcomeOnboardingViewModel(get(), get()) }
         viewModel { (groupID: String) -> GroupJoinWelcomeViewModel(groupID, get(), get(), get(), get(), get(), get()) }

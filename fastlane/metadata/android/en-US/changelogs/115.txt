@@ -1,0 +1,7 @@
+- Add your own photos for profiles, groups and places, all end-to-end encrypted.
+- Use a different profile in each group.
+- Set a private name and photo for other members.
+- Use your own MapLibre map styles on any plan.
+- More reliable place alerts, even offline.
+
+Check all changes at https://paralino.com/changelog/

@@ -5,6 +5,8 @@ import app.paralino.core.models.base.ParalinoSocketConnectionType
 import app.paralino.core.models.base.PushServiceConnectionState
 import app.paralino.core.models.location.LocationPerformanceType
 import app.paralino.core.models.location.LocationProviderType
+import app.paralino.core.presentation.common.AlertDialogAction
+import app.paralino.core.presentation.common.MainAlertDialog
 import app.paralino.core.provider.ConnectionStatus
 import app.paralino.core.provider.NetworkSignalStrength
 import app.paralino.core.provider.NetworkType
@@ -18,7 +20,8 @@ data class AppStatusScreenState(
     val locationMode: AppStatusLocationModeState? = null,
     val sharing: AppStatusSharingState = AppStatusSharingState(),
     val currentLocation: AppStatusCurrentLocationState? = null,
-    val isDevMode: Boolean = false
+    val isDevMode: Boolean = false,
+    val alertDialog: MainAlertDialog? = null
 )
 
 data class AppStatusRequirementState(
@@ -87,6 +90,7 @@ data class AppStatusCurrentLocationState(
 
 sealed class AppStatusScreenUiEvent {
     data object TriggerAppUpdate : AppStatusScreenUiEvent()
+    data class DialogAction(val action: AlertDialogAction) : AppStatusScreenUiEvent()
     data object TestApiConnection : AppStatusScreenUiEvent()
     data object ClearApiTestResult : AppStatusScreenUiEvent()
     data class BoostLocation(val isLong: Boolean) : AppStatusScreenUiEvent()

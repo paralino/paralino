@@ -5,7 +5,6 @@
 //  Created by Zelimir on 23.03.23.
 //
 
-import Sentry
 import StoreKit
 import SwiftUI
 import paralino_apple_core
@@ -23,15 +22,6 @@ struct MainApp: App {
     
     init() {
         AppDelegate.sharedInstance = appDelegate
-        
-        SentrySDK.start { options in
-            options.dsn = Bundle.main.object(forInfoDictionaryKey: "glitchTipDSNiOS") as? String
-            options.enableUserInteractionTracing = false
-            options.attachScreenshot = false
-            options.attachViewHierarchy = false
-            options.enableAppHangTracking = false
-            options.debug = false
-        }
     }
     
     var body: some Scene {

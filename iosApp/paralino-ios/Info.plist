@@ -38,8 +38,6 @@
 	</array>
 	<key>forceLogToSystem</key>
 	<string>$(forceLogToSystem)</string>
-	<key>glitchTipDSNiOS</key>
-	<string>$(glitchTipDSNiOS)</string>
 	<key>internalTesting</key>
 	<string>$(internalTesting)</string>
 	<key>paralinoPublicServerUrl</key>

@@ -87,6 +87,7 @@ class AppPrefs(
         const val keyDidStartedGroupOnboarding = "prefs.group.onboardingStarted"
         const val keyErrorReporting = "prefs.user.errorReporting"
         const val keyErrorReportingID = "prefs.user.errorReporting.ID"
+        const val keyGlitchTipDsn = "prefs.device.errorReporting.glitchTipDsn"
         const val keyHighPerformanceDuration = "prefs.location.highPerformance.duration"
         const val keyHighPerformanceDurationFallback = "prefs.location.highPerformance.durationFallback"
         const val keyBatterySaverPerformance = "prefs.location.batterySaver.performance"
@@ -437,6 +438,16 @@ class AppPrefs(
         get() = provider.userSettings.getString(keyErrorReportingID, "")
         set(value) {
             provider.userSettings.putString(keyErrorReportingID, value)
+        }
+
+    var glitchTipDsn: String?
+        get() = provider.appSettings.getStringOrNull(keyGlitchTipDsn)
+        set(value) {
+            if (value == null) {
+                provider.appSettings.remove(keyGlitchTipDsn)
+            } else {
+                provider.appSettings.putString(keyGlitchTipDsn, value)
+            }
         }
 
     var didStartedGroupOnboarding: Boolean

@@ -6,6 +6,7 @@ import app.paralino.core.db.main.common.RemoteConfigEntity
 import app.paralino.core.models.base.BillingConfigData
 import app.paralino.core.models.base.ConfigData
 import app.paralino.core.models.base.DeviceType
+import app.paralino.core.provider.ICrashReportingLogr
 import app.paralino.core.provider.IDeviceApiProvider
 import app.paralino.core.repo.api.IFunctionsApi
 import app.paralino.core.repo.api.ServerFunction
@@ -28,6 +29,7 @@ class RemoteConfigRepository(
     private val functionsApi: IFunctionsApi,
     private val deviceApiProvider: IDeviceApiProvider,
     private val appPrefs: AppPrefs,
+    private val crashReportingLogr: ICrashReportingLogr,
 ) : BaseRepository() {
 
     private val cachedConfigState = MutableStateFlow<ConfigData?>(null)
@@ -124,6 +126,12 @@ class RemoteConfigRepository(
     private fun updateCache(newConfig: ConfigData) {
         cacheLoadedAt = nowUTC()
         cachedConfigState.update { newConfig }
+        val glitchTipDsn = when (deviceApiProvider.deviceType) {
+            DeviceType.Android -> newConfig.glitchTipDsnAndroid
+            DeviceType.iOS -> newConfig.glitchTipDsnIOS
+        }
+        appPrefs.glitchTipDsn = glitchTipDsn
+        crashReportingLogr.start(configDsn = glitchTipDsn)
     }
 
     fun getNewAppVersionUpdateType(): AppUpdateType {

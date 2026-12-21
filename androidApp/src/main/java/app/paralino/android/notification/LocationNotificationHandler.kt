@@ -103,14 +103,12 @@ class LocationNotificationHandler(
             .setColorized(true)
 
 
-        registerNotificationChannel(context)
+        val channel = registerNotificationChannel(context)
 
         val notification = notificationBuilder.build()
-        if (ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
+        val hasPermission = ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val isChannelActive = channel.importance != NotificationManager.IMPORTANCE_NONE
+        if (hasPermission && isChannelActive) {
             notificationManager.notify(notificationId, notification)
         }
         return notification
@@ -127,11 +125,12 @@ class LocationNotificationHandler(
         return Intent(context, MainActivity::class.java)
     }
 
-    private fun registerNotificationChannel(context: Context) {
+    private fun registerNotificationChannel(context: Context): NotificationChannel {
         val notificationManager =
             context.getSystemService(Service.NOTIFICATION_SERVICE) as? NotificationManager
-        if (notificationManager?.getNotificationChannel(channelId) != null) {
-            return
+        val currentChannel = notificationManager?.getNotificationChannel(channelId)
+        if (currentChannel != null) {
+            return currentChannel
         }
 
         val channel = NotificationChannel(
@@ -145,6 +144,7 @@ class LocationNotificationHandler(
         channel.enableVibration(false)
         channel.enableLights(false)
         notificationManager?.createNotificationChannel(channel)
-    }
 
+        return channel
+    }
 }
