@@ -1,0 +1,50 @@
+Paralino is an open-source, private family GPS tracker, phone finder, and live location sharing app, built in Europe with end-to-end encryption. Use it to keep tabs on the people and devices that matter, without ads or data selling in the mix.
+
+European privacy first
+Based in Austria and compliant with EU privacy law. No ads, no tracking, no selling your data.
+
+Real-time location sharing
+Share your live GPS position on a secure map. You choose what is shared and for how long.
+
+Location history and timeline
+Browse past routes for your devices or family members. That history is end-to-end encrypted.
+
+Place alerts (geofencing)
+Get notified when someone arrives at or leaves places like home, school, or work.
+
+Privacy zones
+Mark private areas on the map where Paralino automatically shares an approximate area instead of your exact pin (zones stay visible only to you).
+
+Personal spaces for your own devices
+Track tablets, work phones, and other gear of your own, separate from family or friend groups.
+
+Privacy controls
+Pause sharing at any time, share for a set period, and leave out details such as speed or battery if you prefer.
+
+Device status details
+Check battery level, signal strength, permissions, and similar details when the other person allows it.
+
+Groups and multiple devices
+Create separate groups with their own sharing settings, and link several devices under one account.
+
+Battery-efficient location updates
+Updates run periodically or on request to keep battery drain down.
+
+Paralino is fully de-googled: it uses MapLibre for maps, Android's built-in location manager for location, and its own WebSocket service for push notifications. UnifiedPush is supported too.
+
+Download Paralino and share location in real time, with encryption and sharing controls you actually use day to day.
+
+Paralino has a free tier and paid premium service plans. Free users can join unlimited groups, or create their own group with a limited number of members and places.
+If you need more groups or higher limits in a group you created, different premium plans provide more resources.
+
+App Permissions:
+- Location: Required if you want to share your location with other group members.
+- Notifications: Required if you want to receive group alerts.
+
+All permissions are optional and are not required to use the app.
+Some features will be unavailable if you do not grant the matching permission (e.g. location permission is required to start location sharing, but not required to locate others).
+
+Privacy policy: https://paralino.com/privacy/
+Terms of Use: https://paralino.com/terms/
+
+For a list of all changes and updates go to: https://paralino.com/changelog/
